@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="google-adsense-account" content="ca-pub-8709426424076910">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <meta name="description" content="Compare two CSV files by a unique key and download added, removed and modified records as JSON.">
+  <meta property="og:title" content="CSV diff · Little Workshop">
+  <meta property="og:description" content="Compare two CSV files by a unique key and download added, removed and modified records as JSON.">
+  <title>CSV diff · Little Workshop</title>
+  <link rel="stylesheet" href="./tools.css">
+  <script defer src="./tools.js"></script>
+  <link rel="canonical" href="https://ryanwxz178.github.io/en-csv-diff.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/csv-diff.html">
+  <link rel="alternate" hreflang="en" href="https://ryanwxz178.github.io/en-csv-diff.html">
+  <link rel="alternate" hreflang="x-default" href="https://ryanwxz178.github.io/en-csv-diff.html">
+</head>
+<body data-tool="csv-diff">
+  <header><div class="wrap bar">
+    <a href="./en.html" class="brand"><span class="mark" aria-hidden="true"><i></i></span>Little Workshop</a>
+    <div class="top-links"><a class="language" href="./csv-diff.html" lang="zh-CN">中文</a><button id="privacy" type="button"><span class="led"></span>Local only<span class="info" aria-hidden="true">i</span></button></div>
+  </div></header>
+<div class="wrap layout">
+    <nav aria-label="Tools"><section><h2>Images &amp; design</h2><a href="./en-image-compress.html"><i class="photo" aria-hidden="true"></i>Image compressor</a><a href="./en-image-pdf.html"><i class="pdf" aria-hidden="true"></i>Images to PDF</a><a href="./en-color-contrast.html"><i class="colors" aria-hidden="true"></i>Color contrast checker</a></section><section><h2>Captions &amp; animation</h2><a href="./en-subtitle-shift.html"><i class="sub" aria-hidden="true"></i>SRT subtitle sync</a><a href="./en-srt-vtt.html"><i class="sub" aria-hidden="true"></i>SRT to WebVTT</a><a href="./en-frame-check.html"><i class="frames" aria-hidden="true"></i>PNG frame inspector</a></section><section><h2>Data &amp; files</h2><a href="./en-csv-diff.html" aria-current="page"><i class="sheet" aria-hidden="true"></i>CSV diff</a><a href="./en-csv-merge.html"><i class="merge" aria-hidden="true"></i>Merge CSV files</a><a href="./en-batch-rename.html"><i class="files" aria-hidden="true"></i>Batch rename preview</a></section></nav>
+    <main>
+      <noscript>Enable JavaScript to run this tool.</noscript>
+      <div class="heading"><h1 id="title">CSV diff</h1>
+        <button id="demo" type="button">Try example <span aria-hidden="true">↗</span></button>
+        <p id="subtitle">Compare two CSV files by a unique key and download added, removed and modified records as JSON.</p></div>
+      <form id="workbench" autocomplete="off">
+        <fieldset id="inputs" aria-labelledby="title"></fieldset>
+        <div role="status" id="notice" hidden></div>
+        <section id="result" hidden aria-label="Result">
+          <div class="download"><strong id="summary"></strong><a id="save" class="primary">Download</a></div>
+          <div id="preview"></div>
+        </section>
+      </form>
+      <section class="guide"><h2>Worked example</h2><p>Compare two inventory exports by entering SKU if it identifies a single item in both files. Preview the first 30 changes and save the full JSON report.</p>
+        <h2>Before you start</h2><p>Headers must match, but rows and columns can move. Keys 01 and 1 are distinct. Each file is limited to 20,000 rows and 200,000 cells.</p></section>
+      <button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span>
+    </main></div>
+    <template id="csv-diff">
+    <div class="pair">
+      <div class="drop" data-file="Original CSV" data-types=".csv" data-note="UTF-8 · up to 3 MB"></div>
+      <div class="drop" data-file="Updated CSV" data-types=".csv" data-note="UTF-8 · up to 3 MB"></div>
+    </div>
+    <div class="controls">
+      <div class="setting"><label for="key">Key column</label><input id="key" type="text" value="id" required spellcheck="false" maxlength="256"></div>
+      <button class="primary run">Compare</button>
+    </div>
+  </template>
+<dialog id="about" aria-labelledby="about-title">
+    <h2 id="about-title">Your files stay on this device</h2>
+    <p>Save your results before leaving. Changing pages clears your input.</p>
+    <p>Files, filenames and results are never uploaded.</p>
+    <form method="dialog"><button class="primary">Close</button></form>
+  </dialog>
+</body></html>

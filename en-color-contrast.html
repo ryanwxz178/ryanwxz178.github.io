@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="google-adsense-account" content="ca-pub-8709426424076910">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <meta name="description" content="Check two hex colors against WCAG 2 AA and AAA contrast thresholds for normal and large text.">
+  <meta property="og:title" content="Color contrast checker · Little Workshop">
+  <meta property="og:description" content="Check two hex colors against WCAG 2 AA and AAA contrast thresholds for normal and large text.">
+  <title>Color contrast checker · Little Workshop</title>
+  <link rel="stylesheet" href="./tools.css">
+  <script defer src="./tools.js"></script>
+  <link rel="canonical" href="https://ryanwxz178.github.io/en-color-contrast.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/color-contrast.html">
+  <link rel="alternate" hreflang="en" href="https://ryanwxz178.github.io/en-color-contrast.html">
+  <link rel="alternate" hreflang="x-default" href="https://ryanwxz178.github.io/en-color-contrast.html">
+</head>
+<body data-tool="color-contrast">
+  <header><div class="wrap bar">
+    <a href="./en.html" class="brand"><span class="mark" aria-hidden="true"><i></i></span>Little Workshop</a>
+    <div class="top-links"><a class="language" href="./color-contrast.html" lang="zh-CN">中文</a><button id="privacy" type="button"><span class="led"></span>Local only<span class="info" aria-hidden="true">i</span></button></div>
+  </div></header>
+<div class="wrap layout">
+    <nav aria-label="Tools"><section><h2>Images &amp; design</h2><a href="./en-image-compress.html"><i class="photo" aria-hidden="true"></i>Image compressor</a><a href="./en-image-pdf.html"><i class="pdf" aria-hidden="true"></i>Images to PDF</a><a href="./en-color-contrast.html" aria-current="page"><i class="colors" aria-hidden="true"></i>Color contrast checker</a></section><section><h2>Captions &amp; animation</h2><a href="./en-subtitle-shift.html"><i class="sub" aria-hidden="true"></i>SRT subtitle sync</a><a href="./en-srt-vtt.html"><i class="sub" aria-hidden="true"></i>SRT to WebVTT</a><a href="./en-frame-check.html"><i class="frames" aria-hidden="true"></i>PNG frame inspector</a></section><section><h2>Data &amp; files</h2><a href="./en-csv-diff.html"><i class="sheet" aria-hidden="true"></i>CSV diff</a><a href="./en-csv-merge.html"><i class="merge" aria-hidden="true"></i>Merge CSV files</a><a href="./en-batch-rename.html"><i class="files" aria-hidden="true"></i>Batch rename preview</a></section></nav>
+    <main>
+      <noscript>Enable JavaScript to run this tool.</noscript>
+      <div class="heading"><h1 id="title">Color contrast checker</h1>
+        <button id="demo" type="button">Try example <span aria-hidden="true">↗</span></button>
+        <p id="subtitle">Check two hex colors against WCAG 2 AA and AAA contrast thresholds for normal and large text.</p></div>
+      <form id="workbench" autocomplete="off">
+        <fieldset id="inputs" aria-labelledby="title"></fieldset>
+        <div role="status" id="notice" hidden></div>
+        <section id="result" hidden aria-label="Result">
+          <div class="download"><strong id="summary"></strong><a id="save" class="primary">Download</a></div>
+          <div id="preview"></div>
+        </section>
+      </form>
+      <section class="guide"><h2>Worked example</h2><p>Try #777777 on #FFFFFF. A ratio of roughly 4.48:1 is just below AA for normal text. Change the gray to #767676 to see the difference.</p>
+        <h2>Before you start</h2><p>Tests use the unrounded ratio. AA and AAA need 4.5 and 7 for normal text, or 3 and 4.5 for large text. Only solid, opaque sRGB colors are compared.</p></section>
+      <button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span>
+    </main></div>
+    <template id="color-contrast">
+    <div id="color-preview"><strong>Workshop Aa</strong><span>This is a regular line of text.</span></div>
+    <div class="controls">
+      <div class="setting choose-colors">
+        <div><label for="fg">Text</label><div class="swatch"><input type="color" aria-label="Pick text color" value="#173d38"><input id="fg" value="#173D38" required maxlength="7" spellcheck="false"></div></div>
+        <button class="swap" type="button" aria-label="Swap colors">⇄</button>
+        <div><label for="bg">Background</label><div class="swatch"><input type="color" aria-label="Pick background color" value="#ecf4df"><input id="bg" value="#ECF4DF" required maxlength="7" spellcheck="false"></div></div>
+      </div>
+      <button class="primary run">Check contrast</button>
+    </div>
+  </template>
+<dialog id="about" aria-labelledby="about-title">
+    <h2 id="about-title">Your files stay on this device</h2>
+    <p>Save your results before leaving. Changing pages clears your input.</p>
+    <p>Files, filenames and results are never uploaded.</p>
+    <form method="dialog"><button class="primary">Close</button></form>
+  </dialog>
+</body></html>

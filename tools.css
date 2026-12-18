@@ -176,3 +176,64 @@ dialog button { margin-top: 10px }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important }
 }
+
+/* Built pages share the same workbench, with a directory rather than hash tabs. */
+.top-links { display: flex; align-items: center; gap: clamp(14px,3vw,38px) }
+.language, #copyLink { color: #19573e; font-size: 14px; font-weight: 600 }
+.language:hover, #copyLink:hover { text-decoration: underline }
+#copyState { font-size: 13px; margin-left: 12px; color: var(--muted) }
+.guide { max-width: 68ch; color: #535f59; line-height: 1.8; margin: 25px 2px 18px }
+.guide h2 { margin: 16px 0 4px; color: var(--ink); font-size: 15px }
+.guide p { font-size: 14px; text-wrap: pretty }
+.pdf::after { inset: 5px 5px; border-radius: 0; border-inline: none }
+.files::before { inset: 1px 5px 5px 1px }
+.files::after { inset: 5px 1px 1px 5px; border-top: 0; border-left: 0 }
+.merge::after { inset: 6px 3px; border-radius: 0; border-inline: none }
+#start { width: 88px }
+[data-tool] nav h2 { margin: 0 0 6px 12px; font-size: 12px; font-weight: 600; color: #707973 }
+[data-tool] .layout nav a { line-height: 1.25; min-height: 42px; height: auto; padding: 8px 12px; margin: 0 0 3px; font-size: 14px; gap: 11px }
+[data-tool] .layout nav section + section { margin-top: 17px }
+[data-tool] .layout { padding-block: clamp(32px,5.5vh,58px); grid-template-columns: 220px minmax(0,1fr); gap: clamp(26px,4vw,58px) }
+[data-tool] .pick span { overflow-wrap: anywhere; max-width: 100% }
+.directory { padding-block: clamp(30px,6vh,78px) 50px }
+.directory > p { color: var(--muted); margin: 8px 0 clamp(30px,5vh,58px) }
+.directory nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 36px 62px; margin: 0 }
+.directory nav h2 { display: block; margin: 0; padding: 0 0 10px; color: #59635e; letter-spacing: .045em; font-size: 13px; border-bottom: 1px solid #cbd3cb }
+.directory nav a { border-radius: 0; border-bottom: 1px solid var(--line); gap: 18px; height: auto; min-height: 94px; margin: 0; padding: 14px 4px; color: var(--ink); flex-direction: row; text-align: left; justify-content: flex-start }
+.directory strong, .directory small { display: block }
+.directory strong { font-size: 17px; font-weight: 650 }
+.directory small { font-size: 13px; line-height: 1.55; color: var(--muted); font-weight: 400; margin-top: 3px; text-wrap: pretty }
+.directory b { margin-left: auto; font-size: 18px; color: #7c8780; font-weight: 400 }
+.directory nav i { color: #205940; margin-left: 4px; transform: scale(1.15) }
+.directory nav a:hover, .directory nav a.preferred { background: #edf1e9 }
+.directory nav a:hover strong,.directory nav a:hover b,.directory nav a:hover i { color: #b43f18 }
+@media (max-width: 960px) {
+  [data-tool] .layout { grid-template-columns: 178px minmax(0,1fr) }
+  .directory nav { column-gap: 32px }
+}
+@media (max-width: 760px) {
+  .directory nav { grid-template-columns: minmax(0,1fr); gap: 28px }
+  .directory nav a { gap: 14px; min-height: 82px }
+  [data-tool] .layout { padding-block: 14px 34px }
+  [data-tool] .layout nav, [data-tool] .layout nav section { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0 }
+  [data-tool] .layout nav { overflow-x: auto; padding: 3px 0; margin-bottom: 18px; scrollbar-width: thin }
+  [data-tool] .layout nav section + section { margin-top: 0 }
+  [data-tool] .layout nav a { white-space: nowrap; min-height: 40px; flex-direction: row; font-size: 13px; padding: 6px 10px; margin: 0 }
+  [data-tool] .layout nav i { display: none }
+  [data-tool] #demo { white-space: nowrap }
+  [data-tool] .setting { max-width: 100%; flex: auto }
+  [data-tool] .setting #prefix { flex: 1; min-width: 55px }
+  [data-tool] #start { width: 70px }
+  [data-tool] #privacy .info { display: none }
+  [data-tool] .top-links { gap: 13px }
+  [data-tool] .language { font-size: 12px }
+  [data-tool] .setting .swatch input:not([type=color]) { width: 65px }
+}
+@media (max-width: 400px) {
+  [data-tool] .brand { font-size: 16px; gap: 7px; letter-spacing: 0 }
+  [data-tool] .setting { gap: 6px }
+  [data-tool] .choose-colors { gap: 4px }
+  [data-tool] .swap { padding-inline: 3px }
+  [data-tool] .swatch { padding-inline: 3px }
+  [data-tool] .swatch input[type=color] { width: 22px }
+}

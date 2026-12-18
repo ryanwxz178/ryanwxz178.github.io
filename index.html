@@ -8,103 +8,30 @@
   <link rel="icon" href="data:,">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f8f5">
-  <meta name="description" content="在浏览器里压缩照片、比对 CSV、校正字幕、检查颜色对比度或排查异常帧。文件留在本机。">
-  <title>小件工坊</title>
+  <meta name="description" content="直接在浏览器中压缩照片、合成 PDF、校正字幕、检查动画、比对表格和安排球局。无需注册，文件不上传。">
+  <meta property="og:title" content="图片、字幕和表格在线工具 · 小件工坊">
+  <meta property="og:description" content="直接在浏览器中压缩照片、合成 PDF、校正字幕、检查动画、比对表格和安排球局。无需注册，文件不上传。">
+  <title>图片、字幕和表格在线工具 · 小件工坊</title>
   <link rel="stylesheet" href="./tools.css">
   <script defer src="./tools.js"></script>
+  <link rel="canonical" href="https://ryanwxz178.github.io/">
+  <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/">
+  <link rel="alternate" hreflang="en" href="https://ryanwxz178.github.io/en.html">
+  <link rel="alternate" hreflang="x-default" href="https://ryanwxz178.github.io/en.html">
 </head>
-<body>
+<body data-tool="home">
   <header><div class="wrap bar">
-    <a href="./" class="brand"><span aria-hidden="true" class="mark"><i></i></span>小件工坊</a>
-    <button type="button" id="privacy"><span class="led"></span>文件仅在本机处理<span class="info" aria-hidden="true">i</span></button>
+    <a href="./index.html" class="brand"><span class="mark" aria-hidden="true"><i></i></span>小件工坊</a>
+    <div class="top-links"><a class="language" href="./en.html" lang="en">English</a><button id="privacy" type="button"><span class="led"></span>本机处理<span class="info" aria-hidden="true">i</span></button></div>
   </div></header>
-
-  <div class="wrap layout">
-    <nav aria-label="切换工具">
-      <h2>全部工具</h2>
-      <a href="#image-compress"><i class="photo"></i>照片压缩</a>
-      <a href="#csv-diff"><i class="sheet"></i>CSV 比对</a>
-      <a href="#subtitle-shift"><i class="sub"></i>字幕校时</a>
-      <a href="#color-contrast"><i class="colors"></i>色彩对比</a>
-      <a href="#frame-check"><i class="frames"></i>异常帧检测</a>
-      <a href="./court.html"><i class="court"></i>球费分账</a>
-    </nav>
-    <main>
-      <noscript>请启用浏览器的 JavaScript 以在本地处理文件。</noscript>
-      <div class="heading">
-        <h1 id="title"></h1>
-        <button id="demo" type="button">试用样例 <span aria-hidden="true">↗</span></button>
-        <p id="subtitle"></p>
-      </div>
-      <form id="workbench" autocomplete="off">
-        <fieldset id="inputs" aria-labelledby="title"></fieldset>
-        <div role="status" id="notice" hidden></div>
-        <section id="result" hidden aria-label="处理结果">
-          <div class="download"><strong id="summary"></strong><a id="save" class="primary">下载结果</a></div>
-          <div id="preview"></div>
-        </section>
-      </form>
-      <details><summary id="tip"></summary><p id="help"></p></details>
-    </main>
-  </div>
-
-  <dialog id="about" aria-labelledby="about-title">
+<main class="wrap directory">
+    <h1>选一个工具，直接开始。</h1>
+    <p>无需注册。文件在浏览器内处理，不上传。</p>
+    <nav aria-label="工具目录"><section><h2>图像与设计</h2><a href="./image-compress.html"><i class="photo" aria-hidden="true"></i><span><strong>照片压缩</strong><small>把照片压到指定 KB 以内，保持比例并导出 JPG。</small></span><b aria-hidden="true">↗</b></a><a href="./image-pdf.html"><i class="pdf" aria-hidden="true"></i><span><strong>图片合成 PDF</strong><small>将多张 JPG、PNG 或 WebP 按文件名排序，合成一个 PDF。</small></span><b aria-hidden="true">↗</b></a><a href="./color-contrast.html"><i class="colors" aria-hidden="true"></i><span><strong>色彩对比度</strong><small>输入文字和背景的十六进制颜色，检查 WCAG 2 的 AA、AAA 对比度。</small></span><b aria-hidden="true">↗</b></a></section><section><h2>字幕与动画</h2><a href="./subtitle-shift.html"><i class="sub" aria-hidden="true"></i><span><strong>SRT 字幕校时</strong><small>把整条字幕提前或延后若干毫秒，不改变每段时长和原文。</small></span><b aria-hidden="true">↗</b></a><a href="./srt-vtt.html"><i class="sub" aria-hidden="true"></i><span><strong>SRT 转 WebVTT</strong><small>把 SRT 字幕转换为网页播放器可用的 .vtt 文件。</small></span><b aria-hidden="true">↗</b></a><a href="./frame-check.html"><i class="frames" aria-hidden="true"></i><span><strong>PNG 异常帧检测</strong><small>检查动画序列里的空帧、位置跳动、尺寸突变和闪色。</small></span><b aria-hidden="true">↗</b></a></section><section><h2>表格与文件</h2><a href="./csv-diff.html"><i class="sheet" aria-hidden="true"></i><span><strong>CSV 两版比对</strong><small>按唯一键比对两份 CSV，列出新增、删除和修改的记录。</small></span><b aria-hidden="true">↗</b></a><a href="./csv-merge.html"><i class="merge" aria-hidden="true"></i><span><strong>合并 CSV</strong><small>按列名对齐并纵向追加多份 UTF-8 表格，只保留一次表头。</small></span><b aria-hidden="true">↗</b></a><a href="./batch-rename.html"><i class="files" aria-hidden="true"></i><span><strong>批量改名预览</strong><small>为一组文件生成带前缀和连续编号的改名对照表，不修改原文件。</small></span><b aria-hidden="true">↗</b></a></section><section><h2>运动</h2><a href="./court.html"><i class="court" aria-hidden="true"></i><span><strong>羽毛球轮转分账</strong><small>为 4 至 24 人安排双打轮换，按上场时长分摊场租和用球费。</small></span><b aria-hidden="true">↗</b></a></section></nav></main>
+<dialog id="about" aria-labelledby="about-title">
     <h2 id="about-title">文件留在你的设备上</h2>
-    <p>工具使用当前浏览器处理数据。切换工具或刷新页面会清空本次输入，请先下载需要保留的结果。</p>
-    <p>文件、文件名、颜色值和处理结果均不会发送给服务端。</p>
+    <p>切换页面会清空输入，请先下载需要保留的结果。</p>
+    <p>文件、文件名和结果均不会发送到服务器。</p>
     <form method="dialog"><button class="primary">知道了</button></form>
   </dialog>
-
-  <template id="image-compress">
-    <div class="drop" data-file="选择照片" data-types=".jpg,.jpeg,.png,.webp" data-note="JPG、PNG、WebP，最大 24 MB"></div>
-    <div class="controls">
-      <div class="setting">
-        <label for="target">目标上限</label>
-        <div class="unit"><input type="number" id="target" required min="1" max="24576" value="200" inputmode="numeric"><b>KB</b></div>
-        <div class="presets">
-          <button type="button">50</button><button type="button">100</button><button type="button">200</button><button type="button">500</button>
-        </div>
-      </div>
-      <button class="primary run">压缩照片</button>
-    </div>
-  </template>
-  <template id="csv-diff">
-    <div class="pair">
-      <div class="drop" data-file="选择旧版 CSV" data-types=".csv" data-note="UTF-8，最大 3 MB"></div>
-      <div class="drop" data-file="选择新版 CSV" data-types=".csv" data-note="UTF-8，最大 3 MB"></div>
-    </div>
-    <div class="controls">
-      <div class="setting"><label for="key">唯一键列名</label><input id="key" type="text" value="id" required spellcheck="false" maxlength="256"></div>
-      <button class="primary run">比对两版</button>
-    </div>
-  </template>
-  <template id="subtitle-shift">
-    <div class="drop" data-file="选择 SRT 字幕" data-types=".srt" data-note="UTF-8 字幕，最大 3 MB"></div>
-    <div class="controls">
-      <div class="setting">
-        <select id="direction" aria-label="调整方向"><option value="-1">提前</option><option value="1">延后</option></select>
-        <div class="unit"><input id="offset" type="number" value="250" min="0" max="86400000" inputmode="numeric" required aria-label="偏移毫秒数"><b>毫秒</b></div>
-      </div>
-      <button class="primary run">校正时间</button>
-    </div>
-  </template>
-  <template id="color-contrast">
-    <div id="color-preview"><strong>小件工坊 Aa</strong><span>这是一行普通大小的示例文字。</span></div>
-    <div class="controls">
-      <div class="setting choose-colors">
-        <div><label for="fg">文字颜色</label><div class="swatch"><input type="color" aria-label="挑选文字颜色" value="#173d38"><input id="fg" value="#173D38" required maxlength="7" spellcheck="false"></div></div>
-        <button class="swap" type="button" aria-label="交换两种颜色">⇄</button>
-        <div><label for="bg">背景颜色</label><div class="swatch"><input type="color" aria-label="挑选背景颜色" value="#ecf4df"><input id="bg" value="#ECF4DF" required maxlength="7" spellcheck="false"></div></div>
-      </div>
-      <button class="primary run">检测对比度</button>
-    </div>
-  </template>
-  <template id="frame-check">
-    <div class="drop" data-file="选择 PNG 序列" data-types=".png" data-note="选取 3 至 120 张同尺寸 PNG，按文件名自然排序" data-multiple></div>
-    <div class="controls">
-      <p class="caption">适用于有透明背景的逐帧素材</p>
-      <button class="primary run">检测异常帧</button>
-    </div>
-  </template>
-</body>
-</html>
+</body></html>

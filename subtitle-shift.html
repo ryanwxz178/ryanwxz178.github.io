@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="google-adsense-account" content="ca-pub-8709426424076910">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <meta name="description" content="把整条字幕提前或延后若干毫秒，不改变每段时长和原文。">
+  <meta property="og:title" content="SRT 字幕校时 · 小件工坊">
+  <meta property="og:description" content="把整条字幕提前或延后若干毫秒，不改变每段时长和原文。">
+  <title>SRT 字幕校时 · 小件工坊</title>
+  <link rel="stylesheet" href="./tools.css">
+  <script defer src="./tools.js"></script>
+  <link rel="canonical" href="https://ryanwxz178.github.io/subtitle-shift.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/subtitle-shift.html">
+  <link rel="alternate" hreflang="en" href="https://ryanwxz178.github.io/en-subtitle-shift.html">
+  <link rel="alternate" hreflang="x-default" href="https://ryanwxz178.github.io/en-subtitle-shift.html">
+</head>
+<body data-tool="subtitle-shift">
+  <header><div class="wrap bar">
+    <a href="./index.html" class="brand"><span class="mark" aria-hidden="true"><i></i></span>小件工坊</a>
+    <div class="top-links"><a class="language" href="./en-subtitle-shift.html" lang="en">English</a><button id="privacy" type="button"><span class="led"></span>本机处理<span class="info" aria-hidden="true">i</span></button></div>
+  </div></header>
+<div class="wrap layout">
+    <nav aria-label="工具目录"><section><h2>图像与设计</h2><a href="./image-compress.html"><i class="photo" aria-hidden="true"></i>照片压缩</a><a href="./image-pdf.html"><i class="pdf" aria-hidden="true"></i>图片合成 PDF</a><a href="./color-contrast.html"><i class="colors" aria-hidden="true"></i>色彩对比度</a></section><section><h2>字幕与动画</h2><a href="./subtitle-shift.html" aria-current="page"><i class="sub" aria-hidden="true"></i>SRT 字幕校时</a><a href="./srt-vtt.html"><i class="sub" aria-hidden="true"></i>SRT 转 WebVTT</a><a href="./frame-check.html"><i class="frames" aria-hidden="true"></i>PNG 异常帧检测</a></section><section><h2>表格与文件</h2><a href="./csv-diff.html"><i class="sheet" aria-hidden="true"></i>CSV 两版比对</a><a href="./csv-merge.html"><i class="merge" aria-hidden="true"></i>合并 CSV</a><a href="./batch-rename.html"><i class="files" aria-hidden="true"></i>批量改名预览</a></section><section><h2>运动</h2><a href="./court.html"><i class="court" aria-hidden="true"></i>羽毛球轮转分账</a></section></nav>
+    <main>
+      <noscript>请启用浏览器的 JavaScript 以使用工具。</noscript>
+      <div class="heading"><h1 id="title">SRT 字幕校时</h1>
+        <button id="demo" type="button">试用样例 <span aria-hidden="true">↗</span></button>
+        <p id="subtitle">把整条字幕提前或延后若干毫秒，不改变每段时长和原文。</p></div>
+      <form id="workbench" autocomplete="off">
+        <fieldset id="inputs" aria-labelledby="title"></fieldset>
+        <div role="status" id="notice" hidden></div>
+        <section id="result" hidden aria-label="处理结果">
+          <div class="download"><strong id="summary"></strong><a id="save" class="primary">下载结果</a></div>
+          <div id="preview"></div>
+        </section>
+      </form>
+      <section class="guide"><h2>操作示例</h2><p>听到对白后半秒才显示字幕？选择提前并输入 500。原来从 00:00:02,300 开始的字幕会移到 00:00:01,800。</p>
+        <h2>适用范围</h2><p>只适合整段固定偏差。如果越到后面越不同步，需要另行校正播放速率。时间不能早于零点，各段需要编号并用空行分隔。</p></section>
+      <button type="button" id="copyLink">复制工具链接</button><span id="copyState" role="status"></span>
+    </main></div>
+    <template id="subtitle-shift">
+    <div class="drop" data-file="选择 SRT 字幕" data-types=".srt" data-note="UTF-8 字幕，最大 3 MB"></div>
+    <div class="controls">
+      <div class="setting">
+        <select id="direction" aria-label="调整方向"><option value="-1">提前</option><option value="1">延后</option></select>
+        <div class="unit"><input id="offset" type="number" value="250" min="0" max="86400000" inputmode="numeric" required aria-label="偏移毫秒数"><b>毫秒</b></div>
+      </div>
+      <button class="primary run">校正时间</button>
+    </div>
+  </template>
+<dialog id="about" aria-labelledby="about-title">
+    <h2 id="about-title">文件留在你的设备上</h2>
+    <p>切换页面会清空输入，请先下载需要保留的结果。</p>
+    <p>文件、文件名和结果均不会发送到服务器。</p>
+    <form method="dialog"><button class="primary">知道了</button></form>
+  </dialog>
+</body></html>

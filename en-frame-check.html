@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="google-adsense-account" content="ca-pub-8709426424076910">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <meta name="description" content="Find blank animation frames, position jumps, size changes and color flashes in a PNG sequence.">
+  <meta property="og:title" content="PNG frame inspector · Little Workshop">
+  <meta property="og:description" content="Find blank animation frames, position jumps, size changes and color flashes in a PNG sequence.">
+  <title>PNG frame inspector · Little Workshop</title>
+  <link rel="stylesheet" href="./tools.css">
+  <script defer src="./tools.js"></script>
+  <link rel="canonical" href="https://ryanwxz178.github.io/en-frame-check.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/frame-check.html">
+  <link rel="alternate" hreflang="en" href="https://ryanwxz178.github.io/en-frame-check.html">
+  <link rel="alternate" hreflang="x-default" href="https://ryanwxz178.github.io/en-frame-check.html">
+</head>
+<body data-tool="frame-check">
+  <header><div class="wrap bar">
+    <a href="./en.html" class="brand"><span class="mark" aria-hidden="true"><i></i></span>Little Workshop</a>
+    <div class="top-links"><a class="language" href="./frame-check.html" lang="zh-CN">中文</a><button id="privacy" type="button"><span class="led"></span>Local only<span class="info" aria-hidden="true">i</span></button></div>
+  </div></header>
+<div class="wrap layout">
+    <nav aria-label="Tools"><section><h2>Images &amp; design</h2><a href="./en-image-compress.html"><i class="photo" aria-hidden="true"></i>Image compressor</a><a href="./en-image-pdf.html"><i class="pdf" aria-hidden="true"></i>Images to PDF</a><a href="./en-color-contrast.html"><i class="colors" aria-hidden="true"></i>Color contrast checker</a></section><section><h2>Captions &amp; animation</h2><a href="./en-subtitle-shift.html"><i class="sub" aria-hidden="true"></i>SRT subtitle sync</a><a href="./en-srt-vtt.html"><i class="sub" aria-hidden="true"></i>SRT to WebVTT</a><a href="./en-frame-check.html" aria-current="page"><i class="frames" aria-hidden="true"></i>PNG frame inspector</a></section><section><h2>Data &amp; files</h2><a href="./en-csv-diff.html"><i class="sheet" aria-hidden="true"></i>CSV diff</a><a href="./en-csv-merge.html"><i class="merge" aria-hidden="true"></i>Merge CSV files</a><a href="./en-batch-rename.html"><i class="files" aria-hidden="true"></i>Batch rename preview</a></section></nav>
+    <main>
+      <noscript>Enable JavaScript to run this tool.</noscript>
+      <div class="heading"><h1 id="title">PNG frame inspector</h1>
+        <button id="demo" type="button">Try example <span aria-hidden="true">↗</span></button>
+        <p id="subtitle">Find blank animation frames, position jumps, size changes and color flashes in a PNG sequence.</p></div>
+      <form id="workbench" autocomplete="off">
+        <fieldset id="inputs" aria-labelledby="title"></fieldset>
+        <div role="status" id="notice" hidden></div>
+        <section id="result" hidden aria-label="Result">
+          <div class="download"><strong id="summary"></strong><a id="save" class="primary">Download</a></div>
+          <div id="preview"></div>
+        </section>
+      </form>
+      <section class="guide"><h2>Worked example</h2><p>Number transparent PNG frames in playback order and select them together. In the example, frame 2 jumps, 5 changes color, 8 grows wider and 10 is blank.</p>
+        <h2>Before you start</h2><p>Bounds use pixels with at least 50% opacity. Flags are hints, not automatic fixes. End frames are checked for emptiness only. Limit: 2,048 px per edge and 40 million pixels total.</p></section>
+      <button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span>
+    </main></div>
+    <template id="frame-check">
+    <div class="drop" data-file="Choose PNG frames" data-types=".png" data-note="3–120 equal-sized frames in natural filename order" data-multiple></div>
+    <div class="controls">
+      <p class="caption">Best for transparent sprites</p>
+      <button class="primary run">Inspect frames</button>
+    </div>
+  </template>
+<dialog id="about" aria-labelledby="about-title">
+    <h2 id="about-title">Your files stay on this device</h2>
+    <p>Save your results before leaving. Changing pages clears your input.</p>
+    <p>Files, filenames and results are never uploaded.</p>
+    <form method="dialog"><button class="primary">Close</button></form>
+  </dialog>
+</body></html>

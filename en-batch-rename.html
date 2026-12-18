@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="google-adsense-account" content="ca-pub-8709426424076910">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <meta name="description" content="Plan sequential filenames with a prefix and starting number. Save a JSON map without changing any files.">
+  <meta property="og:title" content="Batch rename preview · Little Workshop">
+  <meta property="og:description" content="Plan sequential filenames with a prefix and starting number. Save a JSON map without changing any files.">
+  <title>Batch rename preview · Little Workshop</title>
+  <link rel="stylesheet" href="./tools.css">
+  <script defer src="./tools.js"></script>
+  <link rel="canonical" href="https://ryanwxz178.github.io/en-batch-rename.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/batch-rename.html">
+  <link rel="alternate" hreflang="en" href="https://ryanwxz178.github.io/en-batch-rename.html">
+  <link rel="alternate" hreflang="x-default" href="https://ryanwxz178.github.io/en-batch-rename.html">
+</head>
+<body data-tool="batch-rename">
+  <header><div class="wrap bar">
+    <a href="./en.html" class="brand"><span class="mark" aria-hidden="true"><i></i></span>Little Workshop</a>
+    <div class="top-links"><a class="language" href="./batch-rename.html" lang="zh-CN">中文</a><button id="privacy" type="button"><span class="led"></span>Local only<span class="info" aria-hidden="true">i</span></button></div>
+  </div></header>
+<div class="wrap layout">
+    <nav aria-label="Tools"><section><h2>Images &amp; design</h2><a href="./en-image-compress.html"><i class="photo" aria-hidden="true"></i>Image compressor</a><a href="./en-image-pdf.html"><i class="pdf" aria-hidden="true"></i>Images to PDF</a><a href="./en-color-contrast.html"><i class="colors" aria-hidden="true"></i>Color contrast checker</a></section><section><h2>Captions &amp; animation</h2><a href="./en-subtitle-shift.html"><i class="sub" aria-hidden="true"></i>SRT subtitle sync</a><a href="./en-srt-vtt.html"><i class="sub" aria-hidden="true"></i>SRT to WebVTT</a><a href="./en-frame-check.html"><i class="frames" aria-hidden="true"></i>PNG frame inspector</a></section><section><h2>Data &amp; files</h2><a href="./en-csv-diff.html"><i class="sheet" aria-hidden="true"></i>CSV diff</a><a href="./en-csv-merge.html"><i class="merge" aria-hidden="true"></i>Merge CSV files</a><a href="./en-batch-rename.html" aria-current="page"><i class="files" aria-hidden="true"></i>Batch rename preview</a></section></nav>
+    <main>
+      <noscript>Enable JavaScript to run this tool.</noscript>
+      <div class="heading"><h1 id="title">Batch rename preview</h1>
+        <button id="demo" type="button">Try example <span aria-hidden="true">↗</span></button>
+        <p id="subtitle">Plan sequential filenames with a prefix and starting number. Save a JSON map without changing any files.</p></div>
+      <form id="workbench" autocomplete="off">
+        <fieldset id="inputs" aria-labelledby="title"></fieldset>
+        <div role="status" id="notice" hidden></div>
+        <section id="result" hidden aria-label="Result">
+          <div class="download"><strong id="summary"></strong><a id="save" class="primary">Download</a></div>
+          <div id="preview"></div>
+        </section>
+      </form>
+      <section class="guide"><h2>Worked example</h2><p>Select photos, set the prefix to trip- and start at 8. Natural sorting puts photo2 before photo10. Preview trip-008.jpg, trip-009.jpg and the rest.</p>
+        <h2>Before you start</h2><p>Only filenames are read. The final extension is preserved. The download is a JSON plan, not a script. Back up files and check existing names before renaming.</p></section>
+      <button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span>
+    </main></div>
+    <template id="batch-rename">
+    <div class="drop" data-file="Choose files" data-types="" data-note="Up to 500 files · names only" data-multiple></div>
+    <div class="controls">
+      <div class="setting"><label for="prefix">Prefix</label><input id="prefix" size="9" maxlength="64" value="trip-" required>
+        <label for="start">Start at</label><input id="start" type="number" inputmode="numeric" min="0" max="999999" value="8" required></div>
+      <button class="primary run">Preview names</button>
+    </div>
+  </template>
+<dialog id="about" aria-labelledby="about-title">
+    <h2 id="about-title">Your files stay on this device</h2>
+    <p>Save your results before leaving. Changing pages clears your input.</p>
+    <p>Files, filenames and results are never uploaded.</p>
+    <form method="dialog"><button class="primary">Close</button></form>
+  </dialog>
+</body></html>

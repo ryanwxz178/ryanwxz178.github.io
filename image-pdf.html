@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="google-adsense-account" content="ca-pub-8709426424076910">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <meta name="description" content="将多张 JPG、PNG 或 WebP 按文件名排序，合成一个 PDF。">
+  <meta property="og:title" content="图片合成 PDF · 小件工坊">
+  <meta property="og:description" content="将多张 JPG、PNG 或 WebP 按文件名排序，合成一个 PDF。">
+  <title>图片合成 PDF · 小件工坊</title>
+  <link rel="stylesheet" href="./tools.css">
+  <script defer src="./tools.js"></script>
+  <link rel="canonical" href="https://ryanwxz178.github.io/image-pdf.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/image-pdf.html">
+  <link rel="alternate" hreflang="en" href="https://ryanwxz178.github.io/en-image-pdf.html">
+  <link rel="alternate" hreflang="x-default" href="https://ryanwxz178.github.io/en-image-pdf.html">
+</head>
+<body data-tool="image-pdf">
+  <header><div class="wrap bar">
+    <a href="./index.html" class="brand"><span class="mark" aria-hidden="true"><i></i></span>小件工坊</a>
+    <div class="top-links"><a class="language" href="./en-image-pdf.html" lang="en">English</a><button id="privacy" type="button"><span class="led"></span>本机处理<span class="info" aria-hidden="true">i</span></button></div>
+  </div></header>
+<div class="wrap layout">
+    <nav aria-label="工具目录"><section><h2>图像与设计</h2><a href="./image-compress.html"><i class="photo" aria-hidden="true"></i>照片压缩</a><a href="./image-pdf.html" aria-current="page"><i class="pdf" aria-hidden="true"></i>图片合成 PDF</a><a href="./color-contrast.html"><i class="colors" aria-hidden="true"></i>色彩对比度</a></section><section><h2>字幕与动画</h2><a href="./subtitle-shift.html"><i class="sub" aria-hidden="true"></i>SRT 字幕校时</a><a href="./srt-vtt.html"><i class="sub" aria-hidden="true"></i>SRT 转 WebVTT</a><a href="./frame-check.html"><i class="frames" aria-hidden="true"></i>PNG 异常帧检测</a></section><section><h2>表格与文件</h2><a href="./csv-diff.html"><i class="sheet" aria-hidden="true"></i>CSV 两版比对</a><a href="./csv-merge.html"><i class="merge" aria-hidden="true"></i>合并 CSV</a><a href="./batch-rename.html"><i class="files" aria-hidden="true"></i>批量改名预览</a></section><section><h2>运动</h2><a href="./court.html"><i class="court" aria-hidden="true"></i>羽毛球轮转分账</a></section></nav>
+    <main>
+      <noscript>请启用浏览器的 JavaScript 以使用工具。</noscript>
+      <div class="heading"><h1 id="title">图片合成 PDF</h1>
+        <button id="demo" type="button">试用样例 <span aria-hidden="true">↗</span></button>
+        <p id="subtitle">将多张 JPG、PNG 或 WebP 按文件名排序，合成一个 PDF。</p></div>
+      <form id="workbench" autocomplete="off">
+        <fieldset id="inputs" aria-labelledby="title"></fieldset>
+        <div role="status" id="notice" hidden></div>
+        <section id="result" hidden aria-label="处理结果">
+          <div class="download"><strong id="summary"></strong><a id="save" class="primary">下载结果</a></div>
+          <div id="preview"></div>
+        </section>
+      </form>
+      <section class="guide"><h2>操作示例</h2><p>把扫描件依次命名为 1.jpg、2.jpg、10.jpg，一次选中所有图片。核对预览中的顺序，选择 A4 或按原图比例分页。</p>
+        <h2>适用范围</h2><p>每张图片占一页，自动匹配方向。会压缩为白底 JPEG，最长边 2400 像素。没有文字识别，也不会保留原图元数据。</p></section>
+      <button type="button" id="copyLink">复制工具链接</button><span id="copyState" role="status"></span>
+    </main></div>
+    <template id="image-pdf">
+    <div class="drop" data-file="选择图片" data-types=".jpg,.jpeg,.png,.webp" data-note="1 至 24 张 · 合计最多 48 MB" data-multiple></div>
+    <div class="controls">
+      <div class="setting"><label for="paper">页面尺寸</label><select id="paper"><option value="a4">A4</option><option value="fit">跟随原图</option></select></div>
+      <button class="primary run">合成 PDF</button>
+    </div>
+  </template>
+<dialog id="about" aria-labelledby="about-title">
+    <h2 id="about-title">文件留在你的设备上</h2>
+    <p>切换页面会清空输入，请先下载需要保留的结果。</p>
+    <p>文件、文件名和结果均不会发送到服务器。</p>
+    <form method="dialog"><button class="primary">知道了</button></form>
+  </dialog>
+</body></html>

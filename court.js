@@ -1,5 +1,10 @@
 'use strict'
 
+if (typeof document !== 'undefined' && document.body.dataset.tool === 'court') {
+  const nav = document.querySelector('nav')
+  if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = nav.scrollWidth
+}
+
 // Keep rotation and per-cent allocation aligned with products/miniapp/rotation.js.
 // 费用以整数分处理。最大余数法保证每笔费用分完，合计恰好等于账单。
 function allocate(total, minutes) {
