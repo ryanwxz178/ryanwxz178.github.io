@@ -39,9 +39,8 @@
           <div id="preview"></div>
         </section>
       </form>
-      <section class="guide"><h2>Worked example</h2><p>Number transparent PNG frames in playback order and select them together. In the example, frame 2 jumps, 5 changes color, 8 grows wider and 10 is blank.</p>
-        <h2>Before you start</h2><p>Bounds use pixels with at least 50% opacity. Flags are hints, not automatic fixes. End frames are checked for emptiness only. Limit: 2,048 px per edge and 40 million pixels total.</p></section>
-      <button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span>
+      <div class="share"><button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span></div>
+      <section class="guide"><h2>How to use</h2><ol><li>Number your exported transparent PNG frames in playback order, such as run_001.png and run_002.png.</li><li>Select 3 to 120 PNG files of the same size at once, up to 40 million pixels in total.</li><li>Click Inspect frames. The table lists the number, filename and issue type of each frame worth a look.</li><li>Check those frames against your sequence and download the JSON file if you need a record.</li></ol><h2>Worked example</h2><p>Number transparent PNG frames in playback order and select them together. In the example, frame 2 jumps, 5 changes color, 8 grows wider and 10 is blank.</p><h2>How it works</h2><p>Each frame is measured from pixels that are at least 50% opaque. Their bounding box gives a center, a bottom edge and a width and height. A middle frame is compared with the frames on both sides. It is flagged as a jump when the subject moves one way, reverses and ends up at least 2 px off course, and as a resize when its width or height differs by 20% or more from both neighbors.</p><p>A flash is flagged when the outer frames match but at least 20% of the stable pixels in the middle frame change by 50 or more in one color channel. The first and last frames have only one neighbor, so they are checked for blankness alone.</p><h2>Before you start</h2><p>Bounds use pixels with at least 50% opacity. Flags are hints, not automatic fixes. End frames are checked for emptiness only. Limit: 2,048 px per edge and 40 million pixels total.</p><h2>Questions</h2><dl><dt>Is every flagged frame a mistake?</dt><dd>No. Fast motion, scaling or a deliberate color change can trigger a flag too. The result only points to frames that deserve a human look. Images are never modified.</dd><dt>Why are the first and last frames only checked for blankness?</dt><dd>Each has a neighbor on one side only, so a reversal cannot be detected.</dd><dt>Can I use JPG or mixed sizes?</dt><dd>No. The subject is found through transparency, so only PNG files of identical size are accepted, with a longest edge of 2,048 px or less.</dd><dt>How many frames can I check at once?</dt><dd>From 3 to 120 frames, up to 40 million pixels and 72 MB in total. Split longer sequences into batches.</dd></dl><h2>Related tools</h2><ul class="related"><li><a href="./en-color-contrast.html">Color contrast checker</a><span> — Check the contrast of your palette</span></li></ul></section>
     </main></div>
     <template id="frame-check">
     <div class="drop" data-file="Choose PNG frames" data-types=".png" data-note="3–120 equal-sized frames in natural filename order" data-multiple></div>
@@ -50,6 +49,11 @@
       <button class="primary run">Inspect frames</button>
     </div>
   </template>
+<footer><div class="wrap foot">
+  <p><strong>Little Workshop</strong> · Photos, captions and spreadsheets, handled in your browser. No account and no uploads.</p>
+  <nav aria-label="About this site"><a href="./en-about.html">About</a><a href="./en-contact.html">Contact</a><a href="./en-privacy.html">Privacy</a><a href="./en-terms.html">Terms</a></nav>
+  <p class="legal">© 2026 Little Workshop</p>
+</div></footer>
 <dialog id="about" aria-labelledby="about-title">
     <h2 id="about-title">Your files stay on this device</h2>
     <p>Save your results before leaving. Changing pages clears your input.</p>

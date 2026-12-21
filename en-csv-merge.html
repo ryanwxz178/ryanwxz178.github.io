@@ -39,14 +39,18 @@
           <div id="preview"></div>
         </section>
       </form>
-      <section class="guide"><h2>Worked example</h2><p>Name monthly exports 01.csv and 02.csv. Check the row count for each file. If columns move between files they will follow the first file’s order.</p>
-        <h2>Before you start</h2><p>Duplicates are kept. Header names must match. Formula-like cells stop the export to reduce spreadsheet risks. Use trusted source files only.</p></section>
-      <button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span>
+      <div class="share"><button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span></div>
+      <section class="guide"><h2>How to use</h2><ol><li>Name the files in the order you want, such as 01.csv and 02.csv. They are stacked in natural filename order.</li><li>Select 2 to 20 UTF-8 CSV files at once, up to 6 MB in total.</li><li>Click Merge files and check the row count of each file in the table.</li><li>Download merged.csv. It starts with a UTF-8 mark, so Excel shows non-ASCII text correctly.</li></ol><h2>Worked example</h2><p>Name monthly exports 01.csv and 02.csv. Check the row count for each file. If columns move between files they will follow the first file’s order.</p><h2>How it works</h2><p>The header of the first file decides which columns the result has and in what order. Every later file is aligned by column name, so a different column order still lands in the right place, and its rows are appended below.</p><p>Nothing is deduplicated. Every row is kept. To stop formulas from running when the result is opened in a spreadsheet app, the merge halts as soon as a cell starts with =, +, - or @.</p><h2>Before you start</h2><p>Duplicates are kept. Header names must match. Formula-like cells stop the export to reduce spreadsheet risks. Use trusted source files only.</p><h2>Questions</h2><dl><dt>Will the result contain duplicates?</dt><dd>Yes. Rows are never removed, so every row of every file is written. Use CSV diff afterwards if you need to study the differences.</dd><dt>The files do not have exactly the same columns.</dt><dd>Column names must match. A missing or extra column stops the merge, so align the headers in your spreadsheet app first. Column order does not matter.</dd><dt>Why does it mention formula-like content?</dt><dd>A cell starts with a symbol such as an equals or plus sign. This guard keeps spreadsheets from running formulas. Confirm the source is trustworthy, resolve those cells in the original and merge again.</dd><dt>How is the output formatted?</dt><dd>Every field is wrapped in double quotes, a quote inside a field is doubled and rows end with Windows line breaks. Commas and line breaks inside fields are preserved.</dd></dl><h2>Related tools</h2><ul class="related"><li><a href="./en-csv-diff.html">CSV diff</a><span> — Compare the versions before and after</span></li></ul></section>
     </main></div>
     <template id="csv-merge">
     <div class="drop" data-file="Choose CSV files" data-types=".csv" data-note="2–20 UTF-8 files · up to 6 MB total" data-multiple></div>
     <div class="controls"><p class="caption">Natural filename order</p><button class="primary run">Merge files</button></div>
   </template>
+<footer><div class="wrap foot">
+  <p><strong>Little Workshop</strong> · Photos, captions and spreadsheets, handled in your browser. No account and no uploads.</p>
+  <nav aria-label="About this site"><a href="./en-about.html">About</a><a href="./en-contact.html">Contact</a><a href="./en-privacy.html">Privacy</a><a href="./en-terms.html">Terms</a></nav>
+  <p class="legal">© 2026 Little Workshop</p>
+</div></footer>
 <dialog id="about" aria-labelledby="about-title">
     <h2 id="about-title">Your files stay on this device</h2>
     <p>Save your results before leaving. Changing pages clears your input.</p>

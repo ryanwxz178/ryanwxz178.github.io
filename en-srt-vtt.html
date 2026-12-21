@@ -39,14 +39,18 @@
           <div id="preview"></div>
         </section>
       </form>
-      <section class="guide"><h2>Worked example</h2><p>Choose an SRT file. Look for WEBVTT at the top of the preview and a decimal point in 00:00:01.500 instead of the SRT comma. Line breaks are kept.</p>
-        <h2>Before you start</h2><p>Use plain text cues. Markup is escaped as literal text. Load the saved track in your player and check the first and last captions.</p></section>
-      <button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span>
+      <div class="share"><button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span></div>
+      <section class="guide"><h2>How to use</h2><ol><li>Choose one UTF-8 SRT file.</li><li>Click Convert to VTT. The first line of the preview should read WEBVTT.</li><li>Check the timings: a decimal point replaces the comma, so 00:00:01,500 becomes 00:00:01.500.</li><li>Download captions.vtt and load it in your web player as a caption track.</li></ol><h2>Worked example</h2><p>Choose an SRT file. Look for WEBVTT at the top of the preview and a decimal point in 00:00:01.500 instead of the SRT comma. Line breaks are kept.</p><h2>How it works</h2><p>SRT and WebVTT divide captions the same way. They differ mostly in the file header and the time format. The tool checks the number, timing line and text of every cue, writes WEBVTT at the top, drops the numbers and turns each comma into a decimal point.</p><p>The characters &amp; &lt; &gt; in the text are escaped so a browser does not treat them as markup. Tags such as &lt;i&gt; from the source therefore appear as plain text and have no effect.</p><h2>Before you start</h2><p>Use plain text cues. Markup is escaped as literal text. Load the saved track in your player and check the first and last captions.</p><h2>Questions</h2><dl><dt>Why does my web player reject SRT?</dt><dd>HTML caption tracks support WebVTT only. SRT has to be converted first.</dd><dt>Are line breaks inside a caption kept?</dt><dd>Yes. Line breaks within each cue are kept and cues stay separated by blank lines.</dd><dt>Can I change the timing at the same time?</dt><dd>No. The timing is not touched. Use SRT subtitle sync first, then convert.</dd><dt>It says the file could not be read.</dt><dd>The SRT file must be UTF-8. Re-save the subtitle as UTF-8 in a text editor and try again.</dd></dl><h2>Related tools</h2><ul class="related"><li><a href="./en-subtitle-shift.html">SRT subtitle sync</a><span> — Shift the timing first, then convert</span></li></ul></section>
     </main></div>
     <template id="srt-vtt">
     <div class="drop" data-file="Choose SRT" data-types=".srt" data-note="UTF-8 · up to 3 MB"></div>
     <div class="controls"><p class="caption">Preserve cue breaks</p><button class="primary run">Convert to VTT</button></div>
   </template>
+<footer><div class="wrap foot">
+  <p><strong>Little Workshop</strong> · Photos, captions and spreadsheets, handled in your browser. No account and no uploads.</p>
+  <nav aria-label="About this site"><a href="./en-about.html">About</a><a href="./en-contact.html">Contact</a><a href="./en-privacy.html">Privacy</a><a href="./en-terms.html">Terms</a></nav>
+  <p class="legal">© 2026 Little Workshop</p>
+</div></footer>
 <dialog id="about" aria-labelledby="about-title">
     <h2 id="about-title">Your files stay on this device</h2>
     <p>Save your results before leaving. Changing pages clears your input.</p>

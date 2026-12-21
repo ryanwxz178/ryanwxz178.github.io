@@ -39,9 +39,8 @@
           <div id="preview"></div>
         </section>
       </form>
-      <section class="guide"><h2>Worked example</h2><p>Select photos, set the prefix to trip- and start at 8. Natural sorting puts photo2 before photo10. Preview trip-008.jpg, trip-009.jpg and the rest.</p>
-        <h2>Before you start</h2><p>Only filenames are read. The final extension is preserved. The download is a JSON plan, not a script. Back up files and check existing names before renaming.</p></section>
-      <button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span>
+      <div class="share"><button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span></div>
+      <section class="guide"><h2>How to use</h2><ol><li>Select up to 500 files. Only their names are read, never their contents.</li><li>Set a prefix and a starting number, such as trip- and 8.</li><li>Click Preview names. The table pairs each original name with a proposal. Files are numbered in natural filename order and padded automatically.</li><li>Download rename-plan.json and rename the files on your computer from this list. Nothing is changed for you.</li></ol><h2>Worked example</h2><p>Select photos, set the prefix to trip- and start at 8. Natural sorting puts photo2 before photo10. Preview trip-008.jpg, trip-009.jpg and the rest.</p><h2>How it works</h2><p>Files are sorted by natural name, so photo2.jpg comes before photo10.jpg. Numbers count up from the starting value. The width is three digits, or more if the last number needs them. With 100 files starting at 8, the names run from 008 to 107.</p><p>The extension is kept. The tool rejects a plan whose proposed names collide with existing files or with reserved Windows names such as con and nul, and asks for another prefix.</p><h2>Before you start</h2><p>Only filenames are read. The final extension is preserved. The download is a JSON plan, not a script. Back up files and check existing names before renaming.</p><h2>Questions</h2><dl><dt>Does it rename my files?</dt><dd>No. It produces a plan only. Originals are never modified or moved, and you do the renaming on your computer.</dd><dt>How do I use the JSON?</dt><dd>Each entry has from and to, the original name and the proposal. Hand it to a script or a renaming app, or print it and work through it by hand.</dd><dt>Can the prefix use Chinese characters?</dt><dd>Yes. Letters, digits, spaces, hyphens and underscores are accepted, up to 64 characters, with no leading space.</dd><dt>Is the extension changed?</dt><dd>No. Only the main filename is replaced. The final extension is kept exactly, including its case.</dd></dl><h2>Related tools</h2><ul class="related"><li><a href="./en-image-pdf.html">Images to PDF</a><span> — Number pages first, then build a PDF</span></li><li><a href="./en-image-compress.html">Image compressor</a><span> — Number photos before compressing</span></li></ul></section>
     </main></div>
     <template id="batch-rename">
     <div class="drop" data-file="Choose files" data-types="" data-note="Up to 500 files · names only" data-multiple></div>
@@ -51,6 +50,11 @@
       <button class="primary run">Preview names</button>
     </div>
   </template>
+<footer><div class="wrap foot">
+  <p><strong>Little Workshop</strong> · Photos, captions and spreadsheets, handled in your browser. No account and no uploads.</p>
+  <nav aria-label="About this site"><a href="./en-about.html">About</a><a href="./en-contact.html">Contact</a><a href="./en-privacy.html">Privacy</a><a href="./en-terms.html">Terms</a></nav>
+  <p class="legal">© 2026 Little Workshop</p>
+</div></footer>
 <dialog id="about" aria-labelledby="about-title">
     <h2 id="about-title">Your files stay on this device</h2>
     <p>Save your results before leaving. Changing pages clears your input.</p>

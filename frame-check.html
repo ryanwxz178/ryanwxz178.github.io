@@ -39,9 +39,8 @@
           <div id="preview"></div>
         </section>
       </form>
-      <section class="guide"><h2>操作示例</h2><p>按播放顺序为透明 PNG 编号，然后一起选入。试用样例中，第 2 帧发生位移，第 5 帧变色，第 8 帧变宽，第 10 帧为空。</p>
-        <h2>适用范围</h2><p>按不透明度至少 50% 的像素估算边框。只提示可能的问题，不自动改图。首尾只检查空帧。最长边 2048 像素，合计不超过 4000 万像素。</p></section>
-      <button type="button" id="copyLink">复制工具链接</button><span id="copyState" role="status"></span>
+      <div class="share"><button type="button" id="copyLink">复制工具链接</button><span id="copyState" role="status"></span></div>
+      <section class="guide"><h2>使用步骤</h2><ol><li>把逐帧导出的透明 PNG 按播放顺序编号，例如 run_001.png、run_002.png。</li><li>一次选中 3 至 120 张尺寸相同的 PNG，合计不超过 4000 万像素。</li><li>点击「检测异常帧」，表格会列出建议复核的帧号、文件名和问题类型。</li><li>对照原序列检查这些帧，需要留档时下载 JSON 结果。</li></ol><h2>操作示例</h2><p>按播放顺序为透明 PNG 编号，然后一起选入。试用样例中，第 2 帧发生位移，第 5 帧变色，第 8 帧变宽，第 10 帧为空。</p><h2>工作原理</h2><p>每一帧只看透明度不低于 50% 的像素，用它们估算主体的边框，得到中心、底边和宽高。中间帧会和前后两帧比较：主体先朝一个方向移动又反折回来，且偏移至少 2 像素，记为位置跳动；宽或高单独变化 20% 以上，记为尺寸突变。</p><p>闪色的判断是：前后两帧颜色相同，中间帧却有 20% 以上的稳定像素在某个颜色通道上变化达到 50。首尾两帧没有前后对照，只检查是否为空。</p><h2>适用范围</h2><p>按不透明度至少 50% 的像素估算边框。只提示可能的问题，不自动改图。首尾只检查空帧。最长边 2048 像素，合计不超过 4000 万像素。</p><h2>常见问题</h2><dl><dt>被标记的帧一定是错误吗？</dt><dd>不一定。快速的位移、缩放或换色也可能触发。结果只是指出值得人工复核的帧，不会修改图片。</dd><dt>首尾两帧为什么不检查跳动？</dt><dd>它们只有一侧的相邻帧，无法判断运动是否反折，所以只检查是否为空帧。</dd><dt>能用 JPG 或尺寸不同的图片吗？</dt><dd>不能。检测依靠透明度识别主体，只接受尺寸相同的 PNG，每张最长边不超过 2048 像素。</dd><dt>一次最多检查多少帧？</dt><dd>3 至 120 帧，合计不超过 4000 万像素、72 MB。更长的序列请分批检测。</dd></dl><h2>相关工具</h2><ul class="related"><li><a href="./color-contrast.html">色彩对比度</a><span> — 检查界面或素材的配色对比度</span></li></ul></section>
     </main></div>
     <template id="frame-check">
     <div class="drop" data-file="选择 PNG 序列" data-types=".png" data-note="选取 3 至 120 张同尺寸 PNG，按文件名自然排序" data-multiple></div>
@@ -50,6 +49,11 @@
       <button class="primary run">检测异常帧</button>
     </div>
   </template>
+<footer><div class="wrap foot">
+  <p><strong>小件工坊</strong> · 在浏览器里处理照片、字幕和表格。无需注册，文件不上传。</p>
+  <nav aria-label="网站信息"><a href="./about.html">关于本站</a><a href="./contact.html">联系方式</a><a href="./privacy.html">隐私政策</a><a href="./terms.html">使用条款</a></nav>
+  <p class="legal">© 2026 小件工坊</p>
+</div></footer>
 <dialog id="about" aria-labelledby="about-title">
     <h2 id="about-title">文件留在你的设备上</h2>
     <p>切换页面会清空输入，请先下载需要保留的结果。</p>

@@ -39,9 +39,8 @@
           <div id="preview"></div>
         </section>
       </form>
-      <section class="guide"><h2>操作示例</h2><p>选中一组照片，把前缀设为 trip-，起始编号设为 8。预览会按文件名自然排序，生成 trip-008.jpg、trip-009.jpg 等建议。</p>
-        <h2>适用范围</h2><p>只读取文件名，不读取内容。保留最后一段扩展名。下载的是 JSON 对照表，不是可执行脚本。操作原件前请另外核对重名和备份。</p></section>
-      <button type="button" id="copyLink">复制工具链接</button><span id="copyState" role="status"></span>
+      <div class="share"><button type="button" id="copyLink">复制工具链接</button><span id="copyState" role="status"></span></div>
+      <section class="guide"><h2>使用步骤</h2><ol><li>选中一组文件，最多 500 个。工具只读取文件名，不读取内容。</li><li>填写前缀和起始编号，例如 trip- 和 8。</li><li>点击「生成预览」，表格列出每个原文件名和建议名称。编号按文件名的自然顺序递增，位数自动补齐。</li><li>下载 rename-plan.json，按对照表在自己的电脑上改名。工具不会改动任何文件。</li></ol><h2>操作示例</h2><p>选中一组照片，把前缀设为 trip-，起始编号设为 8。预览会按文件名自然排序，生成 trip-008.jpg、trip-009.jpg 等建议。</p><h2>工作原理</h2><p>文件按名称的自然顺序排列，photo2.jpg 在 photo10.jpg 之前。编号从起始值开始依次加一，位数取三位和最大编号位数中的较大者，例如从 8 开始的 100 个文件会编号为 008 到 107。</p><p>扩展名保持原样。工具会检查建议名称是否与现有文件重名，或与 Windows 的保留名称（如 con、nul）冲突，有问题时提示更换前缀。</p><h2>适用范围</h2><p>只读取文件名，不读取内容。保留最后一段扩展名。下载的是 JSON 对照表，不是可执行脚本。操作原件前请另外核对重名和备份。</p><h2>常见问题</h2><dl><dt>这个工具会直接帮我改名吗？</dt><dd>不会。它只生成一份对照表，原件不会被修改或移动。改名需要在电脑上自行完成。</dd><dt>下载的 JSON 怎么用？</dt><dd>每一条包含 from 和 to，分别是原文件名和建议名称，可以交给脚本或批量改名软件执行，也可以打印出来手工对照。</dd><dt>前缀可以用中文吗？</dt><dd>可以。前缀支持文字、数字、空格、短横线和下划线，最多 64 个字符，不能以空格开头。</dd><dt>文件的扩展名会变吗？</dt><dd>不会。只替换主文件名，最后一段扩展名原样保留，包括大小写。</dd></dl><h2>相关工具</h2><ul class="related"><li><a href="./image-pdf.html">图片合成 PDF</a><span> — 先按页码命名，再合成 PDF</span></li><li><a href="./image-compress.html">照片压缩</a><span> — 给照片统一编号后再压缩</span></li></ul></section>
     </main></div>
     <template id="batch-rename">
     <div class="drop" data-file="选择文件" data-types="" data-note="最多 500 个 · 只读取名称" data-multiple></div>
@@ -51,6 +50,11 @@
       <button class="primary run">生成预览</button>
     </div>
   </template>
+<footer><div class="wrap foot">
+  <p><strong>小件工坊</strong> · 在浏览器里处理照片、字幕和表格。无需注册，文件不上传。</p>
+  <nav aria-label="网站信息"><a href="./about.html">关于本站</a><a href="./contact.html">联系方式</a><a href="./privacy.html">隐私政策</a><a href="./terms.html">使用条款</a></nav>
+  <p class="legal">© 2026 小件工坊</p>
+</div></footer>
 <dialog id="about" aria-labelledby="about-title">
     <h2 id="about-title">文件留在你的设备上</h2>
     <p>切换页面会清空输入，请先下载需要保留的结果。</p>

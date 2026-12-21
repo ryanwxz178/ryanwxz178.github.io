@@ -39,9 +39,8 @@
           <div id="preview"></div>
         </section>
       </form>
-      <section class="guide"><h2>操作示例</h2><p>试用 #777777 和 #FFFFFF。约 4.48∶1 看似接近 4.5，但普通文字仍未达到 AA。把灰色改成 #767676 再试。</p>
-        <h2>适用范围</h2><p>按未舍入的比值判断。普通文字的 AA 和 AAA 门槛是 4.5 和 7，大字是 3 和 4.5。仅比较不透明的 sRGB 纯色，不评估整个页面。</p></section>
-      <button type="button" id="copyLink">复制工具链接</button><span id="copyState" role="status"></span>
+      <div class="share"><button type="button" id="copyLink">复制工具链接</button><span id="copyState" role="status"></span></div>
+      <section class="guide"><h2>使用步骤</h2><ol><li>在「文字颜色」和「背景颜色」里输入 3 位或 6 位十六进制颜色，例如 #767676，也可以点击色块直接选色。</li><li>上方的示例会实时显示效果，点 ⇄ 可以交换两种颜色。</li><li>点击「检测对比度」，查看比值，以及普通文字和大字在 AA、AAA 两级是否通过。</li><li>需要留档时下载 JSON 结果。</li></ol><h2>操作示例</h2><p>试用 #777777 和 #FFFFFF。约 4.48∶1 看似接近 4.5，但普通文字仍未达到 AA。把灰色改成 #767676 再试。</p><h2>工作原理</h2><p>工具先把每个通道的 sRGB 数值换算成线性亮度，按 WCAG 2 的公式得到相对亮度。两种颜色的亮度各加 0.05 后相除，就是对比度：黑色对白色是 21∶1，两种相同的颜色是 1∶1。</p><p>判定使用未舍入的比值。普通文字的 AA 要求不低于 4.5，AAA 要求不低于 7；大字的要求分别是 3 和 4.5。</p><h2>适用范围</h2><p>按未舍入的比值判断。普通文字的 AA 和 AAA 门槛是 4.5 和 7，大字是 3 和 4.5。仅比较不透明的 sRGB 纯色，不评估整个页面。</p><h2>常见问题</h2><dl><dt>什么算大字？</dt><dd>至少 24 CSS 像素的普通字，或约 18.67 CSS 像素及以上的粗体字。</dd><dt>显示 4.48 为什么没通过 AA？</dt><dd>判定按未舍入的比值进行，显示值只是四舍五入后的结果。4.48∶1 低于 4.5，所以仍未达标。</dd><dt>支持半透明颜色或背景图片吗？</dt><dd>不支持。工具只比较两种不透明的纯色。半透明叠色、渐变和图片背景，需要先在设计软件里合成，再取最终颜色来比较。</dd><dt>通过检查就等于页面无障碍吗？</dt><dd>不等于。它只说明这一组颜色的对比度是否达标，链接、占位文字、图标和键盘焦点样式需要分别检查。</dd></dl><h2>相关工具</h2><ul class="related"><li><a href="./frame-check.html">PNG 异常帧检测</a><span> — 检查动画素材里的闪色问题</span></li></ul></section>
     </main></div>
     <template id="color-contrast">
     <div id="color-preview"><strong>小件工坊 Aa</strong><span>这是一行普通大小的示例文字。</span></div>
@@ -54,6 +53,11 @@
       <button class="primary run">检测对比度</button>
     </div>
   </template>
+<footer><div class="wrap foot">
+  <p><strong>小件工坊</strong> · 在浏览器里处理照片、字幕和表格。无需注册，文件不上传。</p>
+  <nav aria-label="网站信息"><a href="./about.html">关于本站</a><a href="./contact.html">联系方式</a><a href="./privacy.html">隐私政策</a><a href="./terms.html">使用条款</a></nav>
+  <p class="legal">© 2026 小件工坊</p>
+</div></footer>
 <dialog id="about" aria-labelledby="about-title">
     <h2 id="about-title">文件留在你的设备上</h2>
     <p>切换页面会清空输入，请先下载需要保留的结果。</p>

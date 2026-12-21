@@ -23,6 +23,7 @@ if (page === 'home') {
   }
   return;
 }
+if (!$('#workbench')) return; // About, contact and policy pages carry no tool.
 if (page) {
   const nav = $('nav'), current = $('nav [aria-current]');
   if (current && nav.scrollWidth > nav.clientWidth) {

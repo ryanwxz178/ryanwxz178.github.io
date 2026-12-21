@@ -39,9 +39,8 @@
           <div id="preview"></div>
         </section>
       </form>
-      <section class="guide"><h2>Worked example</h2><p>Try #777777 on #FFFFFF. A ratio of roughly 4.48:1 is just below AA for normal text. Change the gray to #767676 to see the difference.</p>
-        <h2>Before you start</h2><p>Tests use the unrounded ratio. AA and AAA need 4.5 and 7 for normal text, or 3 and 4.5 for large text. Only solid, opaque sRGB colors are compared.</p></section>
-      <button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span>
+      <div class="share"><button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span></div>
+      <section class="guide"><h2>How to use</h2><ol><li>Enter a 3- or 6-digit hex color for Text and Background, such as #767676, or pick one from the color swatch.</li><li>The sample above updates as you type. Use the ⇄ button to swap the two colors.</li><li>Click Check contrast to see the ratio and whether normal and large text pass at AA and AAA.</li><li>Download the JSON file if you need a record.</li></ol><h2>Worked example</h2><p>Try #777777 on #FFFFFF. A ratio of roughly 4.48:1 is just below AA for normal text. Change the gray to #767676 to see the difference.</p><h2>How it works</h2><p>Each sRGB channel is converted to linear light, then combined with the WCAG 2 formula into a relative luminance. The two luminances are each increased by 0.05 and divided, the larger by the smaller. Black on white gives 21:1 and two identical colors give 1:1.</p><p>Pass and fail are decided on the unrounded ratio. Normal text needs 4.5 for AA and 7 for AAA. Large text needs 3 and 4.5.</p><h2>Before you start</h2><p>Tests use the unrounded ratio. AA and AAA need 4.5 and 7 for normal text, or 3 and 4.5 for large text. Only solid, opaque sRGB colors are compared.</p><h2>Questions</h2><dl><dt>What counts as large text?</dt><dd>At least 24 CSS pixels for regular weight, or about 18.67 CSS pixels and above for bold text.</dd><dt>It shows 4.48. Why does AA fail?</dt><dd>The verdict uses the unrounded ratio. The number shown is rounded, and 4.48:1 is still below 4.5.</dd><dt>Are transparent colors or background images supported?</dt><dd>No. Only two solid, opaque colors are compared. For alpha blending, gradients or image backgrounds, flatten the design first and compare the resulting colors.</dd><dt>Does a pass make my page accessible?</dt><dd>Not by itself. It only reports the contrast of this pair. Links, placeholder text, icons and keyboard focus styles need their own checks.</dd></dl><h2>Related tools</h2><ul class="related"><li><a href="./en-frame-check.html">PNG frame inspector</a><span> — Look for color flashes in animation frames</span></li></ul></section>
     </main></div>
     <template id="color-contrast">
     <div id="color-preview"><strong>Workshop Aa</strong><span>This is a regular line of text.</span></div>
@@ -54,6 +53,11 @@
       <button class="primary run">Check contrast</button>
     </div>
   </template>
+<footer><div class="wrap foot">
+  <p><strong>Little Workshop</strong> · Photos, captions and spreadsheets, handled in your browser. No account and no uploads.</p>
+  <nav aria-label="About this site"><a href="./en-about.html">About</a><a href="./en-contact.html">Contact</a><a href="./en-privacy.html">Privacy</a><a href="./en-terms.html">Terms</a></nav>
+  <p class="legal">© 2026 Little Workshop</p>
+</div></footer>
 <dialog id="about" aria-labelledby="about-title">
     <h2 id="about-title">Your files stay on this device</h2>
     <p>Save your results before leaving. Changing pages clears your input.</p>

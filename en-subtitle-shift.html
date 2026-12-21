@@ -39,9 +39,8 @@
           <div id="preview"></div>
         </section>
       </form>
-      <section class="guide"><h2>Worked example</h2><p>If the words appear half a second after the dialogue, choose Earlier and enter 500. A cue at 00:00:02,300 will start at 00:00:01,800.</p>
-        <h2>Before you start</h2><p>Use a fixed shift for a constant delay, not progressive drift. Negative start times are rejected. Separate numbered cues with blank lines.</p></section>
-      <button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span>
+      <div class="share"><button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span></div>
+      <section class="guide"><h2>How to use</h2><ol><li>Choose one UTF-8 SRT file of up to 3 MB.</li><li>Pick the direction: choose Earlier if subtitles appear after the dialogue, or Later if they appear before it.</li><li>Enter the offset in milliseconds. Start with an estimate, such as 500.</li><li>Click Shift subtitles, check the first few cues in the preview, then download shifted.srt.</li></ol><h2>Worked example</h2><p>If the words appear half a second after the dialogue, choose Earlier and enter 500. A cue at 00:00:02,300 will start at 00:00:01,800.</p><h2>How it works</h2><p>The tool reads the number, timing line and text of every cue, then adds or subtracts the offset from both the start and the end time. Duration and text stay the same, so the whole file moves as one.</p><p>The output is still SRT, with the same cue numbers and breaks as the original. No time may fall before zero and every cue must end after it starts, otherwise the tool asks for a different offset.</p><h2>Before you start</h2><p>Use a fixed shift for a constant delay, not progressive drift. Negative start times are rejected. Separate numbered cues with blank lines.</p><h2>Questions</h2><dl><dt>How do I find the right offset?</dt><dd>Pick a line that is easy to recognize. Note when it is spoken and when the subtitle appears. The difference is the offset. Subtitles half a second late need 500 ms earlier.</dd><dt>It is in sync at the start but drifts later on. Why?</dt><dd>The video and subtitles run at different speeds. This is progressive drift, which a fixed shift cannot fix. The tool only suits a constant time difference.</dd><dt>Are the text or styling changed?</dt><dd>No. Only the timings are edited. The caption text is kept as it is.</dd><dt>It says a cue would start before zero.</dt><dd>The shift is larger than the start time of the first cue. Reduce the offset.</dd></dl><h2>Related tools</h2><ul class="related"><li><a href="./en-srt-vtt.html">SRT to WebVTT</a><span> — Convert the synced file to VTT after shifting</span></li></ul></section>
     </main></div>
     <template id="subtitle-shift">
     <div class="drop" data-file="Choose SRT" data-types=".srt" data-note="UTF-8 · up to 3 MB"></div>
@@ -53,6 +52,11 @@
       <button class="primary run">Shift subtitles</button>
     </div>
   </template>
+<footer><div class="wrap foot">
+  <p><strong>Little Workshop</strong> · Photos, captions and spreadsheets, handled in your browser. No account and no uploads.</p>
+  <nav aria-label="About this site"><a href="./en-about.html">About</a><a href="./en-contact.html">Contact</a><a href="./en-privacy.html">Privacy</a><a href="./en-terms.html">Terms</a></nav>
+  <p class="legal">© 2026 Little Workshop</p>
+</div></footer>
 <dialog id="about" aria-labelledby="about-title">
     <h2 id="about-title">Your files stay on this device</h2>
     <p>Save your results before leaving. Changing pages clears your input.</p>

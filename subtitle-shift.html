@@ -39,9 +39,8 @@
           <div id="preview"></div>
         </section>
       </form>
-      <section class="guide"><h2>操作示例</h2><p>听到对白后半秒才显示字幕？选择提前并输入 500。原来从 00:00:02,300 开始的字幕会移到 00:00:01,800。</p>
-        <h2>适用范围</h2><p>只适合整段固定偏差。如果越到后面越不同步，需要另行校正播放速率。时间不能早于零点，各段需要编号并用空行分隔。</p></section>
-      <button type="button" id="copyLink">复制工具链接</button><span id="copyState" role="status"></span>
+      <div class="share"><button type="button" id="copyLink">复制工具链接</button><span id="copyState" role="status"></span></div>
+      <section class="guide"><h2>使用步骤</h2><ol><li>选择一份 UTF-8 编码的 SRT 字幕，最大 3 MB。</li><li>判断方向：字幕比画面晚出现，选「提前」；比画面早出现，选「延后」。</li><li>填写偏移的毫秒数，可以先填一个估计值，例如 500。</li><li>点击「校正时间」，在预览里核对开头几段的时间，确认后下载 shifted.srt。</li></ol><h2>操作示例</h2><p>听到对白后半秒才显示字幕？选择提前并输入 500。原来从 00:00:02,300 开始的字幕会移到 00:00:01,800。</p><h2>工作原理</h2><p>工具逐段读取编号、时间轴和正文，把每段的开始和结束时间同时加上或减去偏移量。每段的时长和文字都不变，整条字幕只是前后平移。</p><p>输出仍是 SRT，段号和分段方式与原文件一致。所有时间都不能早于 0，结束时间要晚于开始时间，否则会提示调整偏移量。</p><h2>适用范围</h2><p>只适合整段固定偏差。如果越到后面越不同步，需要另行校正播放速率。时间不能早于零点，各段需要编号并用空行分隔。</p><h2>常见问题</h2><dl><dt>怎么确定该提前还是延后多少？</dt><dd>找一句容易辨认的对白，记下实际说话的时刻和字幕出现的时刻，两者之差就是偏移量。字幕晚了 0.5 秒，就选提前 500 毫秒。</dd><dt>开头同步了，越往后越不同步怎么办？</dt><dd>这是播放速率不一致造成的渐进偏移，固定偏移解决不了。本工具只适合全程固定的时间差。</dd><dt>会改动字幕文字或样式吗？</dt><dd>不会。只修改时间轴，正文原样保留。</dd><dt>提示「早于零点」怎么办？</dt><dd>提前的量超过了第一段字幕的开始时间，减小偏移量即可。</dd></dl><h2>相关工具</h2><ul class="related"><li><a href="./srt-vtt.html">SRT 转 WebVTT</a><span> — 校时后转成网页播放器用的 VTT</span></li></ul></section>
     </main></div>
     <template id="subtitle-shift">
     <div class="drop" data-file="选择 SRT 字幕" data-types=".srt" data-note="UTF-8 字幕，最大 3 MB"></div>
@@ -53,6 +52,11 @@
       <button class="primary run">校正时间</button>
     </div>
   </template>
+<footer><div class="wrap foot">
+  <p><strong>小件工坊</strong> · 在浏览器里处理照片、字幕和表格。无需注册，文件不上传。</p>
+  <nav aria-label="网站信息"><a href="./about.html">关于本站</a><a href="./contact.html">联系方式</a><a href="./privacy.html">隐私政策</a><a href="./terms.html">使用条款</a></nav>
+  <p class="legal">© 2026 小件工坊</p>
+</div></footer>
 <dialog id="about" aria-labelledby="about-title">
     <h2 id="about-title">文件留在你的设备上</h2>
     <p>切换页面会清空输入，请先下载需要保留的结果。</p>

@@ -39,9 +39,8 @@
           <div id="preview"></div>
         </section>
       </form>
-      <section class="guide"><h2>操作示例</h2><p>导出昨天和今天的库存表。如果每行都有唯一的 SKU，把唯一键列名改成 SKU。预览先显示前 30 处变动，完整结果保存为 JSON。</p>
-        <h2>适用范围</h2><p>两版列名必须一致，顺序可以不同。不会把 01 和 1 当成同一个编号。每份最多 2 万条记录、20 万个单元格。</p></section>
-      <button type="button" id="copyLink">复制工具链接</button><span id="copyState" role="status"></span>
+      <div class="share"><button type="button" id="copyLink">复制工具链接</button><span id="copyState" role="status"></span></div>
+      <section class="guide"><h2>使用步骤</h2><ol><li>导出新旧两个版本的表格，都保存为 UTF-8 的 CSV。</li><li>找出一列在两版里都有、并且每行唯一的值，例如订单号或 SKU，填进「唯一键列名」。</li><li>分别选择旧版和新版文件，点击「比对两版」。</li><li>表格预览前 30 处变动。完整结果下载为 diff.json，包含新增、删除和修改的记录。</li></ol><h2>操作示例</h2><p>导出昨天和今天的库存表。如果每行都有唯一的 SKU，把唯一键列名改成 SKU。预览先显示前 30 处变动，完整结果保存为 JSON。</p><h2>工作原理</h2><p>工具按唯一键把两版的行一一配对。只在旧版出现的键记为删除，只在新版出现的记为新增。两边都有的键再逐列比较，不同的单元格记为修改，并保存修改前后的值。</p><p>比较按文字原样进行，区分大小写，也区分 01 和 1。两版的列名必须相同，列的顺序和行的顺序可以不同。</p><h2>适用范围</h2><p>两版列名必须一致，顺序可以不同。不会把 01 和 1 当成同一个编号。每份最多 2 万条记录、20 万个单元格。</p><h2>常见问题</h2><dl><dt>没有唯一键怎么办？</dt><dd>可以新建一列作为键，例如把几列的内容拼接起来，或在表格软件里加一列行号。键为空或重复时，工具会提示出错的行。</dd><dt>为什么提示列名不一致？</dt><dd>两版的列名必须完全相同，多一列、少一列或改名都会停止比对。请先统一表头。</dd><dt>分号或制表符分隔的表格能用吗？</dt><dd>不能。这里只处理逗号分隔的 CSV，其他格式请先在表格软件里另存为 CSV UTF-8。</dd><dt>数字 1 和文本 &quot;1&quot; 会被认为不同吗？</dt><dd>不会，引号只作分隔符，比较时两者都是 1。但 1 和 1.0 会被认为不同，因为比较的是文字而不是数值。</dd></dl><h2>相关工具</h2><ul class="related"><li><a href="./csv-merge.html">合并 CSV</a><span> — 先合并多份导出，再比对两版</span></li></ul></section>
     </main></div>
     <template id="csv-diff">
     <div class="pair">
@@ -53,6 +52,11 @@
       <button class="primary run">比对两版</button>
     </div>
   </template>
+<footer><div class="wrap foot">
+  <p><strong>小件工坊</strong> · 在浏览器里处理照片、字幕和表格。无需注册，文件不上传。</p>
+  <nav aria-label="网站信息"><a href="./about.html">关于本站</a><a href="./contact.html">联系方式</a><a href="./privacy.html">隐私政策</a><a href="./terms.html">使用条款</a></nav>
+  <p class="legal">© 2026 小件工坊</p>
+</div></footer>
 <dialog id="about" aria-labelledby="about-title">
     <h2 id="about-title">文件留在你的设备上</h2>
     <p>切换页面会清空输入，请先下载需要保留的结果。</p>

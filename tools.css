@@ -237,3 +237,43 @@ dialog button { margin-top: 10px }
   [data-tool] .swatch { padding-inline: 3px }
   [data-tool] .swatch input[type=color] { width: 22px }
 }
+
+/* Supporting copy below the workbench, the site pages and the shared footer. */
+.share { margin-top: 14px }
+.guide { color: #46514b }
+.guide h2 { margin: 30px 0 8px; font-size: 16px }
+.guide ol, .guide ul, .guide dl, .intro dl { margin: 0; padding: 0 }
+.guide li { margin: 8px 0 }
+.guide ol { padding-left: 22px }
+.guide p, .guide li, .guide dt, .guide dd, .intro p, .intro dt, .intro dd { font-size: 15px; text-wrap: pretty }
+.guide dt, .intro dt { margin-top: 18px; font-weight: 600; color: var(--ink) }
+.guide dd, .intro dd { margin: 4px 0 0 }
+.related { list-style: none }
+.related a, .article a { color: #19573e; font-weight: 600 }
+.related a:hover, .article a:hover { text-decoration: underline }
+.related span { color: var(--muted) }
+.intro { max-width: 760px; margin-top: clamp(30px,5vh,56px); color: #46514b; line-height: 1.85 }
+.intro h2 { margin: 30px 0 10px; font-size: 18px }
+.intro h2:first-child { margin-top: 0 }
+.intro .about { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line) }
+.article { max-width: 840px; padding-block: clamp(30px,6vh,64px) 56px }
+.article h1 { margin-bottom: 10px }
+.article .lead { margin-bottom: 28px; font-size: 17px; color: var(--muted) }
+.article h2 { margin: 32px 0 10px; font-size: 17px; font-weight: 650 }
+.article p, .article li { color: #3d4743; line-height: 1.85 }
+.article li { margin: 8px 0 }
+.article ul { padding-left: 22px }
+.article .updated { margin-top: 34px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted) }
+footer { border-top: 1px solid var(--line); background: #fff }
+.foot { padding-block: 30px 36px; font-size: 14px; color: var(--muted) }
+.foot strong { margin-right: 4px; color: var(--ink) }
+.foot nav { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 14px 0 }
+.foot nav a { height: auto; margin: 0; padding: 0; border-radius: 0; font-size: 14px; line-height: 28px; color: #19573e; font-weight: 600 }
+.foot nav a:hover { background: none; text-decoration: underline }
+.foot .legal { font-size: 13px }
+@media (max-width: 760px) {
+  .foot { padding-block: 22px 26px }
+}
+.guide p + p, .intro p + p, .article p + p, .article ul + p { margin-top: 10px }
+/* Long identifiers such as a repository path must wrap on narrow screens. */
+.guide, .intro, .article, .foot { overflow-wrap: anywhere }

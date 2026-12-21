@@ -39,9 +39,8 @@
           <div id="preview"></div>
         </section>
       </form>
-      <section class="guide"><h2>Worked example</h2><p>Name scans 1.jpg, 2.jpg and 10.jpg. Select them together, check the natural sort order and choose A4 or pages that match each image.</p>
-        <h2>Before you start</h2><p>Each page follows the image orientation. Pictures are flattened onto white and encoded as JPEG up to 2,400 px on the long edge. There is no OCR.</p></section>
-      <button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span>
+      <div class="share"><button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span></div>
+      <section class="guide"><h2>How to use</h2><ol><li>Name the images after the page you want, such as 1.jpg, 2.jpg and 10.jpg. Files are ordered by natural filename order, so 2.jpg comes before 10.jpg.</li><li>Select 1 to 24 JPG, PNG or WebP files at once, up to 48 MB in total.</li><li>Choose a page size: A4 for printing, or Match image to make each page as large as its picture.</li><li>Click Create PDF, check the page numbers and filenames in the table, then download images.pdf.</li></ol><h2>Worked example</h2><p>Name scans 1.jpg, 2.jpg and 10.jpg. Select them together, check the natural sort order and choose A4 or pages that match each image.</p><h2>How it works</h2><p>Each image is scaled to 2,400 px or less on its longest edge, placed on a white background, stored as JPEG and written into the PDF as one page. In A4 mode a landscape image goes on a landscape page and a portrait image on a portrait page. Images keep their aspect ratio, are centered and never cropped.</p><p>The PDF is assembled entirely in the browser. There is no text recognition step, so text on a page cannot be selected or searched.</p><h2>Before you start</h2><p>Each page follows the image orientation. Pictures are flattened onto white and encoded as JPEG up to 2,400 px on the long edge. There is no OCR.</p><h2>Questions</h2><dl><dt>Why is the PDF larger than my images?</dt><dd>Images are embedded at high JPEG quality, so the file is rarely smaller than the originals. For a smaller PDF, shrink each image with the Image compressor first.</dd><dt>Can I change the page order?</dt><dd>The order follows the filenames. Rename the files on your computer and select them again.</dd><dt>Can I search the text in the PDF?</dt><dd>No. The tool places pictures into a PDF as they are, without text recognition, so words on a scan remain images.</dd><dt>What does Match image mean?</dt><dd>Each page has the pixel size of its image, converted at 96 pixels per inch. The image fills the page with no margins.</dd></dl><h2>Related tools</h2><ul class="related"><li><a href="./en-image-compress.html">Image compressor</a><span> — Shrink each image first</span></li><li><a href="./en-batch-rename.html">Batch rename preview</a><span> — Number scans by page first</span></li></ul></section>
     </main></div>
     <template id="image-pdf">
     <div class="drop" data-file="Choose images" data-types=".jpg,.jpeg,.png,.webp" data-note="1–24 images · up to 48 MB total" data-multiple></div>
@@ -50,6 +49,11 @@
       <button class="primary run">Create PDF</button>
     </div>
   </template>
+<footer><div class="wrap foot">
+  <p><strong>Little Workshop</strong> · Photos, captions and spreadsheets, handled in your browser. No account and no uploads.</p>
+  <nav aria-label="About this site"><a href="./en-about.html">About</a><a href="./en-contact.html">Contact</a><a href="./en-privacy.html">Privacy</a><a href="./en-terms.html">Terms</a></nav>
+  <p class="legal">© 2026 Little Workshop</p>
+</div></footer>
 <dialog id="about" aria-labelledby="about-title">
     <h2 id="about-title">Your files stay on this device</h2>
     <p>Save your results before leaving. Changing pages clears your input.</p>

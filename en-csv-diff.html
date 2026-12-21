@@ -39,9 +39,8 @@
           <div id="preview"></div>
         </section>
       </form>
-      <section class="guide"><h2>Worked example</h2><p>Compare two inventory exports by entering SKU if it identifies a single item in both files. Preview the first 30 changes and save the full JSON report.</p>
-        <h2>Before you start</h2><p>Headers must match, but rows and columns can move. Keys 01 and 1 are distinct. Each file is limited to 20,000 rows and 200,000 cells.</p></section>
-      <button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span>
+      <div class="share"><button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span></div>
+      <section class="guide"><h2>How to use</h2><ol><li>Export the old and the new version of the table and save both as UTF-8 CSV.</li><li>Find a column that exists in both files and holds one unique value per row, such as an order number or SKU. Enter it as the key column.</li><li>Choose the original and the updated file, then click Compare.</li><li>The table previews the first 30 changes. Download diff.json for the complete list of added, removed and modified records.</li></ol><h2>Worked example</h2><p>Compare two inventory exports by entering SKU if it identifies a single item in both files. Preview the first 30 changes and save the full JSON report.</p><h2>How it works</h2><p>Rows from the two files are paired by key. A key found only in the original is reported as removed. A key found only in the updated file is reported as added. Keys present in both are compared column by column, and each differing cell is reported with its before and after values.</p><p>Values are compared as text, with case and leading zeros respected, so 01 and 1 differ. Both files must have the same column names, but columns and rows may be in any order.</p><h2>Before you start</h2><p>Headers must match, but rows and columns can move. Keys 01 and 1 are distinct. Each file is limited to 20,000 rows and 200,000 cells.</p><h2>Questions</h2><dl><dt>What if there is no key column?</dt><dd>Add one. Join a few columns into a new value, or add a row number in your spreadsheet app. Empty or repeated keys stop the comparison and the row is reported.</dd><dt>Why does it say the headers do not match?</dt><dd>Both files need exactly the same column names. An extra, missing or renamed column stops the run. Line up the headers first.</dd><dt>Does it read semicolon or tab separated files?</dt><dd>No. Only comma-separated CSV is supported. Save other formats as CSV UTF-8 in your spreadsheet app first.</dd><dt>Are the number 1 and the text &quot;1&quot; different?</dt><dd>No. Quotes only delimit fields, so both compare as 1. However, 1 and 1.0 differ because values are compared as text, not as numbers.</dd></dl><h2>Related tools</h2><ul class="related"><li><a href="./en-csv-merge.html">Merge CSV files</a><span> — Stack several exports, then compare</span></li></ul></section>
     </main></div>
     <template id="csv-diff">
     <div class="pair">
@@ -53,6 +52,11 @@
       <button class="primary run">Compare</button>
     </div>
   </template>
+<footer><div class="wrap foot">
+  <p><strong>Little Workshop</strong> · Photos, captions and spreadsheets, handled in your browser. No account and no uploads.</p>
+  <nav aria-label="About this site"><a href="./en-about.html">About</a><a href="./en-contact.html">Contact</a><a href="./en-privacy.html">Privacy</a><a href="./en-terms.html">Terms</a></nav>
+  <p class="legal">© 2026 Little Workshop</p>
+</div></footer>
 <dialog id="about" aria-labelledby="about-title">
     <h2 id="about-title">Your files stay on this device</h2>
     <p>Save your results before leaving. Changing pages clears your input.</p>

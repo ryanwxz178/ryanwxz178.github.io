@@ -39,9 +39,8 @@
           <div id="preview"></div>
         </section>
       </form>
-      <section class="guide"><h2>Worked example</h2><p>For a form capped at 200 KB, select a photo and try 199 KB. Check the final dimensions before saving the JPG. One KB here is 1,024 bytes.</p>
-        <h2>Before you start</h2><p>The compressor adjusts JPEG quality before scaling down. The longest edge is capped at 4,096 px. Transparency becomes white and animation is not retained.</p></section>
-      <button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span>
+      <div class="share"><button type="button" id="copyLink">Copy tool link</button><span id="copyState" role="status"></span></div>
+      <section class="guide"><h2>How to use</h2><ol><li>Click the drop zone to choose one JPG, PNG or WebP photo, or drag it in. The limit is 24 MB and 32 megapixels per image.</li><li>Set a size limit in KB, or tap 50, 100, 200 or 500. Application forms often ask for 200 KB or less.</li><li>Click Compress, then check the resulting size and pixel dimensions.</li><li>Click Download JPG to save it to your device.</li></ol><h2>Worked example</h2><p>For a form capped at 200 KB, select a photo and try 199 KB. Check the final dimensions before saving the JPG. One KB here is 1,024 bytes.</p><h2>How it works</h2><p>Compression runs in two stages. The pixel size is kept while the tool looks for the highest JPEG quality between 0.38 and 0.97 that stays under the limit. If even the lowest quality is too large, the image is scaled down and the search starts again. A sharp picture comes second only to staying under the limit.</p><p>The picture is drawn onto a white canvas before encoding, so transparency becomes white and animation is not kept. The longest edge is capped at 4,096 px, and metadata such as camera settings and location is not carried over.</p><h2>Before you start</h2><p>The compressor adjusts JPEG quality before scaling down. The longest edge is capped at 4,096 px. Transparency becomes white and animation is not retained.</p><h2>Questions</h2><dl><dt>Will the picture look worse?</dt><dd>Some detail is lost. Staying under the limit comes first and quality second, so a higher limit keeps more detail. If the result looks soft, raise the limit.</dd><dt>Can I hit any file size?</dt><dd>No. If the target is too small, even minimum quality and a scaled-down image may not reach it, and the page asks for a higher limit. One KB is 1,024 bytes.</dd><dt>Are the date and location kept?</dt><dd>No. The new file is encoded by the browser from scratch, so camera settings, location and other metadata are left out.</dd><dt>Can I compress several photos at once?</dt><dd>Not yet. One photo is processed at a time.</dd></dl><h2>Related tools</h2><ul class="related"><li><a href="./en-image-pdf.html">Images to PDF</a><span> — Compress first, then build a smaller PDF</span></li><li><a href="./en-batch-rename.html">Batch rename preview</a><span> — Give exported photos one numbering scheme</span></li></ul></section>
     </main></div>
     <template id="image-compress">
     <div class="drop" data-file="Choose photo" data-types=".jpg,.jpeg,.png,.webp" data-note="JPG, PNG or WebP · up to 24 MB"></div>
@@ -56,6 +55,11 @@
       <button class="primary run">Compress</button>
     </div>
   </template>
+<footer><div class="wrap foot">
+  <p><strong>Little Workshop</strong> · Photos, captions and spreadsheets, handled in your browser. No account and no uploads.</p>
+  <nav aria-label="About this site"><a href="./en-about.html">About</a><a href="./en-contact.html">Contact</a><a href="./en-privacy.html">Privacy</a><a href="./en-terms.html">Terms</a></nav>
+  <p class="legal">© 2026 Little Workshop</p>
+</div></footer>
 <dialog id="about" aria-labelledby="about-title">
     <h2 id="about-title">Your files stay on this device</h2>
     <p>Save your results before leaving. Changing pages clears your input.</p>
