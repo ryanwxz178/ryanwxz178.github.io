@@ -24,7 +24,13 @@ if (page === 'home') {
   // Search and the chips narrow the grid. A card matches when it is in the chosen category and every
   // word appears in its own-language title and description or in its English topic.
   const find = $('#find'), chips = [...document.querySelectorAll('.chip')], sections = [...document.querySelectorAll('.tool-grid section')];
+  const categories = $('.categories'), expand = $('.expand'), tools = $('#tools');
   let category = 'all';
+  const showCategories = open => {
+    expand.setAttribute('aria-expanded', open);
+    categories.classList.toggle('expanded', open);
+  };
+  expand.onclick = () => showCategories(!categories.classList.contains('expanded'));
   const filter = () => {
     const words = find.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     let shown = 0;
@@ -36,24 +42,58 @@ if (page === 'home') {
         if (hit) matches++;
       }
       section.hidden = !matches;
+      section.querySelector('h2 span').textContent = matches;
       shown += matches;
     }
+    const filtered = words.length > 0 || category !== 'all';
+    $('#picks').hidden = $('#picks-title').hidden = filtered;
+    $('#filter-info').hidden = !filtered;
+    $('#count').textContent = tr(`找到 ${shown} 个工具`, `${shown} ${shown === 1 ? 'tool' : 'tools'} found`);
     $('#empty').hidden = shown > 0;
   };
-  find.oninput = filter;
-  find.form.onsubmit = event => event.preventDefault();
-  for (const chip of chips) chip.onclick = () => {
+  const choose = chip => {
     category = chip.dataset.group;
     for (const other of chips) other.setAttribute('aria-pressed', other === chip);
+    showCategories(false);
     filter();
+    const strip = $('#categories');
+    if (strip.scrollWidth > strip.clientWidth) strip.scrollLeft = chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2;
+    if (tools.getBoundingClientRect().top < $('header').offsetHeight) tools.scrollIntoView();
+  };
+  for (const chip of chips) chip.onclick = () => choose(chip);
+  $('#clearFilter').onclick = () => {
+    find.value = '';
+    choose(chips[0]);
+    find.form.scrollIntoView({block:'nearest'});
+    chips[0].focus({preventScroll:true});
+  };
+  find.onfocus = () => find.form.scrollIntoView({block:'nearest'});
+  find.oninput = filter;
+  find.form.onsubmit = event => {
+    event.preventDefault();
+    filter();
+    showCategories(false);
+    const first = $('.tool-grid .card:not([hidden])');
+    if (!first) return find.focus();
+    const target = $('#picks').hidden ? first : $('#picks a');
+    target.focus({preventScroll:true});
+    // Keep the query in view, so a second search needs no trip back to the top.
+    find.form.scrollIntoView({block:'start'});
+  };
+  filter();
+  const views = document.querySelectorAll('.viewswitch button');
+  for (const button of views) button.onclick = () => {
+    for (const other of views) other.setAttribute('aria-pressed', other === button);
+    $('.catalog').classList.toggle('as-list', button.dataset.view === 'list');
   };
   document.addEventListener('keydown', event => {
-    if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
+    if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !$('#about').open && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
       event.preventDefault();
       find.focus();
+      find.select();
     }
   });
-  // The card in the hero is the real conversion, run on every keystroke. It is not a picture of one.
+  // The example runs the same conversion as the full tool.
   const demoInput = $('#demoInput'), demoOutput = $('#demoOutput');
   const show = () => {
     try {
@@ -80,6 +120,11 @@ if (menu) {
 }
 if ($('#navFind')) {
   const find = $('#navFind'), sections = [...document.querySelectorAll('.side-list section')];
+  const current = $('.side-list [aria-current]');
+  const scroller = $('.layout > nav');
+  if (current && menu.open && current.offsetTop + current.offsetHeight > scroller.clientHeight) {
+    scroller.scrollTop = current.offsetTop - scroller.clientHeight / 2;
+  }
   find.oninput = () => {
     const words = find.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     for (const section of sections) {
@@ -91,6 +136,8 @@ if ($('#navFind')) {
       }
       section.hidden = !shown;
     }
+    $('#navEmpty').hidden = sections.some(section => !section.hidden);
+    scroller.scrollTop = $('.side-list').scrollTop = 0;
   };
 }
 if ($('#copyLink')) {
@@ -304,7 +351,8 @@ async function takeFiles(state, files, rule, pick) {
 }
 // A drop zone is created by script, so its line drawing is built here in the same style as the directory.
 const PICKER_MARKS = {'csv-diff': 'sheet', 'subtitle-shift': 'sub', 'frame-check': 'frames', 'csv-merge': 'merge', 'srt-vtt': 'sub',
-  'batch-rename': 'files', 'image-pdf': 'pdf', 'subtitle-clean': 'sub', 'hash': 'hash', 'base64': 'base64'};
+  'batch-rename': 'files', 'image-pdf': 'pdf', 'subtitle-clean': 'sub', 'hash': 'hash', 'base64': 'base64',
+  'image-unwatermark': 'eraser', 'video-unwatermark': 'video'};
 const PICKER_DRAWINGS = {
   sheet: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 10h16M12 4v16"/>',
   sub: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 14.5h5M14.5 14.5H17M7 17h3"/>',
@@ -313,7 +361,9 @@ const PICKER_DRAWINGS = {
   files: '<path d="M8 3h7l4 4v10H8z"/><path d="M15 3v4h4M16 21H4V8"/>',
   pdf: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M9.5 13h5M9.5 16.5h5"/>',
   hash: '<path d="M9.5 4 7.5 20M16.5 4l-2 16M4.5 9h16M3.5 15h16"/>',
-  base64: '<path d="M8 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H8M16 4h1.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H16"/><path d="M9.5 9.5 11.5 8v8"/><ellipse cx="15.5" cy="12" rx="2.3" ry="4"/>'
+  base64: '<path d="M8 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H8M16 4h1.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H16"/><path d="M9.5 9.5 11.5 8v8"/><ellipse cx="15.5" cy="12" rx="2.3" ry="4"/>',
+  eraser: '<path d="m14.5 5.5 4 4L10 18H6.5l-3-3 11-9.5z"/><path d="m11 9 4 4M8 18h12"/>',
+  video: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z"/>'
 };
 function pickerMark(name) {
   const template = document.createElement('template');
@@ -2147,9 +2197,11 @@ simple['mojibake'] = {
   }
 };
 
-// The PDF tools are kept in a file of their own, which only their pages load.
-if (window.PDFKIT) Object.assign(simple, window.PDFKIT({$, tr, fail, busy, canvas, encode, crc32, md5, message, MB, bytes, text, table, number, limit,
-  area, line, count, pick, check, colour, drop, sectioned, excerpt, plain}));
+// The PDF tools and the watermark tools are kept in files of their own, which only their own pages load.
+// Each takes the helpers of the site and gives back its tools.
+const kitHelpers = {$, tr, fail, busy, canvas, encode, crc32, md5, message, MB, bytes, text, table, number, limit,
+  area, line, count, pick, check, colour, drop, sectioned, excerpt, plain, decode, needFiles};
+for (const kit of [window.PDFKIT, window.MARKKIT]) if (kit) Object.assign(simple, kit(kitHelpers));
 
 // Every declarative tool reads its form and runs with the same workbench as the others.
 for (const key of Object.keys(simple)) tools[key] = {run: state => simple[key].run(readForm(simple[key]), state)};
