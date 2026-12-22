@@ -4,7 +4,7 @@
 // the tools back.
 (() => {
 'use strict';
-window.PDFKIT = ({$, tr, fail, busy, canvas, encode, crc32, md5, message, MB, bytes, text, table, number, sectioned, excerpt,
+window.PDFKIT = ({$, tr, fail, busy, canvas, encode, zipStore, md5, message, MB, bytes, text, table, number, sectioned, excerpt,
   area, line, count, pick, check, colour, drop, plain: textFile}) => {
 
 // ---- Compression and containers for the PDF tools ---------------------------------
@@ -206,50 +206,6 @@ async function inflateZ(data) {
 }
 async function deflateZ(data) {
   return NATIVE_STREAMS ? new Uint8Array(await through('deflate', data)) : deflateFallback(data);
-}
-
-// A ZIP file with stored entries. PDFs and JPEGs barely shrink, so their bytes are copied in unchanged.
-function zipStore(files) {
-  const parts = [], central = [];
-  const now = new Date(), time = now.getHours() << 11 | now.getMinutes() << 5 | now.getSeconds() >> 1;
-  const date = (now.getFullYear() - 1980) << 9 | (now.getMonth() + 1) << 5 | now.getDate();
-  let offset = 0;
-  for (const [name, data] of files) {
-    const encoded = new TextEncoder().encode(name), crc = parseInt(crc32(data), 16), size = data.length;
-    const local = new DataView(new ArrayBuffer(30));
-    local.setUint32(0, 0x04034b50, true);
-    local.setUint16(4, 20, true);
-    local.setUint16(6, 0x800, true);
-    local.setUint16(10, time, true);
-    local.setUint16(12, date, true);
-    local.setUint32(14, crc, true);
-    local.setUint32(18, size, true);
-    local.setUint32(22, size, true);
-    local.setUint16(26, encoded.length, true);
-    parts.push(new Uint8Array(local.buffer), encoded, data);
-    const entry = new DataView(new ArrayBuffer(46));
-    entry.setUint32(0, 0x02014b50, true);
-    entry.setUint16(4, 20, true);
-    entry.setUint16(6, 20, true);
-    entry.setUint16(8, 0x800, true);
-    entry.setUint16(12, time, true);
-    entry.setUint16(14, date, true);
-    entry.setUint32(16, crc, true);
-    entry.setUint32(20, size, true);
-    entry.setUint32(24, size, true);
-    entry.setUint16(28, encoded.length, true);
-    entry.setUint32(42, offset, true);
-    central.push(new Uint8Array(entry.buffer), encoded);
-    offset += 30 + encoded.length + size;
-  }
-  const start = parts.reduce((n, part) => n + part.length, 0);
-  const end = new DataView(new ArrayBuffer(22));
-  end.setUint32(0, 0x06054b50, true);
-  end.setUint16(8, files.length, true);
-  end.setUint16(10, files.length, true);
-  end.setUint32(12, central.reduce((n, part) => n + part.length, 0), true);
-  end.setUint32(16, start, true);
-  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], {type: 'application/zip'});
 }
 
 // ---- Reading a PDF ---------------------------------------------------------------

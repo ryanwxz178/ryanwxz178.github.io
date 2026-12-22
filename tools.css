@@ -748,3 +748,156 @@ video.studio-player { background: #111 }
 }
 .f-drop:has(+ .media-editor:not([hidden])) .pick strong { font-size: 15px }
 #preview > div > .compact-action { margin: 10px 12px 0 }
+
+/* AI workshop. The front door and the three illustrated objects share the toolbox palette. */
+[data-kind="14"] { --glyph: #7950bc }
+.site-nav a[href$="ai.html"] { color: var(--accent-ink) }
+.ai-strip {
+  display: flex; gap: 14px; align-items: center; margin: 20px 0 0; padding: 8px 20px 8px 14px;
+  background: color-mix(in srgb,var(--tint) 64%,var(--surface)); border: 1px solid var(--tint-line);
+  border-radius: 16px; transition: background .16s;
+}
+.ai-strip:hover { background: var(--tint) }
+#picks[hidden] + .ai-strip { display: none }
+.ai-strip .ai-object { width: 68px; height: 54px; flex: none }
+.ai-strip > span { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 18px }
+.ai-strip strong { font-size: 17px }
+.ai-strip small { font-size: 14px; color: var(--ink-2) }
+.ai-strip b, .ai-next { display: inline-flex; gap: 6px; align-items: center; color: var(--accent-ink); font-size: 14px; font-weight: 620 }
+.ai-strip b, .tool-grid h2 .ai-next { margin-left: auto; white-space: nowrap }
+.ai-strip b svg, .ai-next svg { width: 17px; height: 17px }
+.ai-next:hover { text-decoration: underline; text-underline-offset: 3px }
+.ai-hub { padding-block: 46px 62px }
+.ai-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px 26px; margin-bottom: 26px }
+.ai-title h1 { font-size: clamp(34px,4.25vw,58px); font-weight: 700; letter-spacing: -.024em }
+.ai-title p { color: var(--ink-2); font-size: 17px; line-height: 1.6 }
+.ai-features { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px }
+.ai-feature {
+  --paint: #f99a54;
+  position: relative; display: flex; flex-direction: column; min-width: 0; gap: 10px; padding: 24px;
+  border: 1px solid color-mix(in srgb,var(--paint) 44%,var(--line)); border-radius: 21px;
+  background: color-mix(in srgb,var(--paint) 15%,var(--surface)); transition: border-color .2s, box-shadow .2s;
+}
+.ai-feature:nth-child(2) { --paint: #ab88f9 }
+.ai-feature:nth-child(3) { --paint: #51ccb2 }
+.ai-feature:hover { border-color: var(--paint); box-shadow: var(--shadow-2) }
+.feature-tag { color: var(--ink-2); letter-spacing: .01em; font-size: 13px; font-weight: 600; padding-bottom: 54px }
+.ai-feature .ai-object { position: absolute; top: 5px; right: 8px; width: min(40%,139px); transition: transform .24s }
+.ai-feature:hover .ai-object { transform: rotate(4deg) translateY(-4px) }
+.ai-feature strong { font-size: clamp(20px,2vw,25px); letter-spacing: -.02em; display: flex; align-items: center; gap: 8px }
+.ai-feature small { font-size: 15px; line-height: 1.62; color: var(--ink-2) }
+.ai-shortcuts { display: flex; flex-wrap: wrap; gap: 10px 12px; margin: 20px 0 42px }
+.ai-shortcuts a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 9px 14px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; font-size: 14px; font-weight: 550;
+}
+.ai-shortcuts svg { width: 19px; height: 19px; color: var(--accent-ink) }
+.ai-shortcuts a:hover { border-color: var(--tint-line); background: var(--tint) }
+.recipe-head, .recipe-tabs { display: flex; align-items: center; gap: 16px; justify-content: space-between }
+.recipe-head h2 { font-size: 26px; letter-spacing: -.02em }
+.recipe-search { display: flex; position: relative; width: min(100%,332px) }
+.recipe-search svg { position: absolute; top: 12px; left: 14px; width: 19px; height: 19px; color: var(--muted) }
+.recipe-search input[type=search]:not([type=file]) { padding-left: 42px; background: var(--surface) }
+.recipe-tabs { margin-block: 16px 18px; gap: 6px; justify-content: flex-start }
+.recipe-tab { min-height: 40px; padding: 6px 16px; border-radius: 11px; font-size: 16px; font-weight: 630; color: var(--muted) }
+.recipe-tab span, #recipeCount { font-size: 13px; font-weight: 500; margin-left: 4px; font-variant-numeric: tabular-nums }
+.recipe-tab:hover { background: var(--sunken) }
+.recipe-tab[aria-pressed=true] { color: var(--accent-ink); background: var(--tint) }
+#recipeCount { margin-left: auto; color: var(--muted) }
+#recipes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 32px }
+.recipe-row { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 14px; align-items: center; padding: 17px 4px; border-top: 1px solid var(--line) }
+.recipe-kind { font: 600 12px/1.4 var(--mono); min-width: 84px; border-radius: 7px; padding: 6px; text-align: center; background: var(--sunken); color: var(--ink-2) }
+.recipe-row small { display: block; font-size: 14px; line-height: 1.55; color: var(--muted); margin-top: 4px }
+.recipe-go { color: var(--faint); font-size: 20px }
+.recipe-row:hover :is(strong,.recipe-go) { color: var(--accent-ink) }
+.recipe-row:hover .recipe-kind { color: var(--accent-ink); background: var(--tint) }
+.ai-footnote, #recipeEmpty { font-size: 14px; line-height: 1.65; color: var(--muted); margin-top: 30px }
+
+
+.ai-brief { border: 1px solid var(--tint-line); background: color-mix(in srgb,var(--tint) 52%,var(--surface)); border-radius: 14px; padding: 16px 18px; overflow-wrap: anywhere }
+.ai-brief strong { font-size: 17px; font-weight: 680 }
+.ai-brief p, .ai-steps, .ai-hint { font-size: 14.5px; line-height: 1.7; color: var(--ink-2); margin-top: 6px }
+.ai-steps { padding-left: 20px; margin-bottom: 10px }
+.ai-steps li + li { margin-top: 6px }
+.ai-brief .ai-example { border-top: 1px solid var(--tint-line); margin-top: 12px; padding-top: 10px }
+.ai-brief .ai-next { min-height: 34px; margin: 6px 16px 0 0 }
+.ai-hint { color: var(--muted); margin: 0; font-size: 13.5px }
+.ai-hint .ai-next { margin-left: 10px }
+.ai-result { padding: 6px 16px 12px }
+.ai-files { margin-bottom: 12px; font: 13.5px/1.5 var(--mono); overflow-wrap: anywhere }
+.ai-files summary { cursor: pointer; font-size: 14px; line-height: 1.55; font-weight: 600; color: var(--ink-2); padding-block: 9px }
+.ai-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-block: 6px 12px; font-size: 13px; line-height: 1.65; color: var(--muted) }
+.ai-actions span { flex: 1 1 210px }
+.ai-actions button[aria-pressed=true] { color: var(--accent-ink); background: var(--tint); border-color: var(--tint-line) }
+#preview .ai-result pre { background: var(--surface); border-radius: 10px; margin: 10px 0 0; max-height: 540px; overflow: auto; font-size: 14px; line-height: 1.72 }
+:is([data-tool="mcp-maker"],[data-tool="mcp-config"],[data-tool="skill-builder"],[data-tool="prompt-library"],[data-tool="prompt-panel"],[data-tool="ai-mask"],[data-tool="context-pack"]) textarea { min-height: 0 }
+:is([data-tool="prompt-library"],[data-tool="prompt-panel"]) #preview pre { font-family: inherit }
+[data-tool="mcp-maker"] #inputs .f-text:has(#entry), [data-tool="prompt-library"] #inputs .field:has(#bundle) { grid-column: 1 / -1 }
+[data-tool="context-pack"] .pick { min-height: 180px; padding: 18px }
+@media (max-width: 1040px) {
+  .ai-feature { padding: 18px }
+  .feature-tag { padding-bottom: 62px }
+  .ai-feature .ai-object { top: 18px; width: 108px }
+  #recipes { column-gap: 18px }
+  .recipe-row { gap: 10px }
+  .ai-shortcuts { gap: 8px }
+  .ai-shortcuts a { padding: 8px 10px }
+}
+@media (max-width: 860px) {
+  .ai-features { gap: 12px }
+  .ai-feature .ai-object { top: 25px; width: 94px }
+  .ai-feature strong { font-size: 18px }
+  .ai-feature small { font-size: 14px }
+  #recipes { grid-template-columns: 1fr }
+  .ai-hub { padding-block: 30px 42px }
+  .ai-title p { font-size: 16px }
+  .ai-title { margin-bottom: 20px }
+  .ai-strip > span { display: grid }
+}
+@media (max-width: 700px) {
+  .ai-features { grid-template-columns: 1fr; gap: 10px }
+  .ai-feature { border-radius: 15px; padding: 14px clamp(80px,24vw,120px) 14px 16px; gap: 5px }
+  .ai-feature .ai-object { top: 50%; transform: translateY(-50%); width: clamp(70px,22vw,110px); right: 5px }
+  .ai-feature:hover .ai-object { transform: translateY(-50%) rotate(4deg) }
+  .ai-feature strong { font-size: 19px }
+  .ai-feature strong svg { width: 17px }
+  .feature-tag { padding: 0; font-size: 12px }
+  .ai-feature small { font-size: 13.5px; line-height: 1.5 }
+  .ai-shortcuts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 14px 0 28px }
+  .ai-shortcuts a { font-size: 13.5px; gap: 6px; overflow-wrap: anywhere }
+  .ai-shortcuts a:last-child { grid-column: 1 / -1 }
+  .recipe-head { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px }
+  .recipe-head h2 { font-size: 22px }
+  .recipe-search { width: 100% }
+  .recipe-tabs { margin: 10px 0; gap: 3px }
+  .recipe-tab { padding-inline: 9px; font-size: 14px }
+  .recipe-tab span { margin: 0; font-size: 12px }
+  #recipeCount { font-size: 11px }
+  .ai-strip { padding: 10px 11px; margin-top: 14px; gap: 8px }
+  .ai-strip .ai-object { width: 48px; height: 42px }
+  .ai-strip strong { font-size: 15px }
+  .ai-strip small { font-size: 12px; line-height: 1.5 }
+  .ai-strip b { font-size: 0; gap: 0 }
+  .recipe-row { padding: 14px 0; gap: 10px }
+  .recipe-kind { font-size: 11px; min-width: 0 }
+  .recipe-label small { font-size: 13.5px }
+  .recipe-label strong { font-size: 15px }
+  .ai-result { padding: 4px 10px }
+  .ai-brief { padding: 13px }
+}
+@media (max-width: 380px) {
+  #recipeCount { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .recipe-tab { padding-inline: 7px }
+  .ai-strip .ai-object { width: 36px }
+  .ai-shortcuts a { padding: 7px; font-size: 13px }
+}
+
+/* Keep the corner drawing clear of longer English labels on small tablets. */
+@media (min-width: 701px) and (max-width: 1160px) {
+  .feature-tag { max-width: calc(100% - 90px); padding-bottom: 0; min-height: 80px; text-wrap: balance }
+  .ai-feature .ai-object { top: 12px; width: 98px }
+}
+@media (max-width: 350px) {
+  .ai-shortcuts { grid-template-columns: 1fr }
+  .ai-feature small { text-wrap: balance }
+}
