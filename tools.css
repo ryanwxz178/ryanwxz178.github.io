@@ -700,3 +700,51 @@ dialog button { margin-top: 10px }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important }
 }
+
+/* Image selection, timeline controls and colour previews. */
+[data-kind="12"] { --glyph: #ab547b }
+[data-kind="13"] { --glyph: #28759e }
+.picked .name { overflow-wrap: anywhere }
+.media-editor {
+  padding: 12px; background: var(--sunken); border: 1px solid var(--line); border-radius: 14px;
+}
+.edit-view, .studio-player { display: block; margin: 0 auto; max-width: 100%; max-height: min(50vh, 420px) }
+.studio-player { width: 100%; border-radius: 8px }
+video.studio-player { background: #111 }
+:is([data-tool="image-crop"],[data-tool="image-redact"]) .edit-view { cursor: crosshair; touch-action: none }
+[data-tool="image-palette"] .edit-view { cursor: crosshair }
+.edit-bar, .edit-bar > span, .icon-sizes, .colour-chip {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.edit-bar { margin-top: 10px; font-size: 13px; line-height: 1.55; color: var(--ink-2); font-variant-numeric: tabular-nums }
+.edit-bar > span { flex: 1 1 155px; overflow-wrap: anywhere }
+.compact-action {
+  padding: 7px 12px; min-height: 36px; background: var(--raised); border: 1px solid var(--line-strong);
+  color: var(--ink); font-size: 14px; font-weight: 550; border-radius: 9px;
+}
+.compact-action:enabled:hover { background: var(--tint); border-color: var(--tint-line); color: var(--accent-ink) }
+.compact-action:disabled { opacity: .55; cursor: default }
+.icon-sizes { justify-content: center; align-items: flex-end; gap: 18px; padding: 12px; color: var(--muted); font-size: 13px }
+.icon-sizes span { display: grid; justify-items: center; gap: 8px }
+.swatch-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(116px,1fr)); gap: 10px; padding: 12px }
+.colour-chip { background: var(--raised); font: 14px var(--mono); padding: 7px; border-radius: 9px; border: 1px solid var(--line) }
+.colour-chip canvas, .edit-bar span canvas { width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--line) }
+#preview .swatch-grid pre { grid-column: 1 / -1; margin: 0; padding: 6px }
+[data-tool="qr-generate"] #preview img { border-radius: 0; image-rendering: pixelated }
+@media (max-width: 560px) {
+  .media-editor { padding: 8px }
+  .edit-bar > span { flex-basis: 100% }
+  .compact-action { min-height: 42px }
+  .swatch-grid { padding: 8px; gap: 6px }
+}
+
+/* Give the canvas and timeline room once a file has been picked. */
+.f-drop:has(+ .media-editor:not([hidden])) .pick {
+  display: grid; grid-template-columns: 40px minmax(0,1fr); justify-items: start;
+  gap: 2px 12px; min-height: 0; padding: 12px; text-align: left; background-image: none;
+}
+.f-drop:has(+ .media-editor:not([hidden])) .placeholder {
+  grid-row: span 2; width: 40px; height: 40px; padding: 8px; margin: 0; border-radius: 12px;
+}
+.f-drop:has(+ .media-editor:not([hidden])) .pick strong { font-size: 15px }
+#preview > div > .compact-action { margin: 10px 12px 0 }

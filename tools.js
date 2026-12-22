@@ -37,7 +37,8 @@ if (page === 'home') {
     for (const section of sections) {
       let matches = 0;
       for (const card of section.querySelectorAll('.card')) {
-        const hit = (category === 'all' || section.dataset.group === category) && words.every(word => card.dataset.search.includes(word));
+        const inGroup = category === 'all' || section.dataset.group === category || (category === 'new' && card.hasAttribute('data-new'));
+        const hit = inGroup && words.every(word => card.dataset.search.includes(word));
         card.hidden = !hit;
         if (hit) matches++;
       }
@@ -240,6 +241,7 @@ $('#workbench').onsubmit = e => {
     state.url = URL.createObjectURL(blob);
     $('#summary').textContent = title;
     Object.assign($('#save'), { href: state.url, download: name, textContent: label });
+    if (view instanceof HTMLAudioElement) view.src = state.url;
     if (view) $('#preview').append(view);
     if (blob.type.startsWith('image/')) {
       $('#preview').append(Object.assign(new Image(), {src: state.url, alt: tr('处理后的图片','Processed image')}));
@@ -352,8 +354,14 @@ async function takeFiles(state, files, rule, pick) {
 // A drop zone is created by script, so its line drawing is built here in the same style as the directory.
 const PICKER_MARKS = {'csv-diff': 'sheet', 'subtitle-shift': 'sub', 'frame-check': 'frames', 'csv-merge': 'merge', 'srt-vtt': 'sub',
   'batch-rename': 'files', 'image-pdf': 'pdf', 'subtitle-clean': 'sub', 'hash': 'hash', 'base64': 'base64',
+  'image-crop': 'photo', 'image-redact': 'photo', 'image-watermark': 'photo', 'image-palette': 'photo',
+  'image-icon': 'photo', 'image-gif': 'frames', 'image-stitch': 'frames',
+  'video-frame': 'video', 'video-gif': 'video', 'audio-extract': 'audio', 'qr-read': 'qr',
   'image-unwatermark': 'eraser', 'video-unwatermark': 'video'};
 const PICKER_DRAWINGS = {
+  photo: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m3 18 5-5 3 3 5-6 5 6"/>',
+  audio: '<path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/>',
+  qr: '<path d="M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zm9 0v-3h4v4h-4zm7-3h2v4m-9 3v2h4m3-2v2h2"/>',
   sheet: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 10h16M12 4v16"/>',
   sub: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 14.5h5M14.5 14.5H17M7 17h3"/>',
   frames: '<rect x="3" y="4" width="9" height="8" rx="1.5"/><rect x="12" y="12" width="9" height="8" rx="1.5"/><path d="M12 8h4.5M16.5 8 15 6.5M16.5 8 15 9.5"/>',
@@ -2197,11 +2205,11 @@ simple['mojibake'] = {
   }
 };
 
-// The PDF tools and the watermark tools are kept in files of their own, which only their own pages load.
+// Additional tool sets are loaded only on the pages that use them.
 // Each takes the helpers of the site and gives back its tools.
 const kitHelpers = {$, tr, fail, busy, canvas, encode, crc32, md5, message, MB, bytes, text, table, number, limit,
-  area, line, count, pick, check, colour, drop, sectioned, excerpt, plain, decode, needFiles};
-for (const kit of [window.PDFKIT, window.MARKKIT]) if (kit) Object.assign(simple, kit(kitHelpers));
+  area, line, count, pick, check, colour, drop, sectioned, excerpt, plain, decode, needFiles, landscape, readRows, reset};
+for (const kit of [window.PDFKIT, window.MARKKIT, window.STUDIOKIT, window.UTILITYKIT]) if (kit) Object.assign(simple, kit(kitHelpers));
 
 // Every declarative tool reads its form and runs with the same workbench as the others.
 for (const key of Object.keys(simple)) tools[key] = {run: state => simple[key].run(readForm(simple[key]), state)};
