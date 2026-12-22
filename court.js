@@ -1,8 +1,12 @@
 'use strict'
 
 if (typeof document !== 'undefined' && document.body.dataset.tool === 'court') {
-  const nav = document.querySelector('nav')
-  if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = nav.scrollWidth
+  // On phones the directory starts folded, so the tool comes first and the list stays one tap away.
+  const menu = document.querySelector('.side-menu')
+  const narrow = matchMedia('(max-width: 900px)')
+  const fold = () => { menu.open = !narrow.matches }
+  narrow.addEventListener('change', fold)
+  fold()
 }
 
 // Keep rotation and per-cent allocation aligned with products/miniapp/rotation.js.

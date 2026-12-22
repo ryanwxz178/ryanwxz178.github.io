@@ -3,16 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="google-adsense-account" content="ca-pub-8709426424076910">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/png" sizes="96x96" href="./favicon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8f5">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141816" media="(prefers-color-scheme: dark)">
   <meta name="description" content="小件工坊是一组在浏览器里直接运行的小工具，由一名独立开发者制作和维护。文件不上传，也无需注册。">
+  <meta property="og:type" content="website">
   <meta property="og:title" content="关于本站 · 小件工坊">
   <meta property="og:description" content="小件工坊是一组在浏览器里直接运行的小工具，由一名独立开发者制作和维护。文件不上传，也无需注册。">
   <title>关于本站 · 小件工坊</title>
   <link rel="stylesheet" href="./tools.css">
+  
   <script defer src="./tools.js"></script>
   <link rel="canonical" href="https://ryanwxz178.github.io/about.html">
   <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/about.html">
@@ -26,13 +30,13 @@
   </div></header>
 <main class="wrap article">
   <h1>关于本站</h1>
-  <p class="lead">小件工坊是一组在浏览器里直接运行的小工具，用来处理手头的照片、字幕、表格，以及一场羽毛球的活动安排。</p>
-  <section><h2>这里的工具</h2><p>目前有十项工具，分为四类。</p><ul><li>图像与设计：照片压缩、图片合成 PDF、色彩对比度。</li><li>字幕与动画：SRT 字幕校时、SRT 转 WebVTT、PNG 异常帧检测。</li><li>表格与文件：CSV 两版比对、合并 CSV、批量改名预览。</li><li>运动：羽毛球轮转分账。</li></ul><p>每项工具都可以直接使用。页面上有一键运行的样例、具体的操作示例和适用范围。</p></section><section><h2>文件不上传</h2><p>所有计算都由你的浏览器完成。页面没有上传接口，内容安全策略也禁止向其他服务器发送数据。在浏览器的开发者工具里打开网络面板，处理文件时不会看到任何上传请求。</p><p>因此这里不需要注册，也没有账号、额度或云端副本。刷新或关闭页面，本次输入即被清空。</p></section><section><h2>谁来维护</h2><p>小件工坊由一名独立开发者制作和维护，页面和前端代码托管在 GitHub（github.com/ryanwxz178）。发现错误或有改进建议，欢迎通过「联系方式」页面反馈。</p></section><section><h2>更新记录</h2><ul><li>2026 年 12 月 21 日：每项工具增加使用步骤、工作原理和常见问题，新增关于、联系、隐私政策和使用条款页面。</li><li>2026 年 12 月 18 日：工具拆分为独立页面，新增图片合成 PDF、SRT 转 WebVTT、合并 CSV 和批量改名预览，并增加英文版本。</li><li>2026 年 12 月 17 日：首个版本上线，包含照片压缩、CSV 比对、字幕校时、色彩对比度、异常帧检测和羽毛球分账。</li></ul></section><section><h2>使用前请了解</h2><p>工具的结果仅供参考。重要文件请先备份，并在使用前自行核对，详见「使用条款」。</p></section>
-  <p class="updated">最近更新：2026 年 12 月 21 日</p>
+  <p class="lead">小件工坊是一组在浏览器里直接运行的小工具，用来处理手头的照片、PDF、字幕、文本、数据和编码，以及一场羽毛球的活动安排。</p>
+  <section><h2>这里的工具</h2><p>目前有四十五项工具，分为十一类。</p><ul><li>PDF 文档：图片合成 PDF、合并 PDF、拆分 PDF、整理 PDF 页面、旋转 PDF、压缩 PDF、多页排印、PDF 水印、PDF 页码、提取 PDF 文字、提取 PDF 图片、PDF 文档信息、PDF 加密、PDF 解锁、修复 PDF。</li><li>图片与设计：照片压缩、图片缩放与格式转换、PNG 异常帧检测。</li><li>字幕：SRT 字幕校时、SRT 转 WebVTT、字幕清理。</li><li>文本：字数统计、文本对比、大小写与命名转换、正则测试、乱码修复。</li><li>编码转换：Base64 编解码、URL 编解码、HTML 实体编解码、进制转换。</li><li>开发工具：JSON 格式化、JWT 解码、UUID 与随机 ID。</li><li>数据与文件：CSV 两版比对、合并 CSV、JSON 和 CSV 互转、批量改名预览。</li><li>时间与单位：时间戳与日期互转、单位换算。</li><li>颜色：色彩对比度、颜色格式转换。</li><li>密码与安全：密码生成、哈希计算。</li><li>中文与生活：数字转大写金额、羽毛球轮转分账。</li></ul><p>每项工具都可以直接使用。页面上有一键运行的样例、具体的操作示例和适用范围。</p></section><section><h2>谁来维护</h2><p>小件工坊由一名独立开发者制作和维护，页面和前端代码托管在 GitHub（github.com/ryanwxz178）。发现错误或有改进建议，欢迎通过「联系方式」页面反馈。</p></section><section><h2>更新记录</h2><ul><li>2026 年 12 月 22 日：新增 PDF 专区与 14 个 PDF 工具：合并、拆分、整理页面、旋转、压缩、提取文字和图片、水印、页码、加密、解锁、修复、文档信息和多页排印，共四十五项工具、十一个类别。</li><li>2026 年 12 月 21 日：首页改版，增加工具搜索和深色模式，工具从十项增加到三十一项，新增文本、编码、开发、时间和单位等类别，并新增关于、联系、隐私政策和使用条款页面。</li><li>2026 年 12 月 21 日：每项工具增加了使用步骤、工作原理和常见问题。</li><li>2026 年 12 月 18 日：工具拆分为独立页面，新增图片合成 PDF、SRT 转 WebVTT、合并 CSV 和批量改名预览，并增加英文版本。</li><li>2026 年 12 月 17 日：首个版本上线，包含照片压缩、CSV 比对、字幕校时、色彩对比度、异常帧检测和羽毛球分账。</li></ul></section><section><h2>使用前请了解</h2><p>工具的结果仅供参考。重要文件请先备份，并在使用前自行核对，详见「使用条款」。</p></section>
+  <p class="updated">最近更新：2026 年 12 月 22 日</p>
 </main>
 <footer><div class="wrap foot">
-  <p><strong>小件工坊</strong> · 在浏览器里处理照片、字幕和表格。无需注册，文件不上传。</p>
-  <nav aria-label="网站信息"><a href="./about.html">关于本站</a><a href="./contact.html">联系方式</a><a href="./privacy.html">隐私政策</a><a href="./terms.html">使用条款</a></nav>
+  <p><span class="mark" aria-hidden="true"><i></i></span><strong>小件工坊</strong> · 在浏览器里处理照片、字幕、文本和数据。无需注册，文件不上传。</p>
+  <nav aria-label="网站信息"><a href="./about.html">关于本站</a><a href="./contact.html">联系方式</a><a href="./pdf.html">PDF 专区</a><a href="./privacy.html">隐私政策</a><a href="./terms.html">使用条款</a></nav>
   <p class="legal">© 2026 小件工坊</p>
 </div></footer>
 <dialog id="about" aria-labelledby="about-title">
