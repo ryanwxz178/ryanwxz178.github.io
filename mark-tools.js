@@ -514,11 +514,13 @@ function fixRegion(image, inner, options, model) {
     colour = last.colour;
     if (!colour) return {changed: 0, model, mask: null};
     model = {...model, colour, opacity: read.opacity};
-    model = {...model, colour};
-    base = ground(pix, w, h, solid, Math.min(rounds, 8));
   }
+  const observed = options.video && !options.whole && options.method === 'restore' ? pix.slice() : null;
   let changed = 0;
-  if (options.method === 'restore') {
+  // With a reliable reference for every stroke the video pass replaces the
+  // entire spatial estimate. Skip inpainting these frames during live playback.
+  const tracked = observed && options.reference?.complete;
+  if (options.method === 'restore' && !tracked) {
     if (!colour) return {changed: 0, model, mask: null};
     // Frames after the first come with the strokes; the ground under them is read from each frame itself.
     base = base || ground(pix, w, h, solid, Math.min(rounds, 8));
@@ -543,7 +545,7 @@ function fixRegion(image, inner, options, model) {
       }
       if (moved >= 1) changed++;
     }
-  } else {
+  } else if (options.method === 'fill') {
     let marks = 0;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (solid[y * w + x] && inside(x, y, options.whole ? 1 : 0)) marks++;
     if (marks) {
@@ -558,6 +560,15 @@ function fixRegion(image, inner, options, model) {
         }
       }
       changed = marks;
+    }
+  }
+  if (options.video && !options.whole && (changed || options.reference)) {
+    cleanVideoEdges(pix, w, h, solid, options, observed, colour);
+    if (tracked) {
+      for (let y = dy; y < dy + inner.h; y++) for (let x = dx; x < dx + inner.w; x++) {
+        const p = (y * w + x) * 4;
+        if (pix[p] !== observed[p] || pix[p + 1] !== observed[p + 1] || pix[p + 2] !== observed[p + 2]) changed++;
+      }
     }
   }
   for (let row = 0; row < inner.h; row++) {
@@ -652,6 +663,190 @@ function stillWatermark(frames, w, h, threshold = 140) {
   const x = Math.max(0, best.x0 - padX), y = Math.max(0, best.y0 - padY);
   const right = Math.min(w, best.x1 + 1 + padX), bottom = Math.min(h, best.y1 + 1 + padY);
   return {x: x / w, y: y / h, w: (right - x) / w, h: (bottom - y) / h};
+}
+
+// ---- Suppress colour fringes from video compression --------------------------------------
+// The codec samples colour more coarsely than brightness. A letter can tint the neighbouring
+// pixels, and undoing the blend on the stroke alone then exaggerates that tint. On a smooth
+// background we can recover the local gradient from clean pixels in this frame instead.
+
+// Fit each channel to a + b*x + c*y with the grid point as origin. The residual measures
+// whether a plane really explains the samples. Keep the normal stroke repair on real edges.
+function fitBackground(pix, w, h, skip, cx, cy, grid, at) {
+  for (const radius of [16, 32, 64]) {
+    const spacing = radius / 8;
+    let count = 0, sx = 0, sy = 0, xx = 0, xy = 0, yy = 0, squares = 0;
+    const sum = [0, 0, 0], dx = [0, 0, 0], dy = [0, 0, 0];
+    for (let y = Math.max(-cy, -radius); y <= radius && cy + y < h; y += spacing) {
+      for (let x = Math.max(-cx, -radius); x <= radius && cx + x < w; x += spacing) {
+        const i = (cy + y) * w + cx + x;
+        if (skip[i]) continue;
+        count++;
+        sx += x; sy += y;
+        xx += x * x; xy += x * y; yy += y * y;
+        for (let c = 0; c < 3; c++) {
+          const v = pix[4 * i + c];
+          sum[c] += v; dx[c] += x * v; dy[c] += y * v;
+          squares += v * v;
+        }
+      }
+    }
+    if (count < 24) continue;
+    const mx = sx / count, my = sy / count;
+    xx -= sx * mx; xy -= sx * my; yy -= sy * my;
+    const det = xx * yy - xy * xy;
+    // Too few directions, or samples all on one side: try a wider neighbourhood.
+    if (det <= count * (xx + yy) || count * (yy * mx * mx - 2 * xy * mx * my + xx * my * my) > 6 * det) continue;
+    for (let c = 0; c < 3; c++) {
+      const vx = dx[c] - sum[c] * mx, vy = dy[c] - sum[c] * my;
+      const b = (yy * vx - xy * vy) / det, d = (xx * vy - xy * vx) / det;
+      grid[at + c] = sum[c] / count - b * mx - d * my;
+      squares -= sum[c] * sum[c] / count + b * vx + d * vy;
+    }
+    const weight = between((7 - Math.sqrt(Math.max(0, squares) / (3 * count))) / 4, 0, 1);
+    grid[at + 3] = weight;
+    for (let c = 0; c < 3; c++) grid[at + c] *= weight;
+    return;
+  }
+}
+
+// A fixed translucent overlay cancels out when subtracting two observed frames:
+// current - reference = (1 - opacity) * (backgroundNow - backgroundThen).
+// Use this only where the reference background was predictable. At a moving edge it
+// preserves detail a spatial fill cannot see. Subsampled colour needs a gentler gain.
+function followMotion(pix, observed, halo, reference) {
+  const {source, clean, alpha, chroma, quality} = reference;
+  for (let i = 0; i < halo.length; i++) {
+    if (!halo[i] || !quality[i]) continue;
+    const p = 4 * i;
+    const dr = observed[p] - source[p], dg = observed[p + 1] - source[p + 1], db = observed[p + 2] - source[p + 2];
+    const luma = 0.299 * dr + 0.587 * dg + 0.114 * db;
+    const detail = luma / (1 - alpha[i]), gain = 1 / (1 - chroma[i]);
+    for (let c = p; c < p + 3; c++) {
+      const current = clean[c] + detail + (observed[c] - source[c] - luma) * gain;
+      pix[c] += quality[i] * (current - pix[c]);
+    }
+  }
+}
+
+// A smooth fit fails at a high-contrast boundary. Look along each direction for
+// matching clean pixels either side of this stroke. A pair agreeing with both
+// each other and the estimated detail can carry a line through the repair.
+function distanceToClean(halo, w, h, x, y, dx, dy) {
+  for (let k = 1; k <= 64; k++) {
+    x += dx; y += dy;
+    if (x < 0 || y < 0 || x >= w || y >= h) break;
+    if (!halo[y * w + x]) return k;
+  }
+  return 0;
+}
+
+function bridgeDetail(pix, halo, w, h, x, y, amount, links) {
+  const p = 4 * (y * w + x);
+  let sum = 0, confidence = 0, r = 0, g = 0, b = 0;
+  for (let axis = 0; axis < 4; axis++) {
+    const dx = axis === 1 ? 0 : 1, dy = axis === 0 ? 0 : axis === 3 ? -1 : 1;
+    const stride = dx + dy * w;
+    // Cache the pair of offsets, never their colours. 255 means no usable pair.
+    const at = (y * w + x) * 8 + 2 * axis;
+    if (!links[at]) {
+      const a = distanceToClean(halo, w, h, x, y, -dx, -dy);
+      const b = a && distanceToClean(halo, w, h, x, y, dx, dy);
+      links[at] = b ? a : 255;
+      links[at + 1] = b;
+    }
+    const left = links[at], right = links[at + 1];
+    if (!right) continue;
+    const a = p - left * stride * 4, z = p + right * stride * 4;
+    const spread = Math.max(Math.abs(pix[a] - pix[z]), Math.abs(pix[a + 1] - pix[z + 1]), Math.abs(pix[a + 2] - pix[z + 2]));
+    if (spread > 22) continue;
+    const t = left / (left + right);
+    const red = pix[a] + (pix[z] - pix[a]) * t, green = pix[a + 1] + (pix[z + 1] - pix[a + 1]) * t,
+      blue = pix[a + 2] + (pix[z + 2] - pix[a + 2]) * t;
+    const dr = red - pix[p], dg = green - pix[p + 1], db = blue - pix[p + 2];
+    const distance = Math.max(Math.abs(0.299 * dr + 0.587 * dg + 0.114 * db),
+      0.6 * Math.max(Math.abs(dr), Math.abs(dg), Math.abs(db)));
+    const trust = between((22 - spread) / 12, 0, 1) * between((38 - distance) / 20, 0, 1);
+    // Prefer the closest match. Averaging competing directions equally can wash out stripes.
+    const k = trust / (1 + (distance * distance + spread * spread) / 100);
+    confidence += trust;
+    sum += k;
+    r += k * red; g += k * green; b += k * blue;
+  }
+  if (sum > 0) {
+    const k = Math.min(1, confidence) * amount;
+    pix[p] += k * (r / sum - pix[p]);
+    pix[p + 1] += k * (g / sum - pix[p + 1]);
+    pix[p + 2] += k * (b / sum - pix[p + 2]);
+  }
+}
+
+// Reversing the blend can magnify single-pixel codec noise. Clamp only isolated
+// outliers to the local range. A thin line with a matching neighbour survives.
+function limitSpeckles(pix, halo, w, h) {
+  const before = pix.slice();
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x;
+    if (!halo[i]) continue;
+    for (let c = 4 * i; c < 4 * i + 3; c++) {
+      const a = c - w * 4, b = c + w * 4;
+      const lo = Math.min(before[a - 4], before[a], before[a + 4], before[c - 4], before[c + 4], before[b - 4], before[b], before[b + 4]);
+      const hi = Math.max(before[a - 4], before[a], before[a + 4], before[c - 4], before[c + 4], before[b - 4], before[b], before[b + 4]);
+      pix[c] = between(before[c], lo - 2, hi + 2);
+    }
+  }
+}
+
+function cleanVideoEdges(pix, w, h, solid, options, observed, colour) {
+  // Reuse the geometry but fit the visible background in every frame.
+  const halo = options.halo || (options.halo = dilate(dilate(dilate(solid, w, h), w, h), w, h));
+  const calibrate = observed && !options.reference;
+  const alpha = calibrate && new Float32Array(w * h), quality = calibrate && new Float32Array(w * h);
+  // Compression can make white lettering look slightly like the underlying colour.
+  const shade = !calibrate ? null : Math.min(...colour) > 210 ? 255 : Math.max(...colour) < 45 ? 0 :
+    0.299 * colour[0] + 0.587 * colour[1] + 0.114 * colour[2];
+  if (observed && options.reference) followMotion(pix, observed, halo, options.reference);
+  const step = 8, cols = Math.ceil(w / step) + 1, rows = Math.ceil(h / step) + 1;
+  const grid = new Float32Array(rows * cols * 4), stride = cols * 4;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++)
+    fitBackground(pix, w, h, halo, x * step, y * step, grid, y * stride + 4 * x);
+
+  // Interpolate confidence along with colour to avoid visible tile boundaries. Limit edits
+  // on the fringe when a new object crosses a previously plain part of the picture.
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    if (!halo[i]) continue;
+    const at = Math.floor(y / step) * stride + Math.floor(x / step) * 4;
+    const u = (x % step) / step, v = (y % step) / step;
+    const read = j => (grid[j] * (1 - u) + grid[j + 4] * u) * (1 - v) +
+      (grid[j + stride] * (1 - u) + grid[j + stride + 4] * u) * v;
+    const weight = read(at + 3);
+    if (weight < 0.99) {
+      if (!options.links) options.links = new Uint8Array(w * h * 8);
+      bridgeDetail(pix, halo, w, h, x, y, 1 - weight, options.links);
+    }
+    if (weight < 0.01) continue;
+    const p = i * 4, r = read(at) / weight, g = read(at + 1) / weight, b = read(at + 2) / weight;
+    const error = Math.max(Math.abs(r - pix[p]), Math.abs(g - pix[p + 1]), Math.abs(b - pix[p + 2]));
+    if (calibrate) {
+      const ground = 0.299 * r + 0.587 * g + 0.114 * b;
+      const seen = 0.299 * observed[p] + 0.587 * observed[p + 1] + 0.114 * observed[p + 2];
+      if (Math.abs(shade - ground) > 45) {
+        const amount = solid[i] ? (seen - ground) / (shade - ground) : 0;
+        alpha[i] = between(amount, 0, 0.7);
+        quality[i] = between((weight - 0.65) / 0.3, 0, 1) * between((0.8 - amount) / 0.12, 0, 1);
+      }
+    }
+    const k = weight * (solid[i] ? between((84 - error) / 28, 0, 1) : between((42 - error) / 16, 0, 1));
+    pix[p] += k * (r - pix[p]);
+    pix[p + 1] += k * (g - pix[p + 1]);
+    pix[p + 2] += k * (b - pix[p + 2]);
+  }
+  if (options.links) limitSpeckles(pix, halo, w, h);
+  if (calibrate) {
+    const complete = solid.every((stroke, i) => !stroke || quality[i] === 1);
+    options.reference = {source: observed, clean: pix, alpha, chroma: soften(alpha, w, h), quality, complete};
+  }
 }
 
 // ---- Video: reading frames, writing a new clip, and the sample ---------------------------------
@@ -763,6 +958,12 @@ async function recordClean(url, view, rect, options, model, report, cancelled) {
   const [w, h] = outputSize(clip.videoWidth, clip.videoHeight);
   view.width = w;
   view.height = h;
+  // captureStream may queue the canvas immediately. Start with a decoded, cleaned frame,
+  // even for an MP4 already at time zero whose metadata arrived before its pixels.
+  const draw = frameFixer(clip, view, rect, options, model);
+  await seekTo(clip, 0);
+  if (clip.readyState < 2) await happened(clip, 'loadeddata');
+  draw();
   const stream = view.captureStream();
   // The sound of the clip goes into the recording and nowhere else: the clip is silent until its sound
   // has been routed away from the speakers.
@@ -788,9 +989,6 @@ async function recordClean(url, view, rect, options, model, report, cancelled) {
   });
   let cancelledYet = false, silent = false;
   try {
-    const draw = frameFixer(clip, view, rect, options, model);
-    await seekTo(clip, 0);
-    draw();
     recorder.start(500);
     // Sound needs a fresh click to be allowed; without one the clip plays silently and the recording is silent.
     try { await clip.play(); }
@@ -1020,7 +1218,8 @@ function draw(editor, quick) {
     return;
   }
   editor.x.drawImage(source, 0, 0, w, h);
-  if (editor.rect && !quick && !$('#original').checked) clearOnCanvas(editor, w, h, optionsNow());
+  if (editor.rect && !quick && !$('#original').checked)
+    clearOnCanvas(editor, w, h, {...optionsNow(), video: editor.kind === 'video'});
   if (editor.rect) outline(editor, w, h);
 }
 
@@ -1208,13 +1407,14 @@ const RECTANGLE = () => [
 // and, as a first guess that it corrects from the picture, the opacity; "fill" covers the strokes of the
 // mark with the picture around them. The tolerance says how faint a pixel may be and still count as the
 // mark; with the whole rectangle chosen it is not used.
-const HOW = () => [
+const HOW = (video = false) => [
   pick('method', ['去除方式', 'How to take it out'], [['restore', '还原：颜色统一的半透明水印', 'Restore: a see-through mark of one colour'],
     ['fill', '修补：用周围画面盖平', 'Fill: cover it with the picture around it']], 'restore'),
   pick('side', ['水印深浅', 'Shade of the mark'], [['auto', '自动判断', 'Found automatically'], ['light', '浅色', 'Light'], ['dark', '深色', 'Dark']], 'auto'),
   count('strength', ['水印不透明度（%）', 'How opaque the mark is (%)'], 50, 10, 90),
   count('tolerance', ['容差（%）', 'Tolerance (%)'], 100, 10, 100),
-  check('whole', ['处理整个选框，而不只是水印的笔画', 'Work on the whole rectangle, not only the strokes of the mark']),
+  check('whole', video ? ['用「修补」覆盖整个选框', 'Use Fill on the entire rectangle'] :
+    ['处理整个选框，而不只是水印的笔画', 'Work on the whole rectangle, not only the strokes of the mark']),
   check('original', ['暂时显示原图', 'Show the original for now'])
 ];
 
@@ -1243,8 +1443,15 @@ function mount(kind) {
   $('#inputs').after(editor.bar);
   wireDragging(editor);
   if (kind === 'video') wireClipTools(editor);
-  $('#method').addEventListener('change', showFields);
-  $('#whole').addEventListener('change', showFields);
+  // Whole-box repair has no individual strokes from which to infer an opacity.
+  $('#method').addEventListener('change', () => {
+    if (kind === 'video' && $('#method').value === 'restore') $('#whole').checked = false;
+    showFields();
+  });
+  $('#whole').addEventListener('change', () => {
+    if (kind === 'video' && $('#whole').checked) $('#method').value = 'fill';
+    showFields();
+  });
   showFields();
   // A change in the fields moves the rectangle; the preview follows a moment after the last change.
   $('#inputs').addEventListener('input', () => {
@@ -1344,7 +1551,7 @@ SPECS['video-unwatermark'] = {
   }},
   form: () => [
     drop(['选择带水印的视频', 'Choose a video with a watermark'], 'video/*,.mp4,.webm,.mov,.m4v,.mkv', ['浏览器能播放的视频，最大 300 MB、5 分钟', 'Any video this browser plays · up to 300 MB and 5 minutes']),
-    ...RECTANGLE(), ...HOW()
+    ...RECTANGLE(), ...HOW(true)
   ],
   wire: () => mount('video'),
   sample: () => {
@@ -1358,7 +1565,7 @@ SPECS['video-unwatermark'] = {
     needFiles(state.files[0]);
     if (!ED.video) fail(tr('视频还没有读出来，请重新选择。', 'The video has not been read yet. Choose it again.'));
     if (!recordingType()) fail(tr('这个浏览器不能录制画面，请改用较新的 Chrome、Edge 或 Firefox。', 'This browser cannot record a canvas. Use a recent Chrome, Edge or Firefox.'));
-    const rect = checkedRect(v), options = {...optionsNow(), rounds: 4};
+    const rect = checkedRect(v), options = {...optionsNow(), video: true, rounds: 4};
     // The watermark is read from the frame on show and kept for the whole clip, before anything is recorded.
     const onShow = modelFrame(ED, rect, options), first = fixRegion(onShow.frame, onShow.box, options);
     if (!first.changed) NOTHING();
