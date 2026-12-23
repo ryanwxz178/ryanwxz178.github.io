@@ -10,14 +10,14 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#14181b" media="(prefers-color-scheme: dark)">
-  <meta name="description" content="28 款原创小游戏，含 12 款 3D 游戏。飞过浮岛、漫游樱花村、开快艇或转动棱镜。支持触屏和键盘。">
+  <meta name="description" content="54 款原创小游戏，含 28 款 3D 游戏。驾驶帆船、穿越雪原、合成西瓜，或与朋友同屏下五子棋。支持触屏和键盘。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="小游戏专区 · 小件工坊">
-  <meta property="og:description" content="28 款原创小游戏，含 12 款 3D 游戏。飞过浮岛、漫游樱花村、开快艇或转动棱镜。支持触屏和键盘。">
+  <meta property="og:description" content="54 款原创小游戏，含 28 款 3D 游戏。驾驶帆船、穿越雪原、合成西瓜，或与朋友同屏下五子棋。支持触屏和键盘。">
   <title>小游戏专区 · 小件工坊</title>
   <link rel="stylesheet" href="./tools.css?v=7ee2101b074a">
-  <link rel="stylesheet" href="./arcade.css?v=118199781351">
-  <script defer src="./arcade.js?v=1aa1be8b4d7a"></script><script defer src="./arcade-routes.js?v=e2f6b5603da7"></script><script defer src="./arcade-garden.js?v=876dab713070"></script><script defer src="./arcade-quest.js?v=a314f46dab5e"></script><script defer src="./arcade-mind.js?v=d314a7e614df"></script><script defer src="./arcade-extra.js?v=880f541a7b10"></script><script defer src="./arcade-covers.js?v=7ec6ce3c7239"></script>
+  <link rel="stylesheet" href="./arcade.css?v=627ec979f87b">
+  <script defer src="./arcade.js?v=e6c5edfbd0a5"></script><script defer src="./arcade-routes.js?v=e2f6b5603da7"></script><script defer src="./arcade-garden.js?v=876dab713070"></script><script defer src="./arcade-quest.js?v=a314f46dab5e"></script><script defer src="./arcade-mind.js?v=d314a7e614df"></script><script defer src="./arcade-extra.js?v=880f541a7b10"></script><script defer src="./arcade-table.js?v=38fe9fbf3bab"></script><script defer src="./arcade-quick.js?v=6764c100aad4"></script><script defer src="./arcade-daxigua.js?v=86823b8082ac"></script><script defer src="./arcade-yulegeyu.js?v=de40ae3e5595"></script><script defer src="./arcade-covers.js?v=989d3ba33cde"></script>
   <script defer src="./tools.js"></script>
   <link rel="canonical" href="https://ryanwxz178.github.io/games.html">
   <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/games.html">
@@ -36,71 +36,129 @@
   </div></header>
 <main class="wrap arcade" id="main">
     <div class="arcade-title"><h1>小游戏专区</h1>
+      <label class="game-search">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="find-game" maxlength="60" autocomplete="off" spellcheck="false" aria-controls="game-list" aria-label="搜索游戏" placeholder="找游戏，比如西瓜、海战">
+      </label>
       <button class="ghost" id="shuffle"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2q4 0 7 6t7 6h2m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-6q2-3 4-3h2m-3-3 3 3-3 3"/></svg>随机玩一款</button></div>
     <section class="marquee" aria-label="精选游戏">
       <canvas width="1440" height="810" id="showreel" aria-hidden="true"></canvas>
       <div class="lead-game" aria-live="polite">
-      <small><i></i>3D 新作</small>
+      <small><i></i><span></span></small>
       <h2></h2><p></p><a class="primary" id="play-now"><span aria-hidden="true">▶</span>立即开玩</a></div>
       <div class="turn"><button aria-label="上一款">←</button><span></span><button aria-label="下一款">→</button></div>
     </section>
-    <div class="genre" role="group" aria-label="游戏分类"><button data-cat="0" aria-pressed="true">全部</button><button data-cat="3d" aria-pressed="false">3D · 12</button><button data-cat="2d" aria-pressed="false">2D · 16</button><button data-cat="1" aria-pressed="false">驾驶</button><button data-cat="2" aria-pressed="false">探索</button><button data-cat="3" aria-pressed="false">经营</button><button data-cat="4" aria-pressed="false">动作</button><button data-cat="5" aria-pressed="false">解谜</button><span role="status" id="total"></span></div>
+    <div class="genre" role="group" aria-label="游戏分类"><button data-cat="0" aria-pressed="true">全部</button><button data-cat="new" aria-pressed="false">新上线 · 26</button><button data-cat="3d" aria-pressed="false">3D · 28</button><button data-cat="2d" aria-pressed="false">2D · 26</button><button data-cat="1" aria-pressed="false">驾驶</button><button data-cat="2" aria-pressed="false">探索</button><button data-cat="3" aria-pressed="false">经营</button><button data-cat="4" aria-pressed="false">动作</button><button data-cat="5" aria-pressed="false">解谜</button><span role="status" id="total"></span></div>
     <noscript>启用 JavaScript 后可以开始游戏。</noscript>
-    <nav class="game-grid" aria-label="游戏目录"><a class="game-card" href="./skyport.html" data-genre="2" data-id="skyport" data-summary="驾驶双翼机飞越浮岛，穿过至少 12 道光环。">
+    <div class="game-empty" hidden><p>没有匹配的游戏，试试其他关键词或分类。</p>
+       <button class="ghost" id="reset-games">查看全部游戏</button></div>
+    <nav class="game-grid" id="game-list" aria-label="游戏目录"><a class="game-card" href="./corsair.html" data-genre="4" data-id="corsair" data-new data-tags="3d corsair gale archipelago action 海战 海盗 帆船 风帆 舰队 海岛 火炮 冒险 naval ship pirate sailing battle fleet cannon" data-summary="掌舵双桅帆船，借海风绕开礁岛，在 98 秒内击沉三艘拦路的海盗船。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
-          <h2>风岛飞行队</h2><span>探索</span></a><a class="game-card" href="./hanami.html" data-genre="2" data-id="hanami" data-summary="化身花猫穿过春日村庄，找到五枚风铃，再回到朱红鸟居。">
+          <h2>风帆列岛</h2><span>动作</span></a><a class="game-card" href="./viaduct.html" data-genre="1" data-id="viaduct" data-new data-tags="3d viaduct twilight express driving 地铁 驾驶 火车 电车 轨道 巴黎 高架 列车 铁路 交通 metro rail train passenger subway city paris simulator" data-summary="沿河畔高架开过铁塔，在三座车站对准停车线、开门接客。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
-          <h2>樱巷猫铃</h2><span>探索</span></a><a class="game-card" href="./lagoon.html" data-genre="1" data-id="lagoon" data-summary="在热带海湾与三艘快艇竞速，依次穿过浮标门，两圈内争取前三名。">
+          <h2>暮光环线</h2><span>驾驶</span></a><a class="game-card" href="./daxigua.html" data-genre="5" data-id="daxigua" data-new data-tags="2d daxigua melon grove puzzles 西瓜 合成大西瓜 大西瓜 水果 合成 碰撞 物理 掉落 休闲 叠叠乐 daxigua melon watermelon fruit physics merge drop" data-summary="把相同的水果碰在一起，沿果谱合出一颗大西瓜。通关后可以继续冲分。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
+          <h2>西瓜合成屋</h2><span>解谜</span></a><a class="game-card" href="./yulegeyu.html" data-genre="5" data-id="yulegeyu" data-new data-tags="2d yulegeyu tidepool triples puzzles 鱼了个鱼 羊了个羊 叠层 消除 卡牌 三消 叠牌 叠消 洗牌 海洋 动物 配对 yulegeyu tile match triple layer shuffle fish puzzle" data-summary="收集没有被遮住的海洋牌，三张相同就能消掉。默认连闯四片海域，也可自选一局。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
+          <h2>潮汐鱼阵</h2><span>解谜</span></a><a class="game-card" href="./downhill.html" data-genre="1" data-id="downhill" data-new data-tags="3d downhill pine rush driving 山地车 自行车 速降 骑行 竞速 极限 特技 单车 山谷 bike mtb cycling downhill racing tricks jump" data-summary="骑山地车冲下林道，穿过至少 8 道旗门，安全抵达湖边。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
-          <h2>蓝礁快艇</h2><span>驾驶</span></a><a class="game-card" href="./sunwell.html" data-genre="5" data-id="sunwell" data-summary="在三座光影水庭里转动棱镜，让光束照亮远端的水晶。">
+          <h2>飞松速降</h2><span>驾驶</span></a><a class="game-card" href="./harvest.html" data-genre="3" data-id="harvest" data-new data-tags="3d harvest windmill vale sim 村庄 小镇 农场 农田 建造 经营 演化 田园 风车 四季 岛屿 village town sim build grow island farm strategy" data-summary="在梯田小岛上规划农场、风车和民居，让村庄长到 36 人。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
-          <h2>折光水庭</h2><span>解谜</span></a><a class="game-card" href="./caravan.html" data-genre="1" data-id="caravan" data-summary="驾驶四足机械屋翻过山岭，停靠三座驿站，把信送到山顶。">
+          <h2>风车谷镇</h2><span>经营</span></a><a class="game-card" href="./aquarium.html" data-genre="3" data-id="aquarium" data-new data-tags="3d aquarium glass garden sim 养鱼 鱼缸 水族箱 水族馆 水草 观赏鱼 金鱼 治愈 aquarium fish tank koi feed garden goldfish" data-summary="投喂游鱼，打理水草缸，把三尾鱼养成十尾。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
-          <h2>云岭邮屋</h2><span>驾驶</span></a><a class="game-card" href="./keyrun.html" data-genre="4" data-id="keyrun" data-summary="在悬空的机械键盘上跳跃，带着三枚芯片抵达回车键。">
+          <h2>琉璃鱼庭</h2><span>经营</span></a><a class="game-card" href="./frostpaw.html" data-genre="2" data-id="frostpaw" data-new data-tags="3d frostpaw call of the snow exploration 狼 小狼 极光 像素 雪地 森林 冒险 动物 狼群 跳跃 wolf snow pixel forest adventure pack howl ice" data-summary="穿越极光松林，唤醒三只走散的小狼，带它们回到山顶的火堆。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
-          <h2>键帽星旅</h2><span>动作</span></a><a class="game-card" href="./nightshift.html" data-genre="4" data-id="nightshift" data-summary="驾驶悬浮机甲，在雨夜港区击退三波机械蛛，守住最后一座信号塔。">
+          <h2>雪原寻声</h2><span>探索</span></a><a class="game-card" href="./timeloop.html" data-genre="5" data-id="timeloop" data-new data-tags="3d timeloop time reliquary puzzles 时空 解谜 回声 机关 影子 回放 过去 合作 分身 回溯 神殿 time loop clone puzzle ghost echo replay bridge" data-summary="让过去的自己踩住光印，搭起穿过四座神殿的星桥。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
-          <h2>霓虹哨站</h2><span>动作</span></a><a class="game-card" href="./duckpond.html" data-genre="2" data-id="duckpond" data-summary="从睡莲间找回六只小鸭，带着整支队伍回到湖边小屋。">
+          <h2>归时神殿</h2><span>解谜</span></a><a class="game-card" href="./konbini.html" data-genre="3" data-id="konbini" data-new data-tags="3d konbini saltwater mart sim 海边 便利店 小卖部 经营 商店 收银 模拟 超市 零售 beach store cashier konbini market shopping sim" data-summary="在海边轮值晚班，配好 9 位客人的购物单并结账。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
-          <h2>鸭鸭归塘</h2><span>探索</span></a><a class="game-card" href="./switchback.html" data-genre="1" data-id="switchback" data-summary="在星光下驾驶复古小车，沿山路驶过终点，收集至少 8 颗星。">
+          <h2>海风便利屋</h2><span>经营</span></a><a class="game-card" href="./liminal.html" data-genre="2" data-id="liminal" data-new data-tags="3d liminal midnight signal exploration 后室 迷宫 恐怖 逃脱 探索 手电 密室 第一人称 backrooms horror maze liminal office escape torch first person" data-summary="在空荡的旧办公楼里接通三台发报机，循着信号找到亮起的出口。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
-          <h2>星葵山道</h2><span>驾驶</span></a><a class="game-card" href="./breakwater.html" data-genre="4" data-id="breakwater" data-summary="用弹力球击落模型楼顶的金色方块，清空三座试验场。每场有七发。">
+          <h2>零点信号</h2><span>探索</span></a><a class="game-card" href="./paintball.html" data-genre="4" data-id="paintball" data-new data-tags="3d paintball colour rush action 彩弹 6v6 六对六 对抗 枪战 射击 人机 占点 对战 团队 paintball shooter 6v6 bots battle arena capture team" data-summary="加入六人蓝队，和五名电脑队友抢占中央喷涂区，96 秒内先得 60 分获胜。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
-          <h2>海港拆塔队</h2><span>动作</span></a><a class="game-card" href="./hadal.html" data-genre="2" data-id="hadal" data-summary="驾驶小潜艇穿越荧光珊瑚谷，扫描五座信标，再返回蓝色潜水舱。">
+          <h2>糖彩争夺战</h2><span>动作</span></a><a class="game-card" href="./nocturne.html" data-genre="4" data-id="nocturne" data-new data-tags="3d nocturne mothlight quartet action 节奏 音乐 音游 飞蛾 电台 歌剧 演奏 钢琴 乐队 music rhythm moth band opera concert keys radio" data-summary="在月光音乐厅指挥四位乐手，跟着灯点演奏，命中率达到 70%。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
-          <h2>荧海潜航</h2><span>探索</span></a><a class="game-card" href="./vesper.html" data-genre="4" data-id="vesper" data-summary="闯过彩窗长廊，击败三名守护者，唤醒沉睡的月钟。">
+          <h2>夜蛾合奏团</h2><span>动作</span></a><a class="game-card" href="./droplet.html" data-genre="5" data-id="droplet" data-new data-tags="3d droplet a drop in time puzzles 水滴 平衡 滚珠 迷宫 物理 解谜 时空 穿越 弹珠 marble ball maze puzzle tilt physics water time" data-summary="带着一滴水穿过三个时代的机关盘，收齐水晶再滚入泉眼。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
-          <h2>月钟骑士</h2><span>动作</span></a><a class="game-card" href="./sunset.html" data-genre="1" data-id="sunset" data-summary="开着小跑车沿海岸追赶落日，避开车流，在 60 秒内冲过 2.4 公里终点线。">
+          <h2>一滴时光</h2><span>解谜</span></a><a class="game-card" href="./highrise.html" data-genre="4" data-id="highrise" data-new data-tags="3d highrise garden heights action 盖楼 盖塔楼 高楼 叠叠乐 堆叠 楼房 方块 塔 反应 tower stack building crane arcade timing" data-summary="看准吊臂移动的节奏，逐层叠起 16 层带花园的公寓。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>空中花园塔</h2><span>动作</span></a><a class="game-card" href="./serpent.html" data-genre="4" data-id="serpent" data-new data-tags="3d serpent lantern dragon action 贪吃蛇 生肖 龙 元宵 灯会 汤圆 街机 休闲 snake dragon lantern grid festival arcade" data-summary="引导小龙穿过灯市，吃到 14 颗汤圆，避开自己的尾巴。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>玉龙灯会</h2><span>动作</span></a><a class="game-card" href="./orbital.html" data-genre="5" data-id="orbital" data-new data-tags="3d orbital bubble foundry puzzles 泡泡龙 消除 泡泡 气泡 转盘 益智 匹配 滚筒 bubble match three orbit cylindrical puzzle colour" data-summary="瞄准太空转筒上的泡泡，连起三个同色球，清空两台机器。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>星泡工厂</h2><span>解谜</span></a><a class="game-card" href="./garrison.html" data-genre="4" data-id="garrison" data-new data-tags="3d garrison dune battery action 塔防 沙漠 坦克 防御 炮塔 战术 战略 tower defense tank strategy tactical desert waves" data-summary="指挥沙海哨站，在三波装甲车抵达基地前截住它们。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>沙丘防线</h2><span>动作</span></a><a class="game-card" href="./gomoku.html" data-genre="5" data-id="gomoku" data-new data-tags="2d gomoku bamboo five puzzles 五子棋 双人 同屏 下棋 连珠 人机 棋盘 棋类 gomoku five in a row local multiplayer board ai" data-summary="在竹纹棋盘上先连成五子。挑战电脑，也可以和朋友同屏轮流落子。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
-          <h2>橘海公路</h2><span>驾驶</span></a><a class="game-card" href="./town.html" data-genre="3" data-id="town" data-summary="从一间海边小屋开始，布局农田与住宅，让岛上住满 24 人。">
+          <h2>竹影五子棋</h2><span>解谜</span></a><a class="game-card" href="./minisudoku.html" data-genre="5" data-id="minisudoku" data-new data-tags="2d minisudoku six by six puzzles 数独 数字 填数 逻辑 益智 六宫 sudoku number logic grid" data-summary="填满两张六宫数独。每行、每列、每个 2 行 3 列的小宫里，1 到 6 各出现一次。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
-          <h2>灯屿物语</h2><span>经营</span></a><a class="game-card" href="./ginger.html" data-genre="4" data-id="ginger" data-summary="化身屋顶信使，收集 6 封信，把它们送到远处亮灯的邮筒。">
+          <h2>午后数独</h2><span>解谜</span></a><a class="game-card" href="./memory.html" data-genre="5" data-id="memory" data-new data-tags="2d memory island pairs puzzles 记忆 卡牌 翻牌 翻翻看 配对 消除 memory match flip card pair" data-summary="记住岛上的小伙伴，在 24 次翻牌机会内配齐八对图案。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
-          <h2>橘猫夜递</h2><span>动作</span></a><a class="game-card" href="./inkflight.html" data-genre="2" data-id="inkflight" data-summary="乘风穿行于水墨山川，在 20 道风环中穿过至少 12 道。">
+          <h2>海岛翻翻乐</h2><span>解谜</span></a><a class="game-card" href="./cargo.html" data-genre="5" data-id="cargo" data-new data-tags="2d cargo dock pusher puzzles 推箱子 码头 仓库 逻辑 益智 sokoban boxes warehouse cargo push puzzle" data-summary="把木箱推到亮起的泊位上，清理四座码头。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
-          <h2>云岫纸鸢</h2><span>探索</span></a><a class="game-card" href="./quarry.html" data-genre="4" data-id="quarry" data-summary="驾驶小型飞船发射冲击球，在弹药用尽前清掉 85% 的彩色积木。">
+          <h2>港口推箱员</h2><span>解谜</span></a><a class="game-card" href="./fuse.html" data-genre="5" data-id="fuse" data-new data-tags="2d fuse cookie merge puzzles 合成 数字 方块 2048 叠加 滑动 merge tiles 2048 cookies slide number" data-summary="滑动整盘数字饼干，合并相同点数，烤出一块 256。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
-          <h2>积木拆迁队</h2><span>动作</span></a><a class="game-card" href="./echo.html" data-genre="5" data-id="echo" data-summary="录下脚步，让过去的自己踩住开关，走进出口。解开三座时间庭院。">
+          <h2>数字焙坊</h2><span>解谜</span></a><a class="game-card" href="./span.html" data-genre="4" data-id="span" data-new data-tags="2d span cloud bridges action 过桥 搭桥 休闲 反应 旅行 bridge stick length timing tower" data-summary="在云海高台之间架桥，105 秒内走过 12 座塔。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
-          <h2>余像回廊</h2><span>解谜</span></a><a class="game-card" href="./dive.html" data-genre="2" data-id="dive" data-summary="潜入发光海沟，采集 5 枚晶体，带着样本回到水面。">
+          <h2>长桥旅人</h2><span>动作</span></a><a class="game-card" href="./orchard.html" data-genre="4" data-id="orchard" data-new data-tags="2d orchard orchard slice action 切水果 切割 果汁 反应 swipe fruit slice arcade combo" data-summary="在 50 秒内切开 45 个飞起的水果，绕开带刺的果壳。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
-          <h2>蓝渊采样</h2><span>探索</span></a><a class="game-card" href="./prism.html" data-genre="4" data-id="prism" data-summary="瞄准发光的玻璃，利用反弹与重力，击碎三关里的所有棱镜。">
+          <h2>果园快刀</h2><span>动作</span></a><a class="game-card" href="./lander.html" data-genre="1" data-id="lander" data-new data-tags="2d lander lunar mail driving 月球 登月 降落 宇宙 飞机 太空 物理 重力 lunar lander moon thrust space physics gravity" data-summary="操纵小飞船，在三片月谷的灯光平台上平稳落地。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
-          <h2>棱镜弹场</h2><span>动作</span></a><a class="game-card" href="./ridge.html" data-genre="1" data-id="ridge" data-summary="骑过松林山坡，跳过路障，带着至少 5 枚徽章冲过终点线。">
+          <h2>月面着陆队</h2><span>驾驶</span></a><a class="game-card" href="./skyport.html" data-genre="2" data-id="skyport" data-tags="3d skyport skyport rally exploration 飞机 飞行 天空 浮岛 飞越 光圈 滑翔 竞速 plane fly pilot sky rings wings flight" data-summary="驾驶双翼机飞越浮岛，穿过至少 12 道光环。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>风岛飞行队</h2><span>探索</span></a><a class="game-card" href="./hanami.html" data-genre="2" data-id="hanami" data-tags="3d hanami cat of spring exploration 日本 村庄 樱花 神社 小镇 猫咪 橘猫 春天 风铃 寻宝 冒险 cat kitten village blossom bell town explore shrine" data-summary="化身花猫穿过春日村庄，找到五枚风铃，再回到朱红鸟居。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>樱巷猫铃</h2><span>探索</span></a><a class="game-card" href="./lagoon.html" data-genre="1" data-id="lagoon" data-tags="3d lagoon lagoon sprint driving 赛车 快艇 摩托艇 赛艇 水上 竞速 船 海岛 漂移 boat racing speedboat sea driving sprint water" data-summary="在热带海湾与三艘快艇竞速，依次穿过浮标门，两圈内争取前三名。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>蓝礁快艇</h2><span>驾驶</span></a><a class="game-card" href="./sunwell.html" data-genre="5" data-id="sunwell" data-tags="3d sunwell sunwell puzzles 泳池 水庭 光影 迷宫 折射 反射 镜子 机关 解谜 激光 水晶 pool mirror light reflection puzzle prism laser" data-summary="在三座光影水庭里转动棱镜，让光束照亮远端的水晶。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>折光水庭</h2><span>解谜</span></a><a class="game-card" href="./caravan.html" data-genre="1" data-id="caravan" data-tags="3d caravan walking post driving 机械屋 房子 会走路 山谷 森林 驿站 送信 徒步 快递 house walking mecha mountain legs hills forest delivery" data-summary="驾驶四足机械屋翻过山岭，停靠三座驿站，把信送到山顶。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>云岭邮屋</h2><span>驾驶</span></a><a class="game-card" href="./keyrun.html" data-genre="4" data-id="keyrun" data-tags="3d keyrun keycap orbit action 键盘 跑酷 跳跃 平台 动作 太空 冒险 机器人 芯片 keyboard run parkour jump robot space platform" data-summary="在悬空的机械键盘上跳跃，带着三枚芯片抵达回车键。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>键帽星旅</h2><span>动作</span></a><a class="game-card" href="./nightshift.html" data-genre="4" data-id="nightshift" data-tags="3d nightshift neon outpost action 无人机 激光 蜘蛛 机甲 城市 废墟 防守 对战 射击 动作 cyberpunk drone laser defense attack robots shooter spider" data-summary="驾驶悬浮机甲，在雨夜港区击退三波机械蛛，守住最后一座信号塔。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>霓虹哨站</h2><span>动作</span></a><a class="game-card" href="./duckpond.html" data-genre="2" data-id="duckpond" data-tags="3d duckpond duckling cove exploration 鸭子 小鸭 动物 鱼缸 游泳 池塘 湖泊 救援 养成 模拟 duck ducks animal swimming rescue pond fish lake flock" data-summary="从睡莲间找回六只小鸭，带着整支队伍回到湖边小屋。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>鸭鸭归塘</h2><span>探索</span></a><a class="game-card" href="./switchback.html" data-genre="1" data-id="switchback" data-tags="3d switchback starflower pass driving 山路 飙车 汽车 复古 星夜 向日葵 赛车 漂移 计时赛 car racing night driving road curve rally sunflower" data-summary="在星光下驾驶复古小车，沿山路驶过终点，收集至少 8 颗星。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>星葵山道</h2><span>驾驶</span></a><a class="game-card" href="./breakwater.html" data-genre="4" data-id="breakwater" data-tags="3d breakwater harbor knockdown action 拆城 拆除 拆塔 抛球 弹球 砸玻璃 物理 破坏 积木 高楼 demolition tower toy ball glass physics collapse" data-summary="用弹力球击落模型楼顶的金色方块，清空三座试验场。每场有七发。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>海港拆塔队</h2><span>动作</span></a><a class="game-card" href="./hadal.html" data-genre="2" data-id="hadal" data-tags="3d hadal lumen trench exploration 深海 海底 海洋 探险 潜艇 采样 潜水 寻宝 鱼群 海豚 水母 ocean diving submarine fish sea exploration underwater sonar coral" data-summary="驾驶小潜艇穿越荧光珊瑚谷，扫描五座信标，再返回蓝色潜水舱。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>荧海潜航</h2><span>探索</span></a><a class="game-card" href="./vesper.html" data-genre="4" data-id="vesper" data-tags="3d vesper moonbell knight action 哥特 教堂 钟楼 冒险 动作 骑士 战斗 剑术 角色扮演 rpg knight cathedral combat sword action adventure boss" data-summary="闯过彩窗长廊，击败三名守护者，唤醒沉睡的月钟。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>月钟骑士</h2><span>动作</span></a><a class="game-card" href="./sunset.html" data-genre="1" data-id="sunset" data-tags="2d sunset sundown rally driving 赛车 飙车 跑车 公路 racing driving car" data-summary="开着小跑车沿海岸追赶落日，避开车流，在 60 秒内冲过 2.4 公里终点线。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
-          <h2>山风速降</h2><span>驾驶</span></a><a class="game-card" href="./metro.html" data-genre="1" data-id="metro" data-summary="驾驶夜行列车，在三座站台精准停车。离标线 12 米内停车即可开门。">
+          <h2>橘海公路</h2><span>驾驶</span></a><a class="game-card" href="./town.html" data-genre="3" data-id="town" data-tags="2d town lantern isle sim 村庄 农场 种田 模拟 village farming" data-summary="从一间海边小屋开始，布局农田与住宅，让岛上住满 24 人。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
-          <h2>末班列车</h2><span>驾驶</span></a><a class="game-card" href="./reef.html" data-genre="3" data-id="reef" data-summary="喂养一缸热带鱼，让 4 尾幼鱼长成 12 尾的鱼群。">
+          <h2>灯屿物语</h2><span>经营</span></a><a class="game-card" href="./ginger.html" data-genre="4" data-id="ginger" data-tags="2d ginger rooftop post action 猫咪 跑酷 跳跃 cat platformer" data-summary="化身屋顶信使，收集 6 封信，把它们送到远处亮灯的邮筒。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
-          <h2>浮光水族馆</h2><span>经营</span></a><a class="game-card" href="./kiosk.html" data-genre="3" data-id="kiosk" data-summary="经营海边小店，按客人清单从左至右拿货，60 秒内完成 10 单。">
+          <h2>橘猫夜递</h2><span>动作</span></a><a class="game-card" href="./inkflight.html" data-genre="2" data-id="inkflight" data-tags="2d inkflight inkflight exploration 水墨 山水 飞行 风筝 kite flight" data-summary="乘风穿行于水墨山川，在 20 道风环中穿过至少 12 道。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
-          <h2>浪花商店</h2><span>经营</span></a><a class="game-card" href="./triad.html" data-genre="5" data-id="triad" data-summary="找出三张牌，让颜色、形状和数量各自满足全相同或全不同。连续找出 6 组。">
+          <h2>云岫纸鸢</h2><span>探索</span></a><a class="game-card" href="./quarry.html" data-genre="4" data-id="quarry" data-tags="2d quarry blockfall bay action 积木 拆城 破坏 物理 demolition blocks" data-summary="驾驶小型飞船发射冲击球，在弹药用尽前清掉 85% 的彩色积木。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
-          <h2>星纹三连</h2><span>解谜</span></a><a class="game-card" href="./warden.html" data-genre="4" data-id="warden" data-summary="挥剑守住月光下的钟楼，击退三波幽灵，挑战最后的守卫。">
+          <h2>积木拆迁队</h2><span>动作</span></a><a class="game-card" href="./echo.html" data-genre="5" data-id="echo" data-tags="2d echo echo courts puzzles 回声 影子 解密 puzzle" data-summary="录下脚步，让过去的自己踩住开关，走进出口。解开三座时间庭院。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
-          <h2>钟楼守夜人</h2><span>动作</span></a><a class="game-card" href="./splash.html" data-genre="4" data-id="splash" data-summary="参加 6 对 6 人机彩弹赛，你和五名蓝队伙伴对阵六名红队选手，率先得 15 分的一队获胜。">
+          <h2>余像回廊</h2><span>解谜</span></a><a class="game-card" href="./dive.html" data-genre="2" data-id="dive" data-tags="2d dive blue trench exploration 潜水 潜艇 海底 submarine underwater" data-summary="潜入发光海沟，采集 5 枚晶体，带着样本回到水面。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
-          <h2>涂彩竞技场</h2><span>动作</span></a><a class="game-card" href="./fleet.html" data-genre="4" data-id="fleet" data-summary="掌舵穿越群岛，绕开礁石，用舰炮击沉四艘巡逻艇。">
+          <h2>蓝渊采样</h2><span>探索</span></a><a class="game-card" href="./prism.html" data-genre="4" data-id="prism" data-tags="2d prism prism drop action 玻璃 小球 物理 glass ball physics" data-summary="瞄准发光的玻璃，利用反弹与重力，击碎三关里的所有棱镜。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
+          <h2>棱镜弹场</h2><span>动作</span></a><a class="game-card" href="./ridge.html" data-genre="1" data-id="ridge" data-tags="2d ridge pine ridge driving 骑行 自行车 山地 速降 bike cycling mountain" data-summary="骑过松林山坡，跳过路障，带着至少 5 枚徽章冲过终点线。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
+          <h2>山风速降</h2><span>驾驶</span></a><a class="game-card" href="./metro.html" data-genre="1" data-id="metro" data-tags="2d metro midnight local driving 地铁 火车 列车 模拟 subway train simulator" data-summary="驾驶夜行列车，在三座站台精准停车。离标线 12 米内停车即可开门。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
+          <h2>末班列车</h2><span>驾驶</span></a><a class="game-card" href="./reef.html" data-genre="3" data-id="reef" data-tags="2d reef glow aquarium sim 养鱼 鱼缸 fish aquarium" data-summary="喂养一缸热带鱼，让 4 尾幼鱼长成 12 尾的鱼群。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
+          <h2>浮光水族馆</h2><span>经营</span></a><a class="game-card" href="./kiosk.html" data-genre="3" data-id="kiosk" data-tags="2d kiosk surfside shop sim 便利店 小卖部 超市 收银 supermarket store shop" data-summary="经营海边小店，按客人清单从左至右拿货，60 秒内完成 10 单。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
+          <h2>浪花商店</h2><span>经营</span></a><a class="game-card" href="./triad.html" data-genre="5" data-id="triad" data-tags="2d triad orbit triads puzzles 卡牌 纸牌 找规律 cards patterns" data-summary="找出三张牌，让颜色、形状和数量各自满足全相同或全不同。连续找出 6 组。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
+          <h2>星纹三连</h2><span>解谜</span></a><a class="game-card" href="./warden.html" data-genre="4" data-id="warden" data-tags="2d warden belfry watch action 剑客 战斗 冒险 幽灵 sword battle ghost" data-summary="挥剑守住月光下的钟楼，击退三波幽灵，挑战最后的守卫。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
+          <h2>钟楼守夜人</h2><span>动作</span></a><a class="game-card" href="./splash.html" data-genre="4" data-id="splash" data-tags="2d splash paint circuit action 6v6 对战 射击 枪战 人机 彩弹 paintball shooter" data-summary="参加 6 对 6 人机彩弹赛，你和五名蓝队伙伴对阵六名红队选手，率先得 15 分的一队获胜。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
+          <h2>涂彩竞技场</h2><span>动作</span></a><a class="game-card" href="./fleet.html" data-genre="4" data-id="fleet" data-tags="2d fleet tide squadron action 海战 海盗 船 naval cannon pirate" data-summary="掌舵穿越群岛，绕开礁石，用舰炮击沉四艘巡逻艇。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
           <h2>潮线舰队</h2><span>动作</span></a></nav>
     <p class="arcade-note">支持触屏和键盘。3D 游戏需要 WebGL 2。离开或刷新页面会重置进度。</p>

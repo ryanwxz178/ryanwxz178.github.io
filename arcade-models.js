@@ -179,10 +179,17 @@ function hypot2(x,z){return Math.sqrt(x*x+z*z);}
    Engine harmonics follow movement. Each quieter scene has its own scale. */
 Arcade3D.ambience=(ctx,output,key)=>{
   const drives={
+    viaduct:[41,82,1250],downhill:[34,51,2530],corsair:[29,17,1170],
     skyport:[46,49,760],lagoon:[37,89,1650],switchback:[43,124,950],
     hadal:[57,23,265],nightshift:[66,39,3230],caravan:[39,22,470]
   };
   const chords={
+    harvest:[392,494,587,659,784,587],aquarium:[330,440,494,587,659,880,494],
+    frostpaw:[440,523,659,988,784,494],timeloop:[196,247,294,370,440,494,370],
+    liminal:[110,117,139,110,147,131],droplet:[784,587,494,523,392,330,440],
+    konbini:[659,880,988,740,587,440],highrise:[330,392,494,587,659,784],
+    serpent:[440,494,554,740,830,554],orbital:[392,523,659,880,784,587],
+    paintball:[196,294,392,349,262],garrison:[147,165,196,220,294,247],
     hanami:[587,740,880,1108,987,740],duckpond:[392,494,587,740,659,494],
     sunwell:[523,659,784,1175,988,784],vesper:[147,220,294,349,330,220],
     keyrun:[330,494,659,784,587,494],breakwater:[294,370,440,494,440,370],

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="google-adsense-account" content="ca-pub-8709426424076910">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; media-src blob:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" type="image/png" sizes="96x96" href="./favicon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14181b" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="在月光音乐厅指挥四位乐手，跟着灯点演奏，命中率达到 70%。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="夜蛾合奏团 · 小件工坊">
+  <meta property="og:description" content="在月光音乐厅指挥四位乐手，跟着灯点演奏，命中率达到 70%。">
+  <title>夜蛾合奏团 · 小件工坊</title>
+  <link rel="stylesheet" href="./tools.css?v=7ee2101b074a">
+  <link rel="stylesheet" href="./arcade.css?v=627ec979f87b">
+  <script defer src="./arcade.js?v=e6c5edfbd0a5"></script><script defer src="./arcade-3d.js?v=4ab75d87b43d"></script><script defer src="./arcade-models.js?v=c9d48ebd6c5f"></script><script defer src="./arcade-nocturne.js?v=3edf1da23073"></script>
+  <script defer src="./tools.js"></script>
+  <link rel="canonical" href="https://ryanwxz178.github.io/nocturne.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/nocturne.html">
+  <link rel="alternate" hreflang="en" href="https://ryanwxz178.github.io/en-nocturne.html">
+  <link rel="alternate" hreflang="x-default" href="https://ryanwxz178.github.io/en-nocturne.html">
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <header><div class="wrap bar">
+    <a href="./index.html" class="brand"><span class="mark" aria-hidden="true"><i></i></span>小件工坊</a>
+    <nav class="site-nav" aria-label="主导航"><a href="./index.html">工具箱</a><a href="./ai.html">AI 工坊</a><a href="./games.html" aria-current="location">小游戏</a><a href="./pdf.html">PDF 专区</a><a href="./about.html">关于本站</a></nav>
+    <div class="top-links"><button id="privacy" type="button" aria-label="隐私说明"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 19 6v5.6c0 4.1-3 7.6-7 8.9-4-1.3-7-4.8-7-8.9V6z"/><path d="m9 12 2 2 4-4.5"/></svg><span>隐私说明</span></button><a class="language" href="./en-nocturne.html" lang="en"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>English</a>
+      <button type="button" class="menu-trigger" popovertarget="navPanel" aria-label="打开导航"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+    <nav id="navPanel" popover aria-label="站点导航"><a href="./index.html">工具箱</a><a href="./ai.html">AI 工坊</a><a href="./games.html" aria-current="location">小游戏</a><a href="./pdf.html">PDF 专区</a><a href="./about.html">关于本站</a></nav>
+  </div></header>
+<main class="wrap game" id="main" data-game="nocturne" data-depth="3">
+    <div class="crumb"><a href="./games.html">← 小游戏专区</a><span>/</span>3D · 动作</div>
+    <div class="game-layout">
+      <section class="cabinet" aria-label="夜蛾合奏团">
+        <div class="game-bar">
+          <h1>夜蛾合奏团</h1>
+          <div class="game-menu">
+            <button id="sound" aria-pressed="false">音效</button>
+            <button id="pause" disabled>暂停</button>
+            <button id="reset">重来</button>
+            <button id="wide" aria-pressed="false" title="放大画面" aria-label="放大画面">⛶</button>
+          </div>
+        </div>
+        <dl class="meters"><div><dt>命中</dt><dd>–</dd></div><div><dt>连击</dt><dd>–</dd></div><div><dt>进度</dt><dd>–</dd></div></dl>
+        <div class="stage">
+          <div class="volume"><canvas width="1280" height="720" id="world" aria-hidden="true"></canvas><canvas width="960" height="540" id="screen" tabindex="0" aria-label="夜蛾合奏团" aria-describedby="game-help"></canvas></div><div id="gl-error" role="status" hidden>
+            <p>当前浏览器无法运行 WebGL 2。请开启图形加速后重试，或先玩 2D 游戏。</p>
+            <a href="./span.html">试玩 长桥旅人 · 2D →</a></div>
+          <span id="game-msg" role="status" hidden></span>
+          <div id="curtain">
+            <div id="outcome" role="status" hidden><strong></strong><span></span></div>
+            <div class="curtain-actions">
+              <button id="start" class="primary">开始游戏</button>
+              <button id="continue-play" class="ghost" hidden>自由游玩</button>
+            </div>
+          </div>
+        </div>
+        <div class="pads" role="group" aria-label="游戏操作"><button type="button" data-key="L" aria-label="左">←</button><button type="button" data-key="U" aria-label="上">↑</button><button type="button" data-key="D" aria-label="下">↓</button><button type="button" data-key="R" aria-label="右">→</button><button type="button" data-key="X" aria-label="试音">试音</button></div>
+        <p class="wide-guide"><span>在月光音乐厅指挥四位乐手，跟着灯点演奏，命中率达到 70%。</span><br>当光点到达金色弦线，按对应方向键或点音轨。空格打拍子试听。</p>
+      </section>
+      <aside class="guide-game" id="game-help">
+        <div class="difficulty" role="group" aria-label="游戏难度">
+            <button data-level="0" aria-pressed="true">普通</button>
+            <button data-level="1" aria-pressed="false">挑战</button></div><h2>本局目标</h2><p id="normal-goal">在月光音乐厅指挥四位乐手，跟着灯点演奏，命中率达到 70%。</p><p id="expert-goal" hidden>更快的曲目、更短的判定窗口。命中率需要达到 85%。</p>
+        <h2>怎么玩</h2><p>当光点到达金色弦线，按对应方向键或点音轨。空格打拍子试听。</p>
+        <p class="game-tip">从左至右是左、上、下、右。开启音效可听到原创旋律，静音也能看节奏光。</p>
+        <p>按 P 暂停。离开或刷新会重置进度。</p>
+        <h2>再玩一款</h2><a href="./corsair.html">风帆列岛<span aria-hidden="true">↗</span></a><a href="./paintball.html">糖彩争夺战<span aria-hidden="true">↗</span></a>
+      </aside>
+    </div>
+    <noscript>请打开 JavaScript 后再玩。</noscript>
+    </main>
+<footer><div class="wrap foot">
+  <p><span class="mark" aria-hidden="true"><i></i></span><strong>小件工坊</strong><span class="legal">© 2026</span></p>
+  <nav aria-label="网站信息"><a href="./about.html">关于本站</a><a href="./ai.html">AI 工坊</a><a href="./contact.html">联系方式</a><a href="./games.html">小游戏</a><a href="./pdf.html">PDF 专区</a><a href="./privacy.html">隐私政策</a><a href="./terms.html">使用条款</a></nav>
+</div></footer>
+<dialog id="about" aria-labelledby="about-title">
+    <h2 id="about-title">文件如何处理</h2>
+    <p>离开页面前，请先保存结果。</p>
+    <p>文件默认在本机处理。仅在 AI 虚拟试衣中确认在线生成时，浏览器会把所选人物照和服装图发送到 Hugging Face 上的 FASHN 服务。</p>
+    <form method="dialog"><button class="primary">知道了</button></form>
+  </dialog>
+</body></html>
