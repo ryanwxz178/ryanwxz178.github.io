@@ -378,7 +378,7 @@ Arcade.add('daxigua',p=>{
   }
   function zone(pt){
     if(p.compact&&pt.y<0)return pt.x<480?'swap':'shake';
-    if(pt.x>=L-23&&pt.x<=R+23&&pt.y>=0&&pt.y<535)return 'drop';
+    if(pt.x>=L-23&&pt.x<=R+23&&pt.y>=0&&pt.y<(orbit?520:535))return 'drop';
     if(!p.compact&&pt.x>R+23&&pt.y>=80&&pt.y<427)return pt.y<296?'swap':'shake';
     return '';
   }
@@ -510,12 +510,12 @@ Arcade.add('daxigua',p=>{
       box(489,-84,257,75,lit?'#157763':'#313b66',19);
       text(tr('摇篮','Shake'),545,-46,27,ivory);
       for(let i=0;i<6;i++)dot(613+i*22,-46,8,i<charge?'#ffc65c':'#667195');
-      box(205,540,550,81,'#101d3a');
-      line('#78edd542',5,230,578,714,578);
+      box(205,520,550,101,'#101d3a');
+      line('#78edd542',4,230,594,714,594);
       for(const [k] of rad.entries()){
         const x=239+60*k;
-        if(k===best)ring(x,579,27,'#84efcf',3.5);
-        fruit(k,x,579,k===8?28:16+k);
+        if(k===best)ring(x,594,23,'#84efcf',3);
+        fruit(k,x,594,k===8?22:14+k*.74);
       }
     }else{
       box(30,102,164,348,'#131d42df',26);
@@ -536,21 +536,31 @@ Arcade.add('daxigua',p=>{
       for(let i=0;i<6;i++)dot(791+23*i,340,8.8,i<charge?'#ffc353':'#566186');
       text(tr('摇篮  ↓','Shake  ↓'),848,378,22,ivory);
     }
-    box(228,12,193,55,flash?'#117561':'#101938dc',18);
-    if(flash)text(tr('完成 · +6 投','Order · +6'),324,40,23,ivory);
-    else if(fulfilled===3)text(tr('订单全清','All orders ✓'),324,40,22,ivory);
+    // Keep the full horizontal launch lane clear, even with the largest fruit.
+    // The instruments stay fixed on the side rails or below the glass on phones.
+    const orderX=p.compact?350:112, statusX=p.compact?610:848;
+    const y=p.compact?545:486, w=p.compact?247:178, h=p.compact?42:56;
+    const color=p.compact?'#253659':'#101938ed';
+    box(orderX-w/2,y-h/2,w,h,flash?'#117561':color,14);
+    if(flash)text(tr('完成 · +6 投','Order · +6'),orderX,y,22,ivory);
+    else if(fulfilled===3)text(tr('订单全清','All orders ✓'),orderX,y,21,ivory);
     else{
-      text(tr('订单','Order'),243,41,19,sky,'left');
-      fruit(orders[fulfilled],339,41,20);
-      text('+6',390,41,21,'#ffe080');
+      text(tr('订单','Order'),orderX-47,y+1,19,sky);
+      fruit(orders[fulfilled],orderX+10,y+1,p.compact?16:20);
+      text('+6',orderX+57,y+1,21,'#ffe080');
     }
-    box(539,12,193,55,'#101938dc',18);
-    if(safe)text(tr('免星轮 ','Clear ')+safe+tr(' 投',' drops'),636,40,22,sky);
-    else if(chainTime>0&&chain>1)text(tr('连锁 ','Chain ')+'×'+chain,636,40,23,'#ffdf79');
+    box(statusX-w/2,y-h/2,w,h,color,14);
+    if(safe)text(tr('免星轮 ','Clear ')+safe+tr(' 投',' drops'),statusX,y,22,sky);
+    else if(chainTime>0&&chain>1)text(tr('连锁 ','Chain ')+'×'+chain,statusX,y,23,'#ffdf79');
     else{
-      text(fulfilled+' / 3',597,41,22,ivory);
-      for(let i=0;i<3;i++)dot(658+23*i,40,8,i<fulfilled?'#ffcc51':'#51638c');
+      text(fulfilled+' / 3',statusX-43,y+1,22,ivory);
+      for(let i=0;i<3;i++)dot(statusX+19+23*i,y,8,i<fulfilled?'#ffcc51':'#51638c');
     }
+    for(let j=0;j<=20;j++){
+      const x=L+j*(R-L)/20;
+      line(j%5?'#acabce73':'#fffbc1bc',2,x,j%5?50:46,x,56);
+    }
+    line('#a7ccdc70',1,L,56,R,56);
   }
   function forecast(){
     // Trace just the uncoupled fall. A collision with other fruit ends the
