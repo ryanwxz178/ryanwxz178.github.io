@@ -39,7 +39,8 @@ class ReleaseTests(unittest.TestCase):
                           name='Build and test '+s,conclusion='success')
                      for s in ('windows-x64', 'linux-amd64', 'macos-arm64', 'macos-x64')]
         self.signatures = dict(name='Verify Windows release signatures', conclusion='success')
-        self.jobs[0]['steps'] = [self.signatures]
+        self.signed = dict(name='Sign and install Windows setup', conclusion='success')
+        self.jobs[0]['steps'] = [self.signed, self.signatures]
         self.tag = dict(object=dict(type='commit',sha=self.a['source']))
         self.api = self.enterContext(patch.object(release, 'api'))
         self.cli = self.enterContext(patch.object(release, 'gh'))
@@ -74,14 +75,23 @@ class ReleaseTests(unittest.TestCase):
         self.assertFalse(Path('outputs').exists())
         self.cli.assert_not_called()
 
-    def test_unsigned_or_ambiguous_windows_build_cannot_be_published(self):
-        for steps in ([], [dict(self.signatures, conclusion='skipped')],
-                      [dict(self.signatures, conclusion='failure')], [self.signatures] * 2):
+    def test_signed_or_explicit_unsigned_windows_build_is_required(self):
+        unsigned = [
+            dict(name='Build and install unsigned Windows test setup', conclusion='success'),
+            dict(name='Sign and install Windows setup', conclusion='skipped'),
+            dict(name='Verify Windows release signatures', conclusion='skipped'),
+        ]
+        jobs = [dict(self.jobs[0], steps=unsigned), *self.jobs[1:]]
+        self.api.side_effect = [self.build, self.tag, dict(jobs=jobs)]
+        release.validate(self.a)
+        for steps in ([], unsigned[:1], [unsigned[0], self.signatures],
+                      [*unsigned, self.signatures], [unsigned[0], dict(unsigned[2], conclusion='failure')],
+                      [self.signed, dict(self.signatures, conclusion='skipped')],
+                      [self.signatures] * 2):
             jobs = [dict(self.jobs[0], steps=steps), *self.jobs[1:]]
             self.api.side_effect = [self.build, self.tag, dict(jobs=jobs)]
             with self.assertRaisesRegex(ValueError, 'Authenticode'):
                 release.validate(self.a)
-            self.assertFalse(Path('outputs').exists())
         self.cli.assert_not_called()
 
     def test_broken_segment(self):

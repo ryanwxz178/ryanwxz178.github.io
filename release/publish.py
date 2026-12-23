@@ -61,9 +61,19 @@ def validate(approved):
             {f'Build and test {system}' for system in ('windows-x64', 'macos-arm64', 'macos-x64', 'linux-amd64')},
             'The four platforms have not passed')
     windows = next(j for j in jobs if j['name'] == 'Build and test windows-x64')
-    signatures = [step['conclusion'] for step in windows.get('steps', [])
-                  if step['name'] == 'Verify Windows release signatures']
-    require(signatures == ['success'], 'Missing or failed Windows Authenticode verification')
+    steps = windows.get('steps', [])
+    conclusion = lambda name: [step.get('conclusion') for step in steps if step.get('name') == name]
+    signatures = conclusion('Verify Windows release signatures')
+    signed = conclusion('Sign and install Windows setup') == ['success']
+    if signed:
+        require(signatures == ['success'], 'Missing or failed Windows Authenticode verification')
+    else:
+        # Signing configuration is optional. An explicitly unsigned build must
+        # have built the unsigned installer and skipped both signing steps.
+        require(conclusion('Build and install unsigned Windows test setup') == ['success']
+                and conclusion('Sign and install Windows setup') == ['skipped']
+                and signatures == ['skipped'],
+                'Missing or failed Windows Authenticode verification')
     with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='ascii') as output:
         for key in ('run', 'transfer'):
             print(f'{key}={approved[key]}', file=output)
