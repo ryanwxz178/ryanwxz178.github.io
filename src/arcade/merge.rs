@@ -1,5 +1,8 @@
 //! Two original Workshop editions: a fruit tumbler and layered reef tiles.
 use super::*;
+// The `-original` entries are the native editions of the two games also
+// published on the site. They reuse the tested scenes with their own catalogue
+// copy, bilingual cover art and six-preset board selectors.
 pub(super) fn make(id: &str, s: &mut State) -> Option<Box<dyn Scene>> {
     Some(match id {
         "daxigua" | "daxigua-original" => Box::new(Basket::new(s)),
