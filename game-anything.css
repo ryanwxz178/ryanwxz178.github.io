@@ -1,0 +1,155 @@
+/* Game-Anything editor */
+.ga-links { grid-column:1/-1; display:flex; align-items:center; gap:6px 16px; flex-wrap:wrap; font-size:14px; color:var(--muted) }
+.ga-links a { display:inline-flex; gap:4px; align-items:center; min-height:32px; font-weight:600; color:var(--ink-2) }
+.ga-links a:hover, .ga-links a:focus-visible { color:var(--accent-ink) }
+.ga-links span { overflow-wrap:anywhere }
+[data-tool="game-anything"] .heading { margin-bottom:17px }
+[data-tool="game-anything"] #workbench { padding:clamp(12px,1.5vw,20px) }
+[data-tool="game-anything"] #inputs { grid-template-columns:minmax(0,1.4fr) minmax(270px,1fr); gap:14px clamp(18px,2vw,28px) }
+[data-tool="game-anything"] #inputs > * { grid-column:2 }
+[data-tool="game-anything"] #inputs > .ga-player { grid-column:1; grid-row:1/4; min-width:0 }
+.ga-edit { display:grid; align-content:start; gap:14px }
+.ga-edit .field { min-width:0 }
+.ga-edit textarea { min-height:72px; padding:9px 12px; border-radius:10px }
+.ga-edit label small { margin-left:4px; font-weight:400 }
+.ga-level, .ga-brief { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14px; font-weight:570; color:var(--ink-2) }
+.ga-level > div { display:flex; border-radius:10px; background:var(--sunken); padding:4px; width:74% }
+.ga-level button { flex:1; min-height:34px; border-radius:7px }
+.ga-level [aria-pressed=true] { color:var(--accent-ink); background:var(--surface); box-shadow:var(--shadow-1) }
+.ga-brief { font-weight:400 }
+#gaCopy { font-size:13px; font-weight:600; color:var(--accent-ink); min-height:32px }
+#gaCopy:hover { text-decoration:underline }
+#gaError { color:var(--bad) }
+#gaCopyStatus { color:var(--ok) }
+.ga-edit small:empty { display:none }
+[data-tool="game-anything"] .controls { display:grid; grid-template-columns:1fr 1fr; align-self:end; padding-top:0; gap:10px }
+[data-tool="game-anything"] .controls button { padding-inline:4px; font-size:14px }
+@media (max-width:680px), (901px <= width <= 1000px) {
+  [data-tool="game-anything"] #inputs { grid-template-columns:minmax(0,1fr) }
+  [data-tool="game-anything"] #inputs > *, [data-tool="game-anything"] #inputs > .ga-player { grid-column:1; grid-row:auto }
+  .ga-choose { grid-template-columns:auto minmax(0,1fr); align-items:center; gap:12px }
+  .ga-links { font-size:13px }
+  [data-tool="game-anything"] .heading { margin-bottom:10px }
+  [data-tool="game-anything"] .heading h1 { text-wrap:balance }
+  .ga-edit textarea, #gaMode, #gaTitle[type=text] { font-size:16px }
+}
+
+@media (max-width:410px) {
+  .ga-choose { grid-template-columns:minmax(0,1fr); gap:4px }
+  [data-tool="game-anything"] .heading h1 { font-size:clamp(20px,5.35vw,22px) }
+}
+[data-tool="game-anything"]:lang(en) .heading h1 { text-wrap:pretty }
+#gaPlayer[data-invalid]:after { content:attr(data-invalid); position:absolute; inset:0; display:grid; place-items:center; background:#111d49e8; padding:20px }
+
+/* Standalone player */
+.ga-player {
+  position:relative; isolation:isolate; overflow:hidden; border-radius:15px; container-type:inline-size;
+  display:flex; flex-direction:column; background:radial-gradient(100% 65% at 70% 80%, #885695, #373777 54%, transparent), linear-gradient(#091432,#253679);
+  font:500 15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;
+  color:#fff; text-align:center; font-variant-numeric:tabular-nums;
+}
+.ga-player * { box-sizing:border-box }
+.ga-player[hidden], .ga-player [hidden] { display:none }
+.ga-sky { position:absolute; inset:0; z-index:-1; pointer-events:none }
+.ga-sky svg { width:100%; height:auto; display:block }
+.ga-sky:after { content:""; position:absolute; inset:0; background:linear-gradient(transparent 48cqw, #151d42 82cqw) }
+.ga-player:focus-visible, .ga-player :focus-visible { outline:3px solid #65eed8; outline-offset:-3px }
+.ga-player button {
+  min-width:0; min-height:38px; padding:0; border:1px solid #ffffff36; border-radius:10px;
+  background:#ffffff12; color:inherit; font:inherit; line-height:1.25; touch-action:manipulation; cursor:pointer;
+}
+.ga-player button:disabled { cursor:default; opacity:.5 }
+@media (hover:hover) {
+  .ga-player button:enabled:hover { background-color:#ffffff29; border-color:#ffe8b2 }
+}
+.ga-player button:enabled:active { transform:translateY(1px) }
+.ga-player .ga-top { display:flex; justify-content:space-between; gap:14px; align-items:center; padding:16px 4.8cqw 0; text-align:left }
+.ga-player .ga-name { max-width:68%; font-size:clamp(18px,5cqw,26px); font-weight:720; letter-spacing:.01em; overflow-wrap:anywhere; line-height:1.25; text-shadow:0 1px 6px #111a42 }
+.ga-player .ga-restart { width:38px; flex:none; display:grid; place-items:center; background:#101d42c9; border-radius:50% }
+.ga-restart svg { width:20px; height:20px }
+.ga-player .ga-stat { text-align:left; padding:0 5cqw; font-size:14px; color:#ffe69a; font-weight:600; text-shadow:0 1px 6px #111a42 }
+.ga-stage { flex:1; width:90%; margin:5cqw auto 4cqw; display:grid; align-content:center; gap:8px }
+.ga-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:1.05cqw; width:min(100%,398px); margin:auto }
+.ga-grid button {
+  position:relative; display:grid; place-items:center; min-height:0; aspect-ratio:1;
+  border-radius:clamp(5px,2cqw,11px); background:#101b46ad; border-color:#aebfff54;
+  box-shadow:inset 0 -3px #0f19422b;
+}
+.ga-grid svg { position:absolute; width:78%; height:78%; display:block }
+.ga-grid button[data-reachable] { border-color:#abc8ffe3 }
+.ga-grid .ga-rock svg { width:75%; height:75% }
+.ga-grid .ga-gate { background:#0e4959; border-color:#66ffdb8a }
+.ga-gate svg { filter:drop-shadow(0 0 4px #44ebd591) }
+.ga-star svg { filter:drop-shadow(0 0 5px #ffce4975) }
+.ga-grid .ga-ship { background-color:#5155a4; border-color:#b8d9ff }
+.ga-ship svg { width:94%; height:94%; filter:drop-shadow(0 2px 4px #10173266) }
+.ga-Right svg { transform:rotate(90deg) }
+.ga-Left svg { transform:rotate(-90deg) }
+.ga-Down svg { transform:rotate(180deg) }
+.ga-visited:after { content:""; position:absolute; width:13%; height:13%; border-radius:50%; background:#ffa072 }
+.ga-player .ga-bottom { background:#101934d9; padding:14px 4cqw 18px }
+.ga-player .ga-msg { font-size:clamp(13px,3.4cqw,15px); margin:0 auto 12px; text-wrap:balance; line-height:1.5; color:#ebedff }
+.ga-player[data-outcome=win] .ga-msg { color:#7cfae0; font-weight:650 }
+.ga-pad { min-height:42px; display:flex; gap:clamp(5px,1.8cqw,10px); align-items:center; justify-content:center; font-weight:600; color:#fff }
+.ga-pad button { flex:1; max-width:58px; min-height:42px; font-size:21px; box-shadow:inset 0 -3px #0c143033 }
+.ga-player .ga-again { min-height:42px; width:145px; font-size:15px; background:#98f6e9; color:#142052 }
+.ga-player button.ga-again:hover { background:#c3fff4 }
+.ga-binary strong { display:block; margin:12px 0 2cqw; font-size:clamp(32px,11cqw,56px); letter-spacing:-.03em; text-shadow:0 2px 6px #132259a1 }
+.ga-binary > div { display:flex; justify-content:center; gap:1.35cqw }
+.ga-binary button { position:relative; flex:1; max-width:70px; height:clamp(72px,22cqw,100px); background:#151f49e8; font-size:clamp(16px,5cqw,24px); font-weight:700 }
+.ga-binary button:before { content:""; display:block; width:10px; height:10px; border-radius:50%; margin:0 auto 10px; background:#969bb9 }
+.ga-binary button[aria-pressed=true]:before { background:#62ffdb; box-shadow:0 0 12px #62ffdb }
+.ga-player .ga-stage button[aria-pressed=true] { border-color:#6cffe2; background:#104855; color:#a0ffef }
+.ga-binary + .ga-bottom .ga-pad:not(:has(button)) { font:600 24px/1.4 ui-monospace,monospace; letter-spacing:.26em; color:#9afbea }
+.ga-pairs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px 4cqw }
+.ga-pairs button { padding:7px 5px; min-height:44px; background:#111d49e6; font-size:clamp(14px,4cqw,16px); overflow-wrap:anywhere }
+.ga-pairs button:disabled { color:#98ffdf; border-color:#60f8ce8c; opacity:.76 }
+.ga-pairs button:disabled:before { content:"✓ "; color:#7ffad7 }
+@media (prefers-reduced-motion:no-preference) {
+  .ga-player:not(.ga-fast) .ga-star svg { animation:ga-pulse 2.4s ease-in-out infinite }
+  @keyframes ga-pulse { 50% { transform:scale(.88) rotate(8deg) } }
+}
+
+/* The downloaded game can use the full screen. Keep scenery behind a translucent board. */
+.ga-player.ga-full { min-height:100svh; width:100%; border-radius:0; font-size:18px }
+.ga-player.ga-full:focus { outline:none }
+.ga-full .ga-sky svg:first-child { height:100% }
+.ga-full .ga-sky svg:last-child { position:absolute; width:clamp(110px,21vmin,230px); right:14%; top:3% }
+@media (max-aspect-ratio:4/5) {
+  .ga-full .ga-sky svg:last-child { width:32vw; top:12%; right:8% }
+}
+.ga-full .ga-sky:after { background:linear-gradient(transparent 55%, #151d42ef 95%) }
+.ga-full .ga-top { padding:clamp(12px,3vh,36px) 5% 0; gap:12px }
+.ga-full .ga-stat, .ga-full .ga-msg, .ga-full .ga-pairs button, .ga-full .ga-again { font-size:clamp(15px,2.3vw,18px) }
+.ga-full .ga-name { font-size:clamp(22px,4vw,38px) }
+.ga-full .ga-restart { width:46px; min-height:46px; border-radius:50% }
+.ga-full .ga-stage { margin:18px auto; max-width:760px }
+.ga-full .ga-grid { width:min(100%,94svh); gap:clamp(4px,1vh,10px) }
+.ga-full .ga-grid button { background-color:#101b466b; border-color:#b3c6ff70 }
+.ga-full .ga-grid button[data-reachable] { border-color:#c9e1ff }
+.ga-full .ga-grid .ga-gate { background-color:#0c4c5b; border-color:#63fada }
+.ga-full .ga-grid .ga-ship { background-color:#5059a2; border-color:#c3defe }
+.ga-full .ga-grid button:enabled:hover { background-color:#6872b587 }
+.ga-full .ga-pad button { min-height:46px; max-width:72px; font-size:24px }
+.ga-full .ga-pairs { gap:12px clamp(12px,4cqw,36px) }
+.ga-full .ga-pairs button { min-height:clamp(48px,8svh,84px); padding:10px }
+.ga-full .ga-binary button { max-width:100px; height:clamp(86px,22cqw,152px) }
+.ga-full .ga-bottom { padding-bottom:max(20px,env(safe-area-inset-bottom)) }
+@media (max-height:560px) and (orientation:landscape) {
+  .ga-full .ga-top { padding-top:6px }
+  .ga-full .ga-name { font-size:20px }
+  .ga-full .ga-stat { position:absolute; top:16px; right:56px }
+  .ga-full .ga-stage { margin:6px auto }
+  .ga-full .ga-grid { width:min(90%,calc(146svh - 250px)) }
+  .ga-full .ga-bottom { padding-block:8px }
+  .ga-full .ga-msg { margin-bottom:6px }
+}
+
+.ga-full .ga-sky svg:first-child > g > path { opacity:.42 }
+@media (max-height:560px) and (orientation:landscape) {
+  .ga-full .ga-sky svg:last-child { top:28%; right:6% }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ga-player:not(.ga-fast) .ga-planet { animation:ga-drift 5s ease-in-out infinite }
+  @keyframes ga-drift { 50% { translate:0 5px } }
+}
