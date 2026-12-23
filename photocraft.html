@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="google-adsense-account" content="ca-pub-8709426424076910">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'sha256-9tSqG2Th9gNn6sbn1ZYMSqakJLznxnsamRDeigez2Mo='; img-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>PhotoCraft 图片编辑 · 小件工坊</title>
+  <meta name="description" content="在本机用 PhotoCraft 打开照片或 PSD，调整图层、绘制蒙版、裁剪并导出图片。无需注册，文件不上传。">
+  <link rel="icon" type="image/png" sizes="96x96" href="./favicon.png">
+  <link rel="canonical" href="https://ryanwxz178.github.io/photocraft.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/photocraft.html">
+  <link rel="alternate" hreflang="en" href="https://ryanwxz178.github.io/en-photocraft.html">
+  <link rel="alternate" hreflang="x-default" href="https://ryanwxz178.github.io/en-photocraft.html">
+  <link rel="stylesheet" href="./photocraft-457653898bd1.css">
+  <script type="module" src="./photocraft-cbfc3495fdd9.js"></script>
+</head>
+<body data-tool="photocraft">
+  <div class="header" role="banner">
+    <a class="home" href="./index.html" aria-label="小件工坊"><img width="24" height="24" src="./favicon.png" alt=""><span>小件工坊</span></a>
+    <strong class="app">PhotoCraft</strong><span class="version">0.24.6</span><span class="space"></span>
+    <button id="help" type="button">使用说明</button>
+    <button id="fullscreen" type="button">全屏</button>
+  </div>
+  <main id="main">
+    <canvas id="photocraft_canvas" tabindex="0" aria-label="PhotoCraft 图片编辑"></canvas>
+    <div class="indicator" id="photocraft_loading">
+      <img src="./favicon.png" alt="" width="60" height="60">
+      <h1>PhotoCraft 图片编辑</h1>
+      <p>在本机编辑图片，文件不会上传。</p>
+      <progress id="progress" max="1" value="0" aria-label="载入进度"></progress>
+      <span role="status" id="status">正在准备编辑器…</span>
+      <small>关闭前请保存作品。</small>
+      <div id="trouble" class="actions" hidden><a href="./photocraft.html">重新加载</a><a href="?cpu">兼容模式</a></div>
+      <noscript>需要启用 JavaScript。</noscript>
+    </div>
+    <div id="photocraft_stopped" class="indicator" hidden role="alert">
+      <strong>编辑器暂时无法运行</strong>
+      <p>可重新加载或使用兼容模式。重新加载会丢失未保存的修改。</p>
+      <p id="photocraft_stopped_detail"></p><div class="actions"><a href="./photocraft.html">重新加载</a><a href="?cpu">兼容模式</a></div>
+    </div>
+  </main>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">用 PhotoCraft 编辑图片</h2>
+    <p>选择「文件 → 打开」导入图片或 PSD，也可以直接把文件拖进画布。选择「文件 → 新建」可创建空白画布。</p>
+    <p>在左侧选择画笔或裁剪工具，在右侧的「图层」面板管理图层。大图和多图层文件会占用更多内存。</p>
+    <p>用「文件 → 保存」保存作品，用「文件 → 导出 → 快速导出为 PNG」生成图片。请在关闭或切换模式前保存，网页不会自动备份作品。</p>
+    <p class="details">画布显示异常时，可保存后改用 <a href="?cpu">兼容模式</a> · <a href="?webgl">WebGL</a></p>
+    <p class="details">PhotoCraft 0.24.6 · © 2026 ArtCraft Team and the PhotoCraft contributors · MIT / Apache-2.0</p>
+    <form method="dialog"><button type="button" id="show-notices">开源说明</button><button class="accent">继续编辑</button></form>
+  </dialog>
+  <dialog id="notices"><form method="dialog"><h2>PhotoCraft</h2><button class="accent">关闭</button></form><pre></pre></dialog>
+</body>
+</html>

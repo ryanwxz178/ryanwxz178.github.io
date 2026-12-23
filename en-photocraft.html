@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="google-adsense-account" content="ca-pub-8709426424076910">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'sha256-9tSqG2Th9gNn6sbn1ZYMSqakJLznxnsamRDeigez2Mo='; img-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>PhotoCraft photo editor · Little Workshop</title>
+  <meta name="description" content="Open photos and PSD files, paint masks, edit layers, crop and export locally in PhotoCraft. No account or upload needed.">
+  <link rel="icon" type="image/png" sizes="96x96" href="./favicon.png">
+  <link rel="canonical" href="https://ryanwxz178.github.io/en-photocraft.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/photocraft.html">
+  <link rel="alternate" hreflang="en" href="https://ryanwxz178.github.io/en-photocraft.html">
+  <link rel="alternate" hreflang="x-default" href="https://ryanwxz178.github.io/en-photocraft.html">
+  <link rel="stylesheet" href="./photocraft-457653898bd1.css">
+  <script type="module" src="./photocraft-cbfc3495fdd9.js"></script>
+</head>
+<body data-tool="photocraft">
+  <div class="header" role="banner">
+    <a class="home" href="./en.html" aria-label="Little Workshop"><img width="24" height="24" src="./favicon.png" alt=""><span>Little Workshop</span></a>
+    <strong class="app">PhotoCraft</strong><span class="version">0.24.6</span><span class="space"></span>
+    <button id="help" type="button">Help</button>
+    <button id="fullscreen" type="button">Full screen</button>
+  </div>
+  <main id="main">
+    <canvas id="photocraft_canvas" tabindex="0" aria-label="PhotoCraft photo editor"></canvas>
+    <div class="indicator" id="photocraft_loading">
+      <img src="./favicon.png" alt="" width="60" height="60">
+      <h1>PhotoCraft photo editor</h1>
+      <p>Edit on your device. Your photos stay here.</p>
+      <progress id="progress" max="1" value="0" aria-label="Loading progress"></progress>
+      <span role="status" id="status">Preparing the editor…</span>
+      <small>Save your work before closing.</small>
+      <div id="trouble" class="actions" hidden><a href="./en-photocraft.html">Reload</a><a href="?cpu">Compatibility mode</a></div>
+      <noscript>Enable JavaScript to open the editor.</noscript>
+    </div>
+    <div id="photocraft_stopped" class="indicator" hidden role="alert">
+      <strong>PhotoCraft could not run</strong>
+      <p>Try reloading or switching to compatibility mode. Unsaved changes will be lost.</p>
+      <p id="photocraft_stopped_detail"></p><div class="actions"><a href="./en-photocraft.html">Reload</a><a href="?cpu">Compatibility mode</a></div>
+    </div>
+  </main>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">Working in PhotoCraft</h2>
+    <p>Use File → Open to open an image or PSD, drag a file onto the canvas, or create a document with File → New.</p>
+    <p>Choose tools on the left and manage layers on the right. Large images and documents with many layers use more memory.</p>
+    <p>Use File → Save to keep an editable document and File → Export for an image. Save before closing or changing modes. There is no automatic document backup.</p>
+    <p class="details">If graphics fail, save your work and switch to <a href="?cpu">compatibility mode</a> · <a href="?webgl">WebGL</a></p>
+    <p class="details">PhotoCraft 0.24.6 · © 2026 ArtCraft Team and the PhotoCraft contributors · MIT / Apache-2.0</p>
+    <form method="dialog"><button type="button" id="show-notices">Open source notices</button><button class="accent">Continue</button></form>
+  </dialog>
+  <dialog id="notices"><form method="dialog"><h2>PhotoCraft</h2><button class="accent">Close</button></form><pre></pre></dialog>
+</body>
+</html>
