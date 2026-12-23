@@ -599,18 +599,38 @@ impl Workshop {
     fn lead(&self, w: f32, c: Skin) -> Div {
         let small = w < 800.;
         let l = self.lang();
-        let text = if l == 1 {
+        let text: f32 = if l == 1 {
             if small { 25. } else { 31. }
         } else if small {
             29.
         } else {
             36.
         };
+        // Match the public site's hand-drawn headline underline and Free badge.
+        let underline = if c.dark {
+            r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 16" preserveAspectRatio="none"><path fill="#ba5125" d="M3 9Q91-6 211 6q12 2 4 6Q99 5 6 15Q-3 15 3 9Z"/></svg>"##
+        } else {
+            r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 16" preserveAspectRatio="none"><path fill="#ffb375" d="M3 9Q91-6 211 6q12 2 4 6Q99 5 6 15Q-3 15 3 9Z"/></svg>"##
+        };
+        let underline = Arc::new(Image::from_bytes(ImageFormat::Svg, underline.as_bytes().to_vec()));
+        let badge_text = (text * 0.30).max(12.);
         h_flex().w_full().flex_shrink_0().gap_4().items_center().justify_between().pb_2()
             .child(v_flex().flex_1().min_w_0().gap_2()
                 .child(h_flex().items_center()
                     .child(medium(text,c.ink).child(self.t("手头小事，","Small tasks, ")))
-                    .child(medium(text,c.action).child(self.t("轻松搞定。","sorted."))))
+                    .child(
+                        div().relative().flex_shrink_0()
+                            .child(img(underline).absolute().left(px(-text * 0.02)).bottom(px(text * 0.06))
+                                .w_full().h(px(text * 0.25)).object_fit(ObjectFit::Fill))
+                            .child(medium(text,c.action).child(self.t("轻松搞定。","sorted.")))
+                            .child(
+                                medium(badge_text,hex(0xffffff))
+                                    .font_weight(FontWeight::BOLD)
+                                    .absolute().top(px(-text * 0.40)).right(px(-text * 0.58))
+                                    .px(px(text * 0.26)).py(px(text * 0.08)).rounded(px(text * 0.17))
+                                    .bg(c.brand).child("Free"),
+                            ),
+                    ))
                 .child(typeface(if small{13.}else{14.},c.sub).line_height(px(22.)).max_w(px(485.)).child(
                     self.t("整理文档、图片或代码。处理结果另存，原文件不变。","Work with files, images and text on your computer. Your originals stay untouched."))))
             .child(img(self.art.clone()).w(px(if small{188.}else{264.})).h(px(if small{112.}else{156.}))
