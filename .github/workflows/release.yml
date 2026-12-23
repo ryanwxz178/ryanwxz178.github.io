@@ -55,4 +55,20 @@ jobs:
       - name: Upload a draft, verify its checksums and publish it
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -B release/publish.py publish
+        run: |
+          set +e
+          python3 -B release/publish.py publish > publish.log 2>&1
+          code=$?
+          cat publish.log
+          if [ "$code" -ne 0 ]; then
+            gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+              --jq '.[] | [.id, .tag_name, .draft, .name] | @json' > releases.json || true
+            python3 - <<'PY'
+          from pathlib import Path
+          log = Path('publish.log').read_text(errors='replace')[-5000:]
+          rel = Path('releases.json').read_text(errors='replace')[-3000:]
+          message = (log + '\nRELEASES:\n' + rel).replace('%', '%25').replace('\n', '%0A').replace('\r', '')
+          print('::error title=Release publish failed::' + message)
+          PY
+          fi
+          exit "$code"
