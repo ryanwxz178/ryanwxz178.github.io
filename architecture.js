@@ -1,22 +1,29 @@
 'use strict';
-// Entry point for the two localised workbenches. No credentials, model or network needed.
+// Entry point for the two localised workbenches. Only an explicit repository submission can start a GitHub read.
 window.ArchitectureTool = ({$,tr:t,crc32,message,complete}) => {
   const en=document.documentElement.lang==='en';
   const el=(tag,cls='',text='')=>Object.assign(document.createElement(tag),{className:cls,textContent:text});
   const button=(label,onclick)=>Object.assign(el('button','',label),{type:'button',onclick});
+  const github=window.ArchitectureGitHub;
   const modes={
     idea:[t('一句话','Idea'), t('网页和小程序调用订单服务，订单服务查询 Redis、写入 PostgreSQL，并通知仓库。','Web and Mobile call Orders. Orders checks Redis, writes to PostgreSQL and notifies Dispatch.'),
-      t('描述组件和动作，或用 A → B 表示方向。','Describe components and actions or use A → B for direction.')],
+      t('用 A → B 表示方向，也可直接粘贴 GitHub 公开仓库链接。','Use A → B for direction or paste a public GitHub repository URL.')],
     plan:[t('分步计划','Plan'),t('确认需求 → 绘制原型 → 用户测试 → 调整设计 → 上线','Scope → Prototype → User tests → Refine → Launch'),
       t('用逗号、换行或箭头分隔步骤。','Separate steps with commas, line breaks or arrows.')],
-    repo:[t('代码仓库','Repository'),'demo/src/main.ts\ndemo/src/orders.ts\ndemo/src/storage.ts',
-      t('选择源码文件夹、GitHub 下载的 ZIP，或粘贴目录树。','Select a source folder, a GitHub ZIP or paste a file tree.')]
+    repo:[t('代码仓库','Repository'),github.example,
+      t('粘贴 GitHub 公开仓库链接或目录树，也可选择本地代码。','Paste a public GitHub URL or a file tree, or choose local code.')]
   };
   const inputs=$('#inputs'), form=$('#workbench'), demo=$('#demo'), save=$('#save');
   const tabs=el('div','map-tabs'), source=el('textarea','map-source'), files=el('div','map-upload');
   const chosen=el('span','map-choice'), hint=el('div','map-hint'), controls=el('div','map-controls');
   const run=Object.assign(el('button','primary run ts-button',t('生成架构图','Generate diagram')),{type:'submit'});
   const area=el('div','map-compose');
+  const linked=()=>!source.hidden && github.looksLike(source.value);
+  const helpText=()=>{
+    hint.textContent=linked()
+      ? t('生成时只向 GitHub 请求公开目录和源码。','Generate to read the public tree and sources from GitHub.')
+      : source.hidden ? t('本地文件只在浏览器里处理。','Local files stay in this browser.') : modes[mode][2];
+  };
   let mode='idea', selection=[], dispose, busy=false, drafts={idea:modes.idea[1],plan:'',repo:''};
   const label=t('下载交互版 HTML','Save interactive HTML');
   save.textContent=label; save.download='diagram.html';
@@ -24,6 +31,7 @@ window.ArchitectureTool = ({$,tr:t,crc32,message,complete}) => {
   source.value=drafts.idea; source.id='source'; source.spellcheck=false; source.rows=2;
   source.maxLength=16000;
   const dirty=()=>{
+    helpText();
     $('#notice').hidden=true;
     if (!$('#result').hidden) {
       $('#summary').textContent=t('上次生成的图 · 输入已变更','Previous diagram · input changed');
@@ -31,8 +39,18 @@ window.ArchitectureTool = ({$,tr:t,crc32,message,complete}) => {
     }
   };
   source.oninput=dirty;
+  // A first paste should replace the example even when the caret is inside it.
+  source.onpaste=event=>{
+    const text=event.clipboardData?.getData('text/plain').trim();
+    if (!text || !github.looksLike(text) || text.length>source.maxLength) return;
+    if (source.value!==modes[mode][1] && source.value && source.selectionEnd-source.selectionStart!==source.value.length) return;
+    event.preventDefault();
+    if (mode!=='repo' && !selection.length) switchTo('repo');
+    source.value=text;
+    dirty();
+  };
   source.onkeydown=e=>{
-    if (e.key==='Enter' && (e.metaKey||e.ctrlKey) && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+    if (e.key==='Enter' && (e.metaKey||e.ctrlKey||linked()&&!e.shiftKey) && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
   };
   const folder=Object.assign(el('input'),{type:'file',id:'repoFolder',multiple:true,hidden:true});
   folder.setAttribute('webkitdirectory','');
@@ -59,9 +77,10 @@ window.ArchitectureTool = ({$,tr:t,crc32,message,complete}) => {
     source.value=drafts[key]; source.placeholder=modes[key][1];
     source.setAttribute('aria-label',modes[key][0]+' · '+modes[key][2]);
     source.hidden=key==='repo' && !!selection.length;
-    source.rows=key==='repo'?4:2;
+    source.rows=2;
     files.hidden=key!=='repo';
-    hint.textContent=modes[key][2];
+    if (key==='repo') tabs.after(hint);
+    else controls.prepend(hint);
     dirty();
   }
   for (const [key,[title]] of Object.entries(modes)) {
@@ -80,8 +99,8 @@ window.ArchitectureTool = ({$,tr:t,crc32,message,complete}) => {
     catch { prompt.focus(); prompt.select(); }
   });
   help.append(lead,el('p','',t('在 Codex 等助手中发送这段指令和你的需求，把返回的关系列表粘贴到「一句话」。复制内容不含本站输入或文件。','Use this prompt with your request in an assistant such as Codex. Paste the resulting links under Idea. Copying includes no inputs or files.')),prompt,copy);
-  controls.append(hint,run);
-  area.append(tabs,files,source,controls);
+  controls.append(hint,files,run);
+  area.append(tabs,source,controls);
   inputs.replaceChildren(area);
   $('#result').after(help);
   inputs.oninput=null;
@@ -92,9 +111,16 @@ window.ArchitectureTool = ({$,tr:t,crc32,message,complete}) => {
   async function generate(example=false) {
     if (busy) return;
     busy=inputs.disabled=demo.disabled=true;
+    const controller=new AbortController();
+    const cancel=button(t('取消','Cancel'),()=>controller.abort());
+    cancel.className='map-cancel';
+    function progress(text) {
+      message(text);
+      $('#notice').append(cancel);
+    }
     message(t('正在本机整理关系…','Mapping locally…'));
     try {
-      const data=await window.ArchitectureModel.build(mode,source.value,selection,crc32);
+      const data=await window.ArchitectureModel.build(mode,source.value,selection,crc32,{signal:controller.signal,progress});
       const host=el('div','map-view');
       const result=$('#result');
       const old=$('#preview').firstChild;
@@ -112,12 +138,12 @@ window.ArchitectureTool = ({$,tr:t,crc32,message,complete}) => {
         if (result.getBoundingClientRect().top>innerHeight*.55) result.scrollIntoView({block:'start'});
       }
     } catch (error) {
-      message(error.message || t('无法解析，请检查输入。','Could not parse the input.'),true);
-    } finally { busy=inputs.disabled=demo.disabled=false; }
+      message(error.message || t('无法解析，请检查输入。','Could not parse the input.'),!controller.signal.aborted);
+    } finally { cancel.remove(); busy=inputs.disabled=demo.disabled=false; }
   }
   form.onsubmit=event=>{ event.preventDefault(); generate(); };
   demo.onclick=()=>{
-    source.value=modes[mode][1];
+    source.value=mode==='repo'?'':modes[mode][1];
     if (mode==='repo') choose(exampleFiles());
     generate(true);
   };

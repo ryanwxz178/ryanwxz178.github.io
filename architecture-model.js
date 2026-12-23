@@ -235,7 +235,7 @@ function resolve(path, ref, index) {
   return index.get(stem) || index.get(stem.replace(/\.[cm]?js$/,'')) ||
     index.get(stem+'/index') || index.get(stem+'/__init__') || (ref.startsWith('/') && index.get('src/'+stem));
 }
-async function repository(files, fallback) {
+async function repository(files, fallback, sample) {
   requireValue(files.length,t('没找到可识别的代码文件。请选择源码目录、ZIP 或粘贴包含文件名的目录树。','Choose a source folder or ZIP, or paste a tree including source filenames.'));
   requireValue(files.length<=10000,t('请选取不超过 1 万个源码文件的子目录。','Use a subfolder with at most 10,000 source files.'));
   const paths=files.map(f=>clean(f.path));
@@ -254,12 +254,18 @@ async function repository(files, fallback) {
     if (readable.test(f.path)) index.set(f.path.replace(/\.\w+$/,''),f);
   }
   // Group large trees by progressively deeper path prefixes, keeping small trees at file level.
+  const roots=new Map();
+  for (const f of files) {
+    const root=f.path.split('/')[0];
+    roots.set(root,(roots.get(root)||0)+1);
+  }
   const groups = new Map();
   for (const f of files) {
     const path=f.path.split('/');
     let key=f.path;
     if (files.length>18) {
-      const depth=/^(src|lib|app|apps|packages|services|modules)$/i.test(path[0]) ? 2 : 1;
+      const main=roots.get(path[0])>=files.length/4 && roots.get(path[0])>24 && !/^(tests?|docs|examples?|benchmarks?)$/i.test(path[0]);
+      const depth=main || /^(src|lib|app|apps|packages|services|modules)$/i.test(path[0]) ? 2 : 1;
       if (path.length>depth) key=path.slice(0,depth).join('/')+'/';
     }
     if (!groups.has(key)) groups.set(key,[]);
@@ -273,10 +279,12 @@ async function repository(files, fallback) {
     const note=members.slice(0,5).map(f=>f.path).join('\n')+(members.length>5 ? '\n…' : '');
     ids.set(key,node(key,key.endsWith('/')?'folder':'file',members.length+(en ? members.length===1?' file':' files':' 个文件')+'\n'+note));
   }
+  const sources=files.filter(f=>ids.has(f.group) && readable.test(f.path));
+  const note=sample ? await sample(sources) : '';
   const unique=new Map();
   let bytes=0, scanned=0, skipped=0;
-  for (const f of files) {
-    if (!ids.has(f.group) || !readable.test(f.path) || !f.read) continue;
+  for (const f of sources) {
+    if (!f.read) continue;
     if (f.size>256*1024 || bytes+f.size>12*1024*1024 || scanned>=800) { skipped++; continue; }
     bytes+=f.size;
     const code=await f.read();
@@ -296,6 +304,7 @@ async function repository(files, fallback) {
   for (const link of links) {
     joined.add(link.a); joined.add(link.b);
     connect(link.a,link.b,t('导入','imports')+(link.count>1?' ×'+link.count:''),link.paths.join('\n'));
+    g.edges.at(-1).imported=true;
   }
   // Never encode a directory relationship as an observed import.
   const folders=new Map();
@@ -322,7 +331,7 @@ async function repository(files, fallback) {
   g.info=files.length+t(' 个文件，读取 ',' files, read ')+scanned+t(' 份源码，',' sources, ')+links.length+
     t(' 组静态导入。',' import links. ')+
     (groups.size>chosen.length||unique.size>links.length||skipped?t('仅显示主要模块，部分文件或关系已略过。','Showing main modules only. Some files or links omitted. '):'')+
-    t('「包含」仅表示目录归属。','“Contains” marks structure only.');
+    note+t('「包含」仅表示目录归属。','“Contains” marks structure only.');
   return g;
 }
 
@@ -377,7 +386,7 @@ async function zipFiles(file,crc32) {
   }
   return list;
 }
-async function build(mode,source,files,crc32) {
+async function build(mode,source,files,crc32,options) {
   const raw=source.trim();
   requireValue(raw.length<=16000,t('一次最多 16000 个字符。','Use up to 16,000 characters.'));
   if (mode==='repo' && files?.length) {
@@ -387,7 +396,10 @@ async function build(mode,source,files,crc32) {
     return repository(entries, zip ? files[0].name.slice(0,-4) : '');
   }
   requireValue(raw,t('请填写内容或试用样例。','Enter some text or try the example.'));
-  if (/github\.com\/[\w.-]+\/[\w.-]+/i.test(raw)) throw Error(t('本站不联网。请在 GitHub 选择 Code → Download ZIP，再切到「代码仓库」导入 ZIP。','This page works offline. Choose Code → Download ZIP on GitHub, then import it under Repository.'));
+  if (window.ArchitectureGitHub.looksLike(raw)) {
+    const repo=await window.ArchitectureGitHub.load(raw,eligible,options);
+    return repository(repo.entries,repo.title,repo.sample);
+  }
   if (mode==='repo' || (raw.includes('\n') && outline(raw).length>=2 && !/→|->/.test(raw))) return repository(outline(raw),'');
   return mode==='plan' ? plan(raw) : description(raw);
 }

@@ -100,21 +100,33 @@ window.ArchitectureView = function architectureView(host, graph, en, css, save) 
     const compact=vertical && stage.clientWidth<585;
     const w=compact?108:174, h=compact?68:72;
     const dx=vertical?h+64:w+102, dy=vertical?w+(compact?10:20):h+36;
-    const side=Math.max(...columns.map(c=>c.length));
+    // Keep resolved imports together. Unconnected directory branches follow them
+    // instead of pushing all of the import sources into the middle of a tall tree.
+    const imports=new Set();
+    for (const e of edges) if (e.imported) { imports.add(e.a); imports.add(e.b); }
+    const separate=imports.size && edges.every(e=>imports.has(e.a)===imports.has(e.b));
+    const lanes=separate ? [true,false].map(value=>columns.map(c=>c.filter(i=>imports.has(i)===value))) : [columns];
+    const span=cols=>Math.max(...cols.map(c=>c.length));
+    const side=lanes.reduce((n,cols)=>n+span(cols),0);
     const along=(columns.length-1)*dx+(vertical?h:w)+56;
     const across=(side-1)*dy+(vertical?w:h)+(compact?24:64);
     const pos=[];
-    columns.forEach((column,l)=>{
-      const barycentre=i=>{
-        const sources=edges.filter(e=>e.b===i && levels[e.a]<l).map(e=>pos[e.a].v);
-        return sources.length ? sources.reduce((a,b)=>a+b)/sources.length : across/2;
-      };
-      column.sort((a,b)=>barycentre(a)-barycentre(b));
-      column.forEach((i,k)=>{
-        const u=28+(vertical?h:w)/2+l*dx, v=across/2+(k-(column.length-1)/2)*dy;
-        pos[i]={u,v,x:vertical?v:u,y:vertical?u:v,l};
+    let start=compact?12:32;
+    for (const cols of lanes) {
+      const center=start+(span(cols)-1)*dy/2+(vertical?w:h)/2;
+      start+=span(cols)*dy;
+      cols.forEach((column,l)=>{
+        const barycentre=i=>{
+          const sources=edges.filter(e=>e.b===i && levels[e.a]<l).map(e=>pos[e.a].v);
+          return sources.length ? sources.reduce((a,b)=>a+b)/sources.length : center;
+        };
+        column.sort((a,b)=>barycentre(a)-barycentre(b));
+        column.forEach((i,k)=>{
+          const u=28+(vertical?h:w)/2+l*dx, v=center+(k-(column.length-1)/2)*dy;
+          pos[i]={u,v,x:vertical?v:u,y:vertical?u:v,l};
+        });
       });
-    });
+    }
     const outside=edges.filter(e=>levels[e.b]!==levels[e.a]+1);
     const size=across+(outside.length?Math.min(8,outside.length)*24+36:0);
     return {w,h,pos,vertical,compact,width:vertical?size:along,height:vertical?along:size,outside};
@@ -183,7 +195,13 @@ window.ArchitectureView = function architectureView(host, graph, en, css, save) 
     const {w,h,pos,compact}=layout, {x,y}=pos[i];
     const [color,soft,role,icon]=palette[node.kind];
     const group=svg('g',{transform:'translate('+(x-w/2)+' '+(y-h/2)+')','data-id':i,role:'button',tabindex:0,'aria-label':node.name,'aria-pressed':false,cursor:'pointer'});
-    const name=lines(node.name,compact?6.4:7.9,2);
+    const units=compact?6.4:7.9;
+    let name=lines(node.name,units,2);
+    if (name.length>1 && node.kind==='folder') {
+      const split=node.name.lastIndexOf('/',node.name.length-2)+1;
+      if (split && lines(node.name.slice(0,split),units,2).length===1)
+        name=[node.name.slice(0,split),lines(node.name.slice(split),units,1)[0]];
+    }
     group.append(svg('title',{},node.name),
       svg('rect',{x:1,y:3,width:w,height:h,rx:13,fill:'#dbe6e3',opacity:.65}),
       svg('rect',{x:0,y:0,width:w,height:h,rx:13,stroke:'#c3d3cf','stroke-width':1.2,fill:'white','data-border':1}),
@@ -395,6 +413,11 @@ window.ArchitectureView = function architectureView(host, graph, en, css, save) 
     else scale();
   });
   refresh();
+  // On a phone a wide graph can start with the entry point beyond the viewport.
+  if (layout.vertical && stage.scrollWidth>stage.clientWidth) {
+    const first=layout.pos.filter(n=>n.l===0).sort((a,b)=>a.x-b.x)[0];
+    if (first) stage.scrollLeft=first.x*canvas.width.baseVal.value/layout.width-stage.clientWidth/2;
+  }
   resize.observe(stage);
   return ()=>{resize.disconnect(); URL.revokeObjectURL(activeUrl);};
 };

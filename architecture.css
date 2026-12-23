@@ -19,7 +19,12 @@
 .map-source { min-height: 70px; font-size: 16px; line-height: 1.55; padding: 10px 13px; color: var(--ink) }
 .map-source:focus { outline: 2px solid var(--focus); outline-offset: 1px }
 .map-controls { justify-content: space-between }
-.map-controls .run { min-height: 42px }
+.map-controls .run { min-height: 42px; margin-inline-start: auto }
+.map-controls .map-upload { min-width: 0; max-width: 100% }
+.map-cancel { color: var(--accent-ink); text-decoration: underline; margin-inline-start: 10px; padding: 2px 8px }
+.map-compose > .map-hint { margin-bottom: -3px }
+.map-compose > .map-hint + .map-source { min-height: 68px }
+[data-tool="architecture"] #summary { overflow-wrap: anywhere; min-width: 0 }
 .map-hint, .map-agent { font-size: 13.5px; color: var(--muted) }
 .map-agent { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line) }
 .map-agent summary { cursor: pointer; width: fit-content }
