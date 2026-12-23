@@ -1,0 +1,33 @@
+[package]
+name = "little-workshop"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+description = "Little Workshop · 小件工坊"
+
+[dependencies]
+anyhow = "1"
+async-channel = "2"
+dirs = "6"
+gpui-kit = { version = "=1.1.0", default-features = false, features = ["gpui-pre", "x11"] }
+gpui-webview = "=1.1.0"
+open = "5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tiny_http = "0.12"
+uuid = { version = "1", features = ["v4"] }
+wry = "0.57.3"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+strip = "debuginfo"
+debug = 0
+incremental = false
+opt-level = 2
+
+[profile.dev]
+debug = 0
+incremental = false

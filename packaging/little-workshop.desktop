@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Little Workshop
+Name[zh_CN]=小件工坊
+Comment=Local tools for images, PDF files, media and text
+Comment[zh_CN]=处理图片、PDF、音视频和文本的本地工具箱
+Exec=/usr/bin/little-workshop
+TryExec=/usr/bin/little-workshop
+Icon=little-workshop
+Terminal=false
+Categories=Utility;Office;
+StartupNotify=true
+StartupWMClass=io.github.ryanwxz178.littleworkshop

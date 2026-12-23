@@ -1,0 +1,11 @@
+/target/
+/node_modules/
+/build/
+/.build-*/
+/dist/
+/site/
+/out/
+.DS_Store
+__pycache__/
+*.pyc
+*.log
