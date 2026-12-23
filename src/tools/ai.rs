@@ -120,7 +120,9 @@ fn skill(j: &Job) -> Result<Product> {
             format!("{name}/SKILL.md"),
             content.as_bytes(),
         )];
-        return Ok(Product::binary(format!("{name}.zip"), archive(files)?, name).with_text(content));
+        return Ok(
+            Product::binary(format!("{name}.zip"), archive(files)?, name).with_text(content),
+        );
     }
     let shelf = &LIBRARY[j.lang];
     let mut files = vec![];

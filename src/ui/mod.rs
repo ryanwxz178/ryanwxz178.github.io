@@ -22,6 +22,7 @@ mod home;
 mod play;
 mod skin;
 mod smoke;
+mod sound;
 use editor::Editor;
 use play::Play;
 pub use skin::Art;
@@ -40,6 +41,7 @@ actions!(
         ShowHome,
         ShowSettings,
         SaveCopy,
+        ToggleSound,
         Process
     ]
 );
@@ -297,6 +299,21 @@ impl Workshop {
     fn starred(&self, id: &str) -> bool {
         self.prefs.favorites.iter().any(|s| s == id)
     }
+    fn toggle_sound(&mut self, cx: &mut Context<Self>) {
+        self.prefs.muted = !self.prefs.muted;
+        if self.prefs.muted {
+            sound::silence();
+        }
+        for tab in &self.tabs {
+            if let Workspace::Arcade(play) = &tab.body {
+                play.update(cx, |v, cx| {
+                    v.muted = self.prefs.muted;
+                    cx.notify();
+                });
+            }
+        }
+        self.persist(cx);
+    }
     fn toggle_language(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.prefs.language ^= 1;
         let l = self.lang();
@@ -355,7 +372,7 @@ impl Workshop {
             }
             let lang = self.lang();
             let body = if e.game() {
-                Workspace::Arcade(cx.new(|cx| Play::new(e, lang, cx)))
+                Workspace::Arcade(cx.new(|cx| Play::new(e, lang, self.prefs.muted, cx)))
             } else if id == "photocraft" {
                 Workspace::Photo(cx.new(|cx| companion::Photo::new(lang, cx)))
             } else {
@@ -443,6 +460,7 @@ impl Render for Workshop {
                     w.remove_window()
                 }
             }))
+            .on_action(cx.listener(|v, _: &ToggleSound, _, cx| v.toggle_sound(cx)))
             .on_action(cx.listener(|this, _: &Process, w, cx| {
                 if let Some(e) = this.current_editor() {
                     e.update(cx, |v, cx| v.process(false, w, cx))

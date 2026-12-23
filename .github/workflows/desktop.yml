@@ -72,7 +72,7 @@ jobs:
       - name: Test native tools and preferences
         run: |
           set -o pipefail
-          cargo test --release --locked --lib 2>&1 | tee native-test.log
+          cargo test --release --locked --lib --bins 2>&1 | tee native-test.log
       - name: Compile native application
         run: |
           set -o pipefail

@@ -13,21 +13,29 @@ pub(super) struct Viewer {
     time: Instant,
 }
 impl Viewer {
-    pub fn new(model: Arc<tools::Avatar>, lang: usize, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        model: Arc<tools::Avatar>,
+        first: Option<&[u8]>,
+        lang: usize,
+        cx: &mut Context<Self>,
+    ) -> Self {
         cx.on_release(|v, cx| {
             if let Some(frame) = v.image.take() {
                 cx.drop_image(frame, None)
             }
         })
         .detach();
+        let image = first
+            .and_then(|png| ::image::load_from_memory(png).ok())
+            .map(|i| render_image(i.into_rgba8()));
         Self {
             lang,
             model,
-            image: None,
+            redraw: image.is_none(),
+            image,
             yaw: 0.,
             phase: 0.,
             in_flight: false,
-            redraw: true,
             playing: false,
             time: Instant::now(),
         }
@@ -93,16 +101,37 @@ impl Render for Viewer {
             tr(self.lang, "播放", "Play")
         };
         v_flex()
+            .flex_shrink_0()
             .gap_2()
             .w_full()
             .child(
                 div()
                     .w_full()
                     .h(px(height))
+                    .flex_shrink_0()
+                    .overflow_hidden()
                     .rounded_md()
                     .bg(hex(0xf1f5f7))
                     .when_some(self.image.clone(), |p, frame| {
-                        p.child(img(frame).size_full().object_fit(ObjectFit::Contain))
+                        p.relative().child(
+                            canvas(
+                                |_, _, _| (),
+                                move |area, _, w, _| {
+                                    let rect = ObjectFit::Contain.get_bounds(area, frame.size(0));
+                                    let _ = w.paint_image(
+                                        area,
+                                        rect,
+                                        Default::default(),
+                                        frame,
+                                        0,
+                                        false,
+                                    );
+                                },
+                            )
+                            .absolute()
+                            .inset_0()
+                            .size_full(),
+                        )
                     }),
             )
             .child(

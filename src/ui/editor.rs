@@ -323,7 +323,16 @@ impl Editor {
                     "avatar.glb" | "avatar.mp4" | "animation.gif"
                 )
             })
-            .map(|model| cx.new(|cx| avatar::Viewer::new(model.clone(), self.lang, cx)));
+            .map(|model| {
+                cx.new(|cx| {
+                    avatar::Viewer::new(
+                        model.clone(),
+                        p.preview.as_deref().map(Vec::as_slice),
+                        self.lang,
+                        cx,
+                    )
+                })
+            });
         self.preview = if self.avatar.is_some() {
             None
         } else {

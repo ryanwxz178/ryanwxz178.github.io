@@ -386,6 +386,7 @@ impl Workshop {
         e: &'static Entry,
         tag: &str,
         list: bool,
+        card_width: f32,
         c: Skin,
         cx: &Context<Self>,
     ) -> Stateful<Div> {
@@ -409,6 +410,78 @@ impl Workshop {
                 cx.stop_propagation();
                 this.favorite(&e.id, cx)
             }));
+        if !list && e.game() && matches!(self.view, View::Arcade(_)) && self.query.trim().is_empty()
+        {
+            use std::collections::HashMap;
+            use std::sync::LazyLock;
+            static COVERS: LazyLock<HashMap<(&'static str, usize), Arc<Image>>> =
+                LazyLock::new(|| {
+                    let mut covers = HashMap::new();
+                    for entry in CATALOG.entries.iter().filter(|a| a.game()) {
+                        for lang in 0..2 {
+                            if let Some(image) =
+                                little_workshop::arcade::cover(&entry.id, lang == 1)
+                                    .and_then(picture)
+                            {
+                                covers.insert((entry.id.as_str(), lang), image);
+                            }
+                        }
+                    }
+                    covers
+                });
+            if let Some(cover) = COVERS.get(&(e.id.as_str(), l)) {
+                return v_flex()
+                    .id(format!("{tag}-{}", e.id))
+                    .min_w_0()
+                    .flex_1()
+                    .bg(c.base)
+                    .border_1()
+                    .border_color(c.line)
+                    .rounded(px(12.))
+                    .overflow_hidden()
+                    .hover(move |s| {
+                        s.border_color(c.brand.opacity(0.72))
+                            .bg(c.wash.opacity(0.36))
+                    })
+                    .cursor_pointer()
+                    .on_click(cx.listener(move |v, _, w, cx| v.open(e, w, cx)))
+                    .child(
+                        img(cover.clone())
+                            .w_full()
+                            .h(px((card_width - 2.) * 9. / 16.))
+                            .flex_shrink_0()
+                            .object_fit(ObjectFit::Cover),
+                    )
+                    .child(
+                        v_flex()
+                            .h(px(if l == 1 { 111. } else { 94. }))
+                            .flex_shrink_0()
+                            .px(px(13.))
+                            .pt(px(9.))
+                            .gap(px(4.))
+                            .child(
+                                h_flex()
+                                    .items_center()
+                                    .gap(px(6.))
+                                    .child(
+                                        medium(15., c.ink)
+                                            .min_w_0()
+                                            .flex_1()
+                                            .truncate()
+                                            .child(e.name(l).to_owned()),
+                                    )
+                                    .child(medium(11., c.weak).child(format!("{}D", e.dimension)))
+                                    .child(star),
+                            )
+                            .child(
+                                typeface(12.5, c.sub)
+                                    .line_height(px(18.))
+                                    .line_clamp(if l == 1 { 3 } else { 2 })
+                                    .child(e.summary[l].clone()),
+                            ),
+                    );
+            }
+        }
         let mut cell = h_flex()
             .id(format!("{tag}-{}", e.id))
             .gap(px(12.))
@@ -506,7 +579,14 @@ impl Workshop {
         for row in entries.chunks(cols) {
             let mut line = h_flex().gap(px(12.)).w_full().flex_shrink_0();
             for e in row {
-                line = line.child(self.tile(e, tag, list, c, cx))
+                line = line.child(self.tile(
+                    e,
+                    tag,
+                    list,
+                    (width - 12. * (cols - 1) as f32) / cols as f32,
+                    c,
+                    cx,
+                ))
             }
             for _ in row.len()..cols {
                 line = line.child(div().flex_1())
@@ -613,6 +693,8 @@ impl Workshop {
                 .child(toggle("history",p.track_recent).on_click(cx.listener(|this,_,_,cx|{
                     this.prefs.track_recent=!this.prefs.track_recent;if !this.prefs.track_recent{this.prefs.recent.clear()}this.persist(cx)
                 }))))
+            .child(line(self.t("游戏音效","Game audio"),self.t("仅在游戏中播放合成音效，可按 M 静音。","Synthesized in-game sound effects. Press M to mute."))
+                .child(toggle("game-sound",!p.muted).on_click(cx.listener(|v,_,_,cx|v.toggle_sound(cx)))))
             .child(line(self.t("精简侧栏","Compact sidebar"),self.t("使用工具或玩游戏时只显示分类图标。","Show only the category icons in a workspace."))
                 .child(toggle("compact",p.compact).on_click(cx.listener(|this,_,_,cx|{this.prefs.compact=!this.prefs.compact;this.persist(cx)}))))
             .child(line(self.t("快捷键","Shortcuts"),if cfg!(target_os="macos"){

@@ -41,6 +41,11 @@ fn main() {
                 width = (f32::from(area.width) - 70.).clamp(846., width);
                 height = (f32::from(area.height) - 102.).clamp(545., height);
             }
+            #[cfg(feature = "visual-tests")]
+            if smoke && std::env::var_os("WORKSHOP_TEST_COMPACT").is_some() {
+                width = 834.;
+                height = 537.;
+            }
             let bounds = Bounds::centered(None, size(px(width), px(height)), cx);
             let options = WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),

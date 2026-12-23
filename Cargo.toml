@@ -6,12 +6,16 @@ rust-version = "1.100"
 publish = false
 description = "Little Workshop · 小件工坊"
 
+[features]
+visual-tests = ["gpui-kit/test-support"]
+
 [dependencies]
 anyhow = "1"
 async-channel = "2"
 base64 = "0.22"
 chrono = "0.4"
 chrono-tz = "0.10"
+cpal = "0.16"
 crc32fast = "1"
 flate2 = "1"
 num-bigint = "0.4"
@@ -38,6 +42,7 @@ sha2 = "0.10"
 similar = "2"
 symphonia = { version = "0.5", features = ["all"] }
 tiny-skia = "0.12"
+ttf-parser = "0.25"
 unicode-normalization = "0.1"
 unicode-segmentation = "1"
 ureq = { version = "3", features = ["json"] }

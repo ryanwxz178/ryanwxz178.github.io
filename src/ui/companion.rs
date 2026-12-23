@@ -76,19 +76,33 @@ fn launch(file: Option<PathBuf>) -> Result<()> {
 }
 pub(super) struct Photo {
     pub lang: usize,
-    art: Arc<Image>,
+    art: Arc<RenderImage>,
     status: String,
     failed: bool,
     busy: bool,
 }
 impl Photo {
     pub fn new(lang: usize, _: &mut Context<Self>) -> Self {
+        static PHOTO_ART: std::sync::LazyLock<Arc<RenderImage>> = std::sync::LazyLock::new(|| {
+            let svg = include_bytes!("../../assets/photo-layers.svg");
+            let tree = resvg::usvg::Tree::from_data(svg, &resvg::usvg::Options::default())
+                .expect("bundled PhotoCraft illustration");
+            let (width, height) = (960, 576);
+            let mut layer = tiny_skia::Pixmap::new(width, height).unwrap();
+            let scale = width as f32 / tree.size().width();
+            resvg::render(
+                &tree,
+                tiny_skia::Transform::from_scale(scale, scale),
+                &mut layer.as_mut(),
+            );
+            render_image(::image::RgbaImage::from_fn(width, height, |x, y| {
+                let p = layer.pixel(x, y).unwrap().demultiply();
+                ::image::Rgba([p.red(), p.green(), p.blue(), p.alpha()])
+            }))
+        });
         Self {
             lang,
-            art: Arc::new(Image::from_bytes(
-                ImageFormat::Svg,
-                include_bytes!("../../assets/photo-layers.svg").to_vec(),
-            )),
+            art: PHOTO_ART.clone(),
             status: String::new(),
             failed: false,
             busy: false,

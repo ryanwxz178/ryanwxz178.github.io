@@ -1,5 +1,5 @@
 use anyhow::Result;
-use little_workshop::tools::{Job, run};
+use little_workshop::tools::{Job, MAX_INPUT, read_files, run};
 fn main() -> Result<()> {
     std::fs::create_dir_all("out/sample")?;
     for id in std::env::args().skip(1) {
@@ -8,7 +8,11 @@ fn main() -> Result<()> {
         let mut j = Job::sample(name, 0)?;
         for item in args {
             if let Some((key, v)) = item.split_once('=') {
-                j.set(key, v);
+                if key == "input" {
+                    j.files = read_files(vec![v.into()], MAX_INPUT)?;
+                } else {
+                    j.set(key, v);
+                }
             }
         }
         let p = run(&j)?;

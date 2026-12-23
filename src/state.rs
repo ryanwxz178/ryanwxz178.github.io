@@ -17,6 +17,8 @@ pub struct Preferences {
     pub track_recent: bool,
     pub view: String,
     pub compact: bool,
+    #[serde(default)]
+    pub muted: bool,
 }
 
 impl Default for Preferences {
@@ -28,6 +30,7 @@ impl Default for Preferences {
             track_recent: true,
             view: "grid".into(),
             compact: false,
+            muted: false,
         }
     }
 }
@@ -161,6 +164,7 @@ mod tests {
             track_recent: false,
             view: "grid".into(),
             compact: false,
+            muted: false,
         };
         p.save(&path).unwrap();
         p.language = 1;

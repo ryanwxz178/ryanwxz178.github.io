@@ -80,3 +80,42 @@ fn all_examples() {
     );
     assert_eq!(count, [75, 73]);
 }
+
+#[test]
+fn entire_arcade_has_localized_art_and_playable_frames() {
+    use crate::arcade::{Game, HEIGHT, Key, Phase, WIDTH, cover};
+    let mut registered = 0;
+    for entry in catalog::CATALOG.entries.iter().filter(|a| a.game()) {
+        registered += 1;
+        for en in [false, true] {
+            let id = &entry.id;
+            let jpeg = cover(id, en).unwrap_or_else(|| panic!("missing cover for {id}"));
+            let cover = image::load_from_memory(jpeg).unwrap();
+            assert_eq!((cover.width(), cover.height()), (432, 243));
+            let mut g = Game::new(id, en, 0, 7811).unwrap_or_else(|| panic!("unregistered {id}"));
+            assert!(!g.controls().is_empty());
+            assert_eq!(g.state.phase, Phase::Ready);
+            g.start();
+            g.state.input.key(Key::Right, true);
+            g.advance(0.095);
+            g.state.input.position(486., 229.);
+            g.state.input.mouse(true);
+            g.state.input.mouse(false);
+            g.advance(0.047);
+            let frame = g.frame();
+            assert_eq!(frame.dimensions(), (WIDTH, HEIGHT));
+            let first = frame.get_pixel(0, 0);
+            assert!(
+                frame.pixels().step_by(37).filter(|c| *c != first).count() > 110,
+                "blank frame {id}"
+            );
+            let elapsed = g.state.elapsed;
+            g.pause();
+            g.advance(0.04);
+            assert_eq!(g.state.elapsed, elapsed);
+            g.restart(0);
+            assert_eq!(g.state.phase, Phase::Ready);
+        }
+    }
+    assert_eq!(registered, 54);
+}

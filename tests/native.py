@@ -51,7 +51,8 @@ def main():
             raise RuntimeError(f"Window self-test failed ({result.returncode})")
         data = json.loads(report.read_bytes())
         print("native-report.json", json.dumps(data, sort_keys=True), flush=True)
-        if (data["engine"] != "gpui-kit" or data["catalog"] < 130 or data["tabs"] < 10 or
+        if (data["engine"] != "gpui-kit" or data["catalog"] < 130 or data["tabs"] < 12 or
+                data.get("games") != ["gomoku", "corsair"] or
                 len(data["exercises"]) < 9 or data["viewport"][0] < 500):
             raise RuntimeError("Native interaction check incomplete")
         if not args.binary_only:
