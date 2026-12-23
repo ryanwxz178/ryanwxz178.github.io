@@ -1,7 +1,7 @@
 name: Little Workshop Desktop
 on:
   push:
-    branches: ['codex/workshop-desktop']
+    branches: ['codex/workshop-desktop', 'codex/workshop-originals']
     paths-ignore: ['README.md', 'docs/**', 'release/**', '.github/workflows/release.yml']
 permissions:
   contents: read
