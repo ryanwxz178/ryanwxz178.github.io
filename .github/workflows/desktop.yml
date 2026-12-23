@@ -127,6 +127,11 @@ jobs:
           set -o pipefail
           export LIBGL_ALWAYS_SOFTWARE=1
           xvfb-run -a -s "-screen 0 1366x900x24" dbus-run-session -- python3 tests/native.py /usr/bin/little-workshop 2>&1 | tee smoke.log
+      - name: Build RPM, install and exercise on Fedora 44
+        if: runner.os == 'Linux'
+        run: |
+          set -o pipefail
+          bash scripts/fedora.sh 2>&1 | tee fedora.log
       - name: Prepare macOS inputs for local signing
         if: runner.os == 'macOS'
         run: |
@@ -144,7 +149,7 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
-          names = ['windows', 'linux', 'smoke']
+          names = ['windows', 'linux', 'smoke', 'fedora']
           if not Path('smoke.log').exists():
               names.extend(['frontend', 'build-native', 'native-test'])
           for name in names:
