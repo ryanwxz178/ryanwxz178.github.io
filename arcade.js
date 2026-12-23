@@ -81,6 +81,7 @@ function simulation(canvas,key,cover,ui) {
     }
   }
   function draw() {
+    if(p.world)p.c.clearRect(0,0,960,540);
     p.c.save(); game.draw();
     for(const f of sparks) {
       p.c.globalAlpha=Math.min(1,f.life*3);
@@ -92,28 +93,52 @@ function simulation(canvas,key,cover,ui) {
 }
 
 function shelf() {
-  const cards=all('.game-card'), feature=$('#showreel'), choices=['sunset','inkflight','ginger','town','dive'];
-  for(const card of cards) simulation(card.querySelector('canvas'),card.dataset.id,true).draw();
+  const cards=all('.game-card'), feature=$('#showreel');
+  const choices=cards.filter(a=>a.querySelector('.depth-tag')).map(a=>a.dataset.id);
+  const covers=new Map();
+  for(const card of cards){
+    const canvas=card.querySelector('canvas'),id=card.dataset.id;
+    if(!choices.includes(id)){simulation(canvas,id,true).draw();continue;}
+    const img=new Image();
+    const loaded=new Promise(resolve=>{
+      img.onload=()=>{
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(img);
+      };
+      img.src=window.Arcade.covers[id];
+    });
+    covers.set(id,loaded);
+  }
   let index=0;
   function select(delta) {
     index=(index+delta+choices.length)%choices.length;
     const id=choices[index], card=cards.find(a=>a.dataset.id===id);
-    simulation(feature,id,true).draw();
+    covers.get(id).then(img=>{
+      if(choices[index]===id)feature.getContext('2d').drawImage(img,0,0,feature.width,feature.height);
+    });
     $('.lead-game h2').textContent=card.querySelector('h2').textContent;
     $('.lead-game p').textContent=card.dataset.summary;
     $('#play-now').href=card.href;
-    $('.turn span').textContent='0'+(index+1)+' / 0'+choices.length;
+    $('.turn span').textContent=String(index+1).padStart(2,'0')+' / '+String(choices.length).padStart(2,'0');
   }
   all('.turn button').forEach((b,i)=>b.onclick=()=>select(i?1:-1));
   select(0);
   const genres=all('.genre button');
   function filter(b) {
     genres.forEach(g=>g.setAttribute('aria-pressed',g===b));
-    for(const a of cards) a.hidden=b.dataset.cat!=='0' && b.dataset.cat!==a.dataset.genre;
+    const kind=b.dataset.cat;
+    for(const a of cards) a.hidden=kind!=='0' && kind!==a.dataset.genre && kind!==(covers.has(a.dataset.id)?'3d':'2d');
     const n=cards.filter(a=>!a.hidden).length;
     $('#total').textContent=tr(n+' 款游戏',n+' games');
   }
-  genres.forEach(b=>b.onclick=()=>filter(b)); filter(genres[0]);
+  function restore() {
+    filter(genres.find(b=>b.dataset.cat===location.hash.slice(1).toLowerCase())||genres[0]);
+  }
+  genres.forEach(b=>b.onclick=()=>{
+    filter(b);
+    const hash=b.dataset.cat==='0'?'':'#'+b.dataset.cat;
+    history.replaceState(null,'',location.href.split('#')[0]+hash);
+  });
+  window.addEventListener('hashchange',restore);restore();
   $('#shuffle').onclick=()=>{
     const pool=cards.filter(a=>!a.hidden);
     pool[Math.floor(Math.random()*pool.length)].click();
@@ -125,8 +150,10 @@ function play() {
   const pads=all('[data-key]'), curtain=$('#curtain'), start=$('#start'), pause=$('#pause');
   const msg=$('#game-msg'), outcome=$('#outcome'), meters=all('.meters dd'), sandbox=$('#continue-play');
   const pointers=new Map(), codes=new Map(), sound=$('#sound'), wide=$('#wide');
+  const world=$('#world'), levels=all('[data-level]');
+  let hard=false,master,ambience;
   let game, state='ready', elapsed=0, prev=0, raf=0, toneContext, on=false, timeout=0, touching=null;
-  const keys={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D',KeyA:'L',KeyD:'R',KeyW:'U',KeyS:'D',Space:'X',KeyE:'E',KeyH:'H'};
+  const keys={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D',KeyA:'L',KeyD:'R',KeyW:'U',KeyS:'D',Space:'X',KeyE:'E',KeyH:'H',KeyV:'V'};
   function tone(frequency=520,duration=.1,type='sine') {
     if(!on || !toneContext) return;
     const a=toneContext,o=a.createOscillator(),g=a.createGain(),t=a.currentTime;
@@ -134,26 +161,35 @@ function play() {
     o.frequency.exponentialRampToValueAtTime(frequency*1.11,t+duration);
     g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.06,t+.008);
     g.gain.exponentialRampToValueAtTime(.0001,t+duration);
-    o.connect(g).connect(a.destination); o.start(t); o.stop(t+duration+.02);
+    o.connect(g).connect(master); o.start(t); o.stop(t+duration+.02);
   }
   sound.onclick=()=>{
     try{
-      toneContext ||= new (window.AudioContext || window.webkitAudioContext)();
+      if(!toneContext){
+        toneContext=new (window.AudioContext || window.webkitAudioContext)();
+        master=toneContext.createGain();
+        master.connect(toneContext.destination);
+        if(world)ambience=Arcade3D.ambience(toneContext,master,key);
+      }
       toneContext.resume().catch(()=>{}); on=!on;
+      master.gain.setTargetAtTime(on?1:0,toneContext.currentTime,.01);
+      ambience?.active(on&&state==='playing');
       sound.setAttribute('aria-pressed',on); tone(680);
     }catch{sound.disabled=true; sound.textContent=tr('无音频','Unavailable');}
     if(state==='playing') screen.focus({preventScroll:true});
   };
   function clear() {
     pointers.clear(); codes.clear(); touching=null;
-    game.held.clear(); game.edges.clear(); game.p.tap=game.p.target=game.p.hover=null;
+    if(game){game.held.clear(); game.edges.clear(); game.p.tap=game.p.target=game.p.hover=null;}
     pads.forEach(b=>b.classList.remove('pressed'));
   }
   function mode(next,label='',info='') {
     state=next; root.dataset.state=state;
+    ambience?.active(on&&state==='playing');
     cancelAnimationFrame(raf); clear(); elapsed=0; prev=0;
     curtain.hidden=next==='playing'; outcome.hidden=!label;
-    sandbox.hidden=!(next==='won' && (key==='town'||key==='reef'));
+    sandbox.hidden=!(next==='won' && (key==='town'||key==='reef'||root.dataset.roam));
+    for(const level of levels)level.disabled=next==='playing'||next==='paused';
     outcome.querySelector('strong').textContent=label;
     outcome.querySelector('span').textContent=info;
     pause.disabled=!['playing','paused'].includes(state);
@@ -165,8 +201,9 @@ function play() {
     }else{ msg.hidden=true; timeout=0; }
   }
   function fresh() {
-    game=simulation(screen,key,false,{
-      tone,
+    try {
+      game=simulation(screen,key,false,{
+      tone,world,hard,
       stats(...values){ values.forEach((value,i)=>{ if(meters[i].textContent!==String(value)) meters[i].textContent=value; }); },
       say(s,sec=1.5){ msg.hidden=false; msg.textContent=s; timeout=sec; },
       done(ok,summary) {
@@ -175,11 +212,21 @@ function play() {
         mode(ok?'won':'lost',ok?tr('挑战成功','Challenge complete'):tr('本局结束','Round over'),summary);
       }
     });
-    mode('ready'); game.draw();
+      if(['hanami','caravan','duckpond'].includes(key))
+        all('.meters dt')[2].textContent=hard?tr('剩余','Left'):tr('用时','Time');
+      mode('ready'); game.draw();
+    } catch(error) {
+      if(!world)throw error;
+      console.warn('WebGL 2:',error.message);
+      cancelAnimationFrame(raf); state=root.dataset.state='unavailable';
+      $('#gl-error').hidden=false;curtain.hidden=true;
+      for(const b of [...pads,...levels,pause,sound,$('#reset')])b.disabled=true;
+    }
   }
   function run() {
-    if(state==='playing') return;
+    if(state==='playing'||state==='unavailable') return;
     if(state!=='paused'&&state!=='ready') fresh();
+    if(state==='unavailable')return;
     mode('playing'); tone(420);
     const r=box.getBoundingClientRect(), pad=$('header').offsetHeight;
     if(!box.classList.contains('enlarged') && (r.bottom>innerHeight || r.top<pad)) {
@@ -202,6 +249,7 @@ function play() {
       if(timeout>0 && (timeout-=1/60)<=0) msg.hidden=true;
     }
     game.draw();
+    if(on&&state==='playing')ambience?.update(game.p);
     if(state==='playing') raf=requestAnimationFrame(frame);
   }
   function press(k) {
@@ -265,8 +313,30 @@ function play() {
   window.addEventListener('blur',stop); window.addEventListener('pagehide',stop);
   $('#privacy').addEventListener('click',stop);
   wide.onclick=expand; curtain.onclick=run;
+  for(const level of levels)level.onclick=()=>{
+    if(level.disabled||hard===(level.dataset.level==='1'))return;
+    hard=!hard;
+    levels.forEach(b=>b.setAttribute('aria-pressed',String(b===level)));
+    $('#expert-goal').hidden=!hard;
+    $('#normal-goal').hidden=hard;
+    $('.wide-guide span').textContent=$(hard?'#expert-goal':'#normal-goal').textContent;
+    fresh();
+  };
+  if(world){
+    world.addEventListener('webglcontextlost',e=>{
+      e.preventDefault();stop();
+      mode('unavailable');curtain.hidden=true;$('#gl-error').hidden=false;
+      for(const b of [...pads,...levels,pause,sound,$('#reset')])b.disabled=true;
+    });
+    world.addEventListener('webglcontextrestored',()=>{
+      $('#gl-error').hidden=true;
+      for(const b of [...pads,...levels,sound,$('#reset')])b.disabled=false;
+      fresh();
+    });
+  }
   sandbox.onclick=e=>{
     e.stopPropagation();game.p.free=true;mode('playing');
+    if(['hanami','caravan','duckpond'].includes(key))all('.meters dt')[2].textContent=tr('用时','Time');
     game.p.say(tr('自由游玩 · 重来可重新挑战','Free play · restart for a new challenge'));
   };
   pause.onclick=()=>state==='playing'?stop():run();

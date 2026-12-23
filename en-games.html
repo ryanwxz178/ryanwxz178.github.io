@@ -10,14 +10,14 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#14181b" media="(prefers-color-scheme: dark)">
-  <meta name="description" content="Explore ink landscapes, grow a seaside town, drive a train or solve a puzzle with your past self. 16 original games for touch and keyboard.">
+  <meta name="description" content="28 original games including 12 in 3D. Fly between islands, explore a blossom village, race powerboats or solve mirror puzzles. Play with touch or keyboard.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Arcade · Little Workshop">
-  <meta property="og:description" content="Explore ink landscapes, grow a seaside town, drive a train or solve a puzzle with your past self. 16 original games for touch and keyboard.">
+  <meta property="og:description" content="28 original games including 12 in 3D. Fly between islands, explore a blossom village, race powerboats or solve mirror puzzles. Play with touch or keyboard.">
   <title>Arcade · Little Workshop</title>
   <link rel="stylesheet" href="./tools.css?v=7ee2101b074a">
-  <link rel="stylesheet" href="./arcade.css?v=563053b93949">
-  <script defer src="./arcade.js"></script><script defer src="./arcade-routes.js"></script><script defer src="./arcade-garden.js"></script><script defer src="./arcade-quest.js"></script><script defer src="./arcade-mind.js"></script><script defer src="./arcade-extra.js"></script>
+  <link rel="stylesheet" href="./arcade.css?v=118199781351">
+  <script defer src="./arcade.js?v=1aa1be8b4d7a"></script><script defer src="./arcade-routes.js?v=e2f6b5603da7"></script><script defer src="./arcade-garden.js?v=876dab713070"></script><script defer src="./arcade-quest.js?v=a314f46dab5e"></script><script defer src="./arcade-mind.js?v=d314a7e614df"></script><script defer src="./arcade-extra.js?v=880f541a7b10"></script><script defer src="./arcade-covers.js?v=7ec6ce3c7239"></script>
   <script defer src="./tools.js"></script>
   <link rel="canonical" href="https://ryanwxz178.github.io/en-games.html">
   <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/games.html">
@@ -40,13 +40,37 @@
     <section class="marquee" aria-label="Spotlight">
       <canvas width="1440" height="810" id="showreel" aria-hidden="true"></canvas>
       <div class="lead-game" aria-live="polite">
-      <small><i></i>SPOTLIGHT</small>
+      <small><i></i>NEW IN 3D</small>
       <h2></h2><p></p><a class="primary" id="play-now"><span aria-hidden="true">▶</span>Play now</a></div>
       <div class="turn"><button aria-label="Previous game">←</button><span></span><button aria-label="Next game">→</button></div>
     </section>
-    <div class="genre" role="group" aria-label="Game genres"><button data-cat="0" aria-pressed="true">All</button><button data-cat="1" aria-pressed="false">Driving</button><button data-cat="2" aria-pressed="false">Exploration</button><button data-cat="3" aria-pressed="false">Sim</button><button data-cat="4" aria-pressed="false">Action</button><button data-cat="5" aria-pressed="false">Puzzles</button><span role="status" id="total"></span></div>
+    <div class="genre" role="group" aria-label="Game genres"><button data-cat="0" aria-pressed="true">All</button><button data-cat="3d" aria-pressed="false">3D · 12</button><button data-cat="2d" aria-pressed="false">2D · 16</button><button data-cat="1" aria-pressed="false">Driving</button><button data-cat="2" aria-pressed="false">Exploration</button><button data-cat="3" aria-pressed="false">Sim</button><button data-cat="4" aria-pressed="false">Action</button><button data-cat="5" aria-pressed="false">Puzzles</button><span role="status" id="total"></span></div>
     <noscript>Enable JavaScript to play.</noscript>
-    <nav class="game-grid" aria-label="All games"><a class="game-card" href="./en-sunset.html" data-genre="1" data-id="sunset" data-summary="Chase the last light along the coast. Weave through traffic and finish 2.4 km in 60 seconds.">
+    <nav class="game-grid" aria-label="All games"><a class="game-card" href="./en-skyport.html" data-genre="2" data-id="skyport" data-summary="Fly a biplane between floating islands and pass through 12 of 16 rings.">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>Skyport Rally</h2><span>Exploration</span></a><a class="game-card" href="./en-hanami.html" data-genre="2" data-id="hanami" data-summary="Explore a blossom village as a calico cat. Find five bells and return to the red gate.">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>Cat of Spring</h2><span>Exploration</span></a><a class="game-card" href="./en-lagoon.html" data-genre="1" data-id="lagoon" data-summary="Race three powerboats through the buoy gates. Finish two laps in the top three.">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>Lagoon Sprint</h2><span>Driving</span></a><a class="game-card" href="./en-sunwell.html" data-genre="5" data-id="sunwell" data-summary="Turn mirrors in three sunlit courtyards to guide a beam into the crystal.">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>Sunwell</h2><span>Puzzles</span></a><a class="game-card" href="./en-caravan.html" data-genre="1" data-id="caravan" data-summary="Drive a four-legged post office over the hills and deliver letters at three stops.">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>Walking Post</h2><span>Driving</span></a><a class="game-card" href="./en-keyrun.html" data-genre="4" data-id="keyrun" data-summary="Leap across a floating keyboard. Bring three chips to the Enter key.">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>Keycap Orbit</h2><span>Action</span></a><a class="game-card" href="./en-nightshift.html" data-genre="4" data-id="nightshift" data-summary="Defend the last signal tower against three waves of robotic spiders at a rain-soaked port.">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>Neon Outpost</h2><span>Action</span></a><a class="game-card" href="./en-duckpond.html" data-genre="2" data-id="duckpond" data-summary="Gather six lost ducklings among the lilies and lead your flock back to the boathouse.">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>Duckling Cove</h2><span>Exploration</span></a><a class="game-card" href="./en-switchback.html" data-genre="1" data-id="switchback" data-summary="Take a vintage car up the mountain road at night. Reach the finish with at least eight stars.">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>Starflower Pass</h2><span>Driving</span></a><a class="game-card" href="./en-breakwater.html" data-genre="4" data-id="breakwater" data-summary="Knock every gold block off the model towers in three yards. You have seven throws per yard.">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>Harbor Knockdown</h2><span>Action</span></a><a class="game-card" href="./en-hadal.html" data-genre="2" data-id="hadal" data-summary="Pilot a mini sub through a glowing reef. Scan five beacons, then return to the blue diving bell.">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>Lumen Trench</h2><span>Exploration</span></a><a class="game-card" href="./en-vesper.html" data-genre="4" data-id="vesper" data-summary="Cross a stained-glass hall, defeat three guardians and awaken the moon bell.">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>Moonbell Knight</h2><span>Action</span></a><a class="game-card" href="./en-sunset.html" data-genre="1" data-id="sunset" data-summary="Chase the last light along the coast. Weave through traffic and finish 2.4 km in 60 seconds.">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
           <h2>Sundown Rally</h2><span>Driving</span></a><a class="game-card" href="./en-town.html" data-genre="3" data-id="town" data-summary="Grow a coastal hamlet into a village of 24 by placing cottages and fields.">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
@@ -79,7 +103,7 @@
           <h2>Paint Circuit</h2><span>Action</span></a><a class="game-card" href="./en-fleet.html" data-genre="4" data-id="fleet" data-summary="Steer between islands and sink four patrol boats with the bow cannon.">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
           <h2>Tide Squadron</h2><span>Action</span></a></nav>
-    <p class="arcade-note">Use touch or keyboard. Leaving or reloading resets the game.</p>
+    <p class="arcade-note">Use touch or keyboard. 3D games require WebGL 2. Leaving or reloading resets the game.</p>
     </main>
 <footer><div class="wrap foot">
   <p><span class="mark" aria-hidden="true"><i></i></span><strong>Little Workshop</strong><span class="legal">© 2026</span></p>

@@ -10,14 +10,14 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#14181b" media="(prefers-color-scheme: dark)">
-  <meta name="description" content="在浏览器里飞越水墨山水、经营海边小镇、驾驶列车或与过去的自己解谜。16 款原创小游戏，支持触屏和键盘。">
+  <meta name="description" content="28 款原创小游戏，含 12 款 3D 游戏。飞过浮岛、漫游樱花村、开快艇或转动棱镜。支持触屏和键盘。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="小游戏专区 · 小件工坊">
-  <meta property="og:description" content="在浏览器里飞越水墨山水、经营海边小镇、驾驶列车或与过去的自己解谜。16 款原创小游戏，支持触屏和键盘。">
+  <meta property="og:description" content="28 款原创小游戏，含 12 款 3D 游戏。飞过浮岛、漫游樱花村、开快艇或转动棱镜。支持触屏和键盘。">
   <title>小游戏专区 · 小件工坊</title>
   <link rel="stylesheet" href="./tools.css?v=7ee2101b074a">
-  <link rel="stylesheet" href="./arcade.css?v=563053b93949">
-  <script defer src="./arcade.js"></script><script defer src="./arcade-routes.js"></script><script defer src="./arcade-garden.js"></script><script defer src="./arcade-quest.js"></script><script defer src="./arcade-mind.js"></script><script defer src="./arcade-extra.js"></script>
+  <link rel="stylesheet" href="./arcade.css?v=118199781351">
+  <script defer src="./arcade.js?v=1aa1be8b4d7a"></script><script defer src="./arcade-routes.js?v=e2f6b5603da7"></script><script defer src="./arcade-garden.js?v=876dab713070"></script><script defer src="./arcade-quest.js?v=a314f46dab5e"></script><script defer src="./arcade-mind.js?v=d314a7e614df"></script><script defer src="./arcade-extra.js?v=880f541a7b10"></script><script defer src="./arcade-covers.js?v=7ec6ce3c7239"></script>
   <script defer src="./tools.js"></script>
   <link rel="canonical" href="https://ryanwxz178.github.io/games.html">
   <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/games.html">
@@ -40,13 +40,37 @@
     <section class="marquee" aria-label="精选游戏">
       <canvas width="1440" height="810" id="showreel" aria-hidden="true"></canvas>
       <div class="lead-game" aria-live="polite">
-      <small><i></i>本期精选</small>
+      <small><i></i>3D 新作</small>
       <h2></h2><p></p><a class="primary" id="play-now"><span aria-hidden="true">▶</span>立即开玩</a></div>
       <div class="turn"><button aria-label="上一款">←</button><span></span><button aria-label="下一款">→</button></div>
     </section>
-    <div class="genre" role="group" aria-label="游戏分类"><button data-cat="0" aria-pressed="true">全部</button><button data-cat="1" aria-pressed="false">驾驶</button><button data-cat="2" aria-pressed="false">探索</button><button data-cat="3" aria-pressed="false">经营</button><button data-cat="4" aria-pressed="false">动作</button><button data-cat="5" aria-pressed="false">解谜</button><span role="status" id="total"></span></div>
+    <div class="genre" role="group" aria-label="游戏分类"><button data-cat="0" aria-pressed="true">全部</button><button data-cat="3d" aria-pressed="false">3D · 12</button><button data-cat="2d" aria-pressed="false">2D · 16</button><button data-cat="1" aria-pressed="false">驾驶</button><button data-cat="2" aria-pressed="false">探索</button><button data-cat="3" aria-pressed="false">经营</button><button data-cat="4" aria-pressed="false">动作</button><button data-cat="5" aria-pressed="false">解谜</button><span role="status" id="total"></span></div>
     <noscript>启用 JavaScript 后可以开始游戏。</noscript>
-    <nav class="game-grid" aria-label="游戏目录"><a class="game-card" href="./sunset.html" data-genre="1" data-id="sunset" data-summary="开着小跑车沿海岸追赶落日，避开车流，在 60 秒内冲过 2.4 公里终点线。">
+    <nav class="game-grid" aria-label="游戏目录"><a class="game-card" href="./skyport.html" data-genre="2" data-id="skyport" data-summary="驾驶双翼机飞越浮岛，穿过至少 12 道光环。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>风岛飞行队</h2><span>探索</span></a><a class="game-card" href="./hanami.html" data-genre="2" data-id="hanami" data-summary="化身花猫穿过春日村庄，找到五枚风铃，再回到朱红鸟居。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>樱巷猫铃</h2><span>探索</span></a><a class="game-card" href="./lagoon.html" data-genre="1" data-id="lagoon" data-summary="在热带海湾与三艘快艇竞速，依次穿过浮标门，两圈内争取前三名。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>蓝礁快艇</h2><span>驾驶</span></a><a class="game-card" href="./sunwell.html" data-genre="5" data-id="sunwell" data-summary="在三座光影水庭里转动棱镜，让光束照亮远端的水晶。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>折光水庭</h2><span>解谜</span></a><a class="game-card" href="./caravan.html" data-genre="1" data-id="caravan" data-summary="驾驶四足机械屋翻过山岭，停靠三座驿站，把信送到山顶。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>云岭邮屋</h2><span>驾驶</span></a><a class="game-card" href="./keyrun.html" data-genre="4" data-id="keyrun" data-summary="在悬空的机械键盘上跳跃，带着三枚芯片抵达回车键。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>键帽星旅</h2><span>动作</span></a><a class="game-card" href="./nightshift.html" data-genre="4" data-id="nightshift" data-summary="驾驶悬浮机甲，在雨夜港区击退三波机械蛛，守住最后一座信号塔。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>霓虹哨站</h2><span>动作</span></a><a class="game-card" href="./duckpond.html" data-genre="2" data-id="duckpond" data-summary="从睡莲间找回六只小鸭，带着整支队伍回到湖边小屋。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>鸭鸭归塘</h2><span>探索</span></a><a class="game-card" href="./switchback.html" data-genre="1" data-id="switchback" data-summary="在星光下驾驶复古小车，沿山路驶过终点，收集至少 8 颗星。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>星葵山道</h2><span>驾驶</span></a><a class="game-card" href="./breakwater.html" data-genre="4" data-id="breakwater" data-summary="用弹力球击落模型楼顶的金色方块，清空三座试验场。每场有七发。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>海港拆塔队</h2><span>动作</span></a><a class="game-card" href="./hadal.html" data-genre="2" data-id="hadal" data-summary="驾驶小潜艇穿越荧光珊瑚谷，扫描五座信标，再返回蓝色潜水舱。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>荧海潜航</h2><span>探索</span></a><a class="game-card" href="./vesper.html" data-genre="4" data-id="vesper" data-summary="闯过彩窗长廊，击败三名守护者，唤醒沉睡的月钟。">
+          <div><canvas width="480" height="270" aria-hidden="true"></canvas><b class="depth-tag">3D</b><i aria-hidden="true">▶</i></div>
+          <h2>月钟骑士</h2><span>动作</span></a><a class="game-card" href="./sunset.html" data-genre="1" data-id="sunset" data-summary="开着小跑车沿海岸追赶落日，避开车流，在 60 秒内冲过 2.4 公里终点线。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
           <h2>橘海公路</h2><span>驾驶</span></a><a class="game-card" href="./town.html" data-genre="3" data-id="town" data-summary="从一间海边小屋开始，布局农田与住宅，让岛上住满 24 人。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
@@ -79,7 +103,7 @@
           <h2>涂彩竞技场</h2><span>动作</span></a><a class="game-card" href="./fleet.html" data-genre="4" data-id="fleet" data-summary="掌舵穿越群岛，绕开礁石，用舰炮击沉四艘巡逻艇。">
           <div><canvas width="480" height="270" aria-hidden="true"></canvas><i aria-hidden="true">▶</i></div>
           <h2>潮线舰队</h2><span>动作</span></a></nav>
-    <p class="arcade-note">支持触屏和键盘。离开或刷新页面会重置进度。</p>
+    <p class="arcade-note">支持触屏和键盘。3D 游戏需要 WebGL 2。离开或刷新页面会重置进度。</p>
     </main>
 <footer><div class="wrap foot">
   <p><span class="mark" aria-hidden="true"><i></i></span><strong>小件工坊</strong><span class="legal">© 2026</span></p>
