@@ -252,7 +252,10 @@ $('#workbench').onsubmit = e => {
     state.url = URL.createObjectURL(blob);
     $('#summary').textContent = title;
     Object.assign($('#save'), { href: state.url, download: name, textContent: label });
-    if (view instanceof HTMLAudioElement) view.src = state.url;
+    if (view instanceof HTMLMediaElement) {
+      view.src = state.url;
+      state.disposePreview = () => { view.pause(); view.removeAttribute('src'); view.load(); };
+    }
     if (view) $('#preview').append(view);
     if (blob.type.startsWith('image/')) {
       $('#preview').append(Object.assign(new Image(), {src: state.url, alt: tr('处理后的图片','Processed image')}));
@@ -2271,7 +2274,7 @@ if (page === 'architecture') {
 // Each takes the helpers of the site and gives back its tools.
 const kitHelpers = {$, tr, fail, busy, canvas, encode, crc32, md5, message, MB, bytes, text, table, number, limit,
   area, line, count, pick, check, colour, drop, sectioned, excerpt, plain, decode, needFiles, landscape, readRows, reset, zipStore, read, timing, ms};
-for (const kit of [window.PDFKIT, window.MARKKIT, window.STUDIOKIT, window.UTILITYKIT, window.AIKIT, window.VIDEOLINGO]) if (kit) Object.assign(simple, kit(kitHelpers));
+for (const kit of [window.PDFKIT, window.MARKKIT, window.STUDIOKIT, window.UTILITYKIT, window.AVATARKIT, window.AIKIT, window.VIDEOLINGO]) if (kit) Object.assign(simple, kit(kitHelpers));
 
 // Every declarative tool reads its form and runs with the same workbench as the others.
 for (const key of Object.keys(simple)) tools[key] = {run: state => simple[key].run(readForm(simple[key]), state)};
