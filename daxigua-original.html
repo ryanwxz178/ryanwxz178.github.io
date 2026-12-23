@@ -16,8 +16,8 @@
   <meta property="og:description" content="程序员鱼皮整理的合成大西瓜魔改版原项目。保留原版水果、物理碰撞、音效、计分与开放配置。">
   <title>合成大西瓜（原版） · 小件工坊</title>
   <link rel="stylesheet" href="./tools.css?v=7ee2101b074a">
-  <link rel="stylesheet" href="./arcade.css?v=1f8041e26364">
-  
+  <link rel="stylesheet" href="./arcade.css?v=060ff00aec11">
+  <script defer src="./original-game.js?v=90a4cac9046e"></script>
   <script defer src="./tools.js"></script>
   <link rel="canonical" href="https://ryanwxz178.github.io/daxigua-original.html">
   <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/daxigua-original.html">
@@ -40,11 +40,20 @@
       <section class="cabinet original-cabinet" aria-label="合成大西瓜（原版）">
         <div class="game-bar">
           <h1>合成大西瓜（原版）</h1>
-          <span class="original-tag">原版收录</span>
+          <div class="game-menu">
+            <button id="sound" type="button" aria-pressed="false">音效</button>
+            <button id="pause" type="button" aria-pressed="false">暂停</button>
+            <button id="reset" type="button">重来</button>
+            <button id="wide" type="button" aria-pressed="false" title="放大画面" aria-label="放大画面">⛶</button>
+          </div>
         </div>
         <div class="original-stage">
           <iframe src="./originals/daxigua/index.html" title="合成大西瓜（原版）" loading="eager"
             allow="fullscreen; autoplay" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox"></iframe>
+          <div id="original-curtain" class="original-curtain" hidden>
+            <strong>已暂停</strong>
+            <button type="button" class="primary" id="original-resume">继续游戏</button>
+          </div>
         </div>
         <p class="original-notice">游戏画面、界面、关卡、素材与源码逻辑均来自上游原项目。站内已停用外部广告、统计和远程服务，游戏不需要联网。</p>
       </section>

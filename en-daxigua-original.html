@@ -16,8 +16,8 @@
   <meta property="og:description" content="The original DaXiGua mod project by liyupi, with upstream fruit, physics, sound, scoring and configuration files.">
   <title>DaXiGua (Original) · Little Workshop</title>
   <link rel="stylesheet" href="./tools.css?v=7ee2101b074a">
-  <link rel="stylesheet" href="./arcade.css?v=1f8041e26364">
-  
+  <link rel="stylesheet" href="./arcade.css?v=060ff00aec11">
+  <script defer src="./original-game.js?v=90a4cac9046e"></script>
   <script defer src="./tools.js"></script>
   <link rel="canonical" href="https://ryanwxz178.github.io/en-daxigua-original.html">
   <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/daxigua-original.html">
@@ -40,11 +40,20 @@
       <section class="cabinet original-cabinet" aria-label="DaXiGua (Original)">
         <div class="game-bar">
           <h1>DaXiGua (Original)</h1>
-          <span class="original-tag">Upstream</span>
+          <div class="game-menu">
+            <button id="sound" type="button" aria-pressed="false">Sound</button>
+            <button id="pause" type="button" aria-pressed="false">Pause</button>
+            <button id="reset" type="button">Restart</button>
+            <button id="wide" type="button" aria-pressed="false" title="Expand view" aria-label="Expand view">⛶</button>
+          </div>
         </div>
         <div class="original-stage">
           <iframe src="./originals/daxigua/index.html" title="DaXiGua (Original)" loading="eager"
             allow="fullscreen; autoplay" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox"></iframe>
+          <div id="original-curtain" class="original-curtain" hidden>
+            <strong>Paused</strong>
+            <button type="button" class="primary" id="original-resume">Resume game</button>
+          </div>
         </div>
         <p class="original-notice">The screen, interface, levels, art and logic come from the upstream project. External ads, analytics and remote services are disabled on this site and no network is needed to play.</p>
       </section>
