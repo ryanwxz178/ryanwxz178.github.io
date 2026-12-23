@@ -135,9 +135,16 @@ window.TryOnTool = helpers => {
     $('#fit-review').hidden=!inPreview || !!active;
   }
   phone.addEventListener('change',placeSubmit);
+  // Keep the notice, consent and action together, including after a partial run.
+  function showActions() {
+    const bar=$('#fit-submit');
+    const bounds=bar.getBoundingClientRect();
+    if (bounds.top<$('header').getBoundingClientRect().bottom || bounds.bottom>innerHeight-12)
+      bar.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
   function review() {
     if (phone.matches) $('.fit-proof').scrollIntoView({block:'start'});
-    else if (!onScreen(manyRun)) manyRun.scrollIntoView({block:'nearest'});
+    showActions();
   }
   $('#fit-review').onclick=review;
   function visible() {
@@ -558,6 +565,7 @@ window.TryOnTool = helpers => {
     }
     if (role==='garment' && items.length>=maxItems) {
       alert(t('衣橱最多可添加 12 件衣服。请先在服装详情中移除一件。','You can add up to 12 items. Edit an item to remove it first.'),true);
+      showActions();
       return;
     }
     reading=true; lock(); alert();
@@ -569,6 +577,7 @@ window.TryOnTool = helpers => {
         category:filter==='all'?'tops':filter, type:'flat-lay'});
     } catch(e) {
       alert(e.message || t('图片无法读取，请选择 JPG、PNG 或 WebP。','Choose a valid JPG, PNG or WebP.'),true);
+      showActions();
     } finally { reading=false; lock(); }
   }
   for (const role of ['person','garment']) {
@@ -829,7 +838,7 @@ window.TryOnTool = helpers => {
       elapsed.textContent=Math.floor((Date.now()-start)/1000)+' s';
       if (!many) cancel.querySelector('span').textContent=cancel.title+' · '+elapsed.textContent;
     },1000);
-    if (!onScreen(cancel)) cancel.scrollIntoView({block:'nearest'});
+    showActions();
     try {
       restartTimer();
       const [photo,...images]=await Promise.all([subject,...requested].map(payload));
@@ -874,7 +883,7 @@ window.TryOnTool = helpers => {
     if (failure) {
       const retained=completed ? t(`已保留 ${completed} 套。`,`Saved ${completed} in this tab. `) : '';
       alert(retained+failure,!signal.aborted);
-      if (!onScreen(info)) info.scrollIntoView({block:'nearest'});
+      showActions();
     } else if (!$('dialog[open]')) {
       const stage=$(many?'#fit-collection':'#fit-stage');
       if (!onScreen(stage)) stage.scrollIntoView({block:'center'});

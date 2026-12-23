@@ -128,7 +128,7 @@
 @media (hover:hover) {
   #fit-items .fit-thumb:hover img { transform:scale(1.06) }
 }
-#fit-submit { margin-top:auto }
+#fit-submit { margin-top:auto; scroll-margin-bottom:12px }
 #fit-submit .fit-row { gap:12px }
 #fit-run,#fit-cancel { flex:1; min-height:48px }
 #fit-run .fit-icon { width:20px; height:20px }
@@ -378,6 +378,8 @@ body:has(.fit dialog[open]) { overflow:hidden }
 #fit-batch[data-region=upper]:not(.fit-before) :is(.fit-finished,.fit-original) .fit-picture > * { transform:translateY(40%) scale(1.8) }
 #fit-batch[data-region=lower]:not(.fit-before) :is(.fit-finished,.fit-original) .fit-picture > * { transform:translateY(-40%) scale(1.8) }
 #fit-batch-actions { border-top:1px solid var(--line) }
+/* Reserve the download link's height while the browser encodes the sheet. */
+#fit-batch-actions :is(#fit-instruction,#fit-crop):not([hidden]) { display:flex; align-items:center; min-height:38px }
 #fit-crop { flex-wrap:nowrap; gap:2px }
 #fit-instruction { font-size:13px; color:var(--muted); text-wrap:pretty }
 #fit-submit #fit-progress { position:static; background:none; color:var(--ink-2); transform:none; padding:9px 0 0; margin-inline:auto; gap:7px; font-size:13px; text-align:center }
@@ -504,7 +506,7 @@ body:has(.fit dialog[open]) { overflow:hidden }
 #fit-library-clear { margin-left:auto; padding-inline:8px }
 #fit-library-apply { min-width:120px }
 #fit-bag strong { white-space:nowrap }
-.fit-proof { scroll-margin-top:68px }
+.fit-proof { scroll-margin-top:8px }
 .fit-proof > #fit-submit { display:block; padding:10px 14px 12px; border-top:1px solid var(--line) }
 .fit-proof:has(> #fit-submit) #fit-batch-actions { border-radius:0 }
 .fit #fit-review { width:100%; margin-top:10px }
@@ -544,6 +546,17 @@ body:has(.fit dialog[open]) { overflow:hidden }
   .fit:lang(en) #fit-bag small { font-size:10px }
   .fit:lang(en) #fit-picks { gap:7px }
   .fit:lang(en) .fit-picked { width:29px }
+}
+/* Make room for recovery controls without covering the selected outfits. */
+@media (min-width:811px) and (max-height:1050px) {
+  .fit-many .fit-inspector:has(#fit-info:not([hidden])) #fit-items {
+    height:calc(2 * var(--tile-h) + 22px);
+  }
+}
+@media (min-width:811px) and (max-height:780px) {
+  .fit-many .fit-inspector:has(#fit-info:not([hidden])) #fit-items {
+    height:calc(var(--tile-h) + 10px);
+  }
 }
 @media (min-width:811px) and (max-height:800px) {
   .fit-many .fit-inspector { gap:8px; padding-block:12px }
