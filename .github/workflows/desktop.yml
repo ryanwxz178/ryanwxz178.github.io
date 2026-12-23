@@ -63,7 +63,7 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/registry/index
             target/release
-          key: native-gpui-2-${{ matrix.platform }}-${{ hashFiles('Cargo.lock','Cargo.toml','rust-toolchain.toml') }}
+          key: native-gpui-2-${{ matrix.platform }}-${{ hashFiles('Cargo.lock','Cargo.toml','rust-toolchain.toml', '.cargo/config.toml') }}
           restore-keys: native-gpui-2-${{ matrix.platform }}-
       - name: Audit native dependency graph and generate notices
         run: |
