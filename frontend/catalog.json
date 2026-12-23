@@ -123,6 +123,21 @@
   ],
   "entries": [
     {
+      "id": "game-anything",
+      "group": 14,
+      "label": [
+        "Game-Anything 游戏创作",
+        "Game-Anything studio"
+      ],
+      "icon": "controller",
+      "summary": [
+        "制作学习小游戏，试玩并导出项目",
+        "Make, play and export a learning game"
+      ],
+      "search": "game-anything 游戏创作 把知识点做成能玩的小游戏，导出 game-anything 项目，交给编程助手继续创作。 制作学习小游戏，试玩并导出项目 game anything gameanything hkuds agx game creator game maker educational games coding logic binary matching web html ga.json game anything game-anything游戏创作 游戏生成器 游戏创作 游戏制作 做游戏 学习游戏 寓教于乐 益智小游戏 互动教学 编程启蒙 二进制 记忆配对 词卡 课件 闯关 game-anything studio build a learning game, play it here and export a game-anything project for a coding assistant. make, play and export a learning game game anything gameanything hkuds agx game creator game maker educational games coding logic binary matching web html ga.json game anything",
+      "kind": "tool"
+    },
+    {
       "id": "try-on",
       "group": 14,
       "label": [
@@ -525,6 +540,21 @@
         "Rebuild the index to recover readable pages"
       ],
       "search": "修复 pdf 重建损坏的交叉引用表，把能读到的页面重新写成可打开的文件。 重建文件索引，找回可读页面 repair pdf fix damaged recover xref pdf repair 修复pdf pdf修复 repair pdf rebuild a damaged cross-reference table and rewrite readable pages into a file that opens. rebuild the index to recover readable pages repair pdf fix damaged recover xref pdf repair",
+      "kind": "tool"
+    },
+    {
+      "id": "photocraft",
+      "group": 1,
+      "label": [
+        "PhotoCraft 图片编辑",
+        "PhotoCraft photo editor"
+      ],
+      "icon": "photo",
+      "summary": [
+        "用图层、蒙版和笔刷修图，编辑 PSD",
+        "Edit layers, masks and PSD files"
+      ],
+      "search": "photocraft photo craft editor ps psd raw retouch image editing mask layers brush crop filter 图片编辑 照片编辑 修图 滤镜 画笔 蒙版 图层 设计 裁剪 调色",
       "kind": "tool"
     },
     {
@@ -2121,8 +2151,8 @@
         "AI workshop"
       ],
       "summary": [
-        "在线 AI 虚拟试衣，制作 3D 数字人，用 VideoLingo 翻译视频，浏览 36 条原创提示词、12 个 Skills 和 6 种 MCP 配置，制作自己的技能或本机服务。",
-        "Try on clothes, create a 3D avatar, translate videos with VideoLingo, explore 36 prompts, 12 skills and 6 MCP presets, or build custom skills and local servers."
+        "用 Game-Anything 制作学习游戏，在线 AI 虚拟试衣，制作 3D 数字人，用 VideoLingo 翻译视频，浏览 36 条原创提示词、12 个 Skills 和 6 种 MCP 配置，制作自己的技能或本机服务。",
+        "Build learning games with Game-Anything, try on clothes, create a 3D avatar, translate videos with VideoLingo, explore 36 prompts, 12 skills and 6 MCP presets, or build custom skills and local servers."
       ],
       "search": "ai"
     },
@@ -2221,6 +2251,7 @@
     "clock": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7v5.3l3.4 2\"/>",
     "code": "<path d=\"m9 8-4 4 4 4M15 8l4 4-4 4M13.5 6l-3 12\"/>",
     "colors": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 3.5v17\"/><path d=\"M12 5.5a6.5 6.5 0 0 1 0 13z\" fill=\"currentColor\" stroke=\"none\"/>",
+    "controller": "<path d=\"M7 5h10c2.4 0 3.6 2 4.2 5l1 6c.6 3.6-2.2 4.6-4.3 2.3L15.3 15H8.7l-2.6 3.3C4 20.6 1.2 19.6 1.8 16l1-6C3.4 7 4.6 5 7 5Z\"/><path d=\"M6 10h4m-2-2v4m7-1h.1m2-2h.1\"/>",
     "count": "<path d=\"M4 6h10M4 11h16M4 16h7\"/><path d=\"M17 13.5v6M20.5 12.5v6M16.5 18l5-3.5\"/>",
     "court": "<ellipse cx=\"9.5\" cy=\"9.5\" rx=\"4.2\" ry=\"6\" transform=\"rotate(-45 9.5 9.5)\"/><path d=\"m13 13 6.5 6.5\"/>",
     "crop": "<path d=\"M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14M9 15l6-6\"/>",

@@ -93,8 +93,23 @@ pub fn destination(folder: &Path, suggested: &Path) -> Option<PathBuf> {
         || name.len() > 240
         || name.is_empty()
         || name.contains(['/', '\\', ':', '\0'])
-        || name.chars().any(char::is_control)
+        || name.contains(['<', '>', '"', '|', '?', '*'])
+        || name.chars().any(|ch| {
+            ch.is_control() || matches!(ch, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+        })
         || name.ends_with(['.', ' '])
+    {
+        return None;
+    }
+    // Windows device names remain reserved with an extension, even on NTFS.
+    let base = name.split('.').next()?.trim_end().to_ascii_uppercase();
+    if matches!(
+        base.as_str(),
+        "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$"
+    ) || base
+        .strip_prefix("COM")
+        .or_else(|| base.strip_prefix("LPT"))
+        .is_some_and(|d| d.chars().count() == 1 && "0123456789¹²³".contains(d))
     {
         return None;
     }
@@ -157,6 +172,17 @@ mod tests {
         assert!(destination(&folder, Path::new(".secret")).is_none());
         assert!(destination(&folder, Path::new("photo.png.exe")).is_none());
         assert!(destination(&folder, Path::new("abc:other.txt")).is_none());
+        for name in [
+            "Nul.png",
+            "con .txt",
+            "COM3.log",
+            "lpt².png",
+            "photo\u{202e}txt.png",
+            "a?b.jpg",
+        ] {
+            assert!(destination(&folder, Path::new(name)).is_none());
+        }
+        assert!(destination(&folder, Path::new("复杂 文件名.png")).is_some());
         fs::remove_dir_all(folder).unwrap();
     }
 }

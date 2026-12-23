@@ -73,6 +73,8 @@ export function Panel({tab, active, navigate, onKey}: {
     doc.addEventListener('click', event => {
       const link = (event.target as Element)?.closest<HTMLAnchorElement>('a[href]')
       if (!link || event.defaultPrevented || link.hasAttribute('download') || link.getAttribute('href')?.startsWith('#')) return
+      // Renderer switches and retry links must reinitialize the existing editor.
+      if (tab.id === 'photocraft' && new URL(link.href).pathname === doc.location.pathname) return
       const target = targetOf(link)
       if (!target) return
       event.preventDefault()
@@ -89,7 +91,7 @@ export function Panel({tab, active, navigate, onKey}: {
     {status === 'error' ? <div className="empty">
       <h2>{tab.lang ? 'This tool could not be opened' : '工具打开失败'}</h2>
       <Button onClick={() => { setStatus('loading'); setRetry(n => n + 1) }}>{tab.lang ? 'Try again' : '重新打开'}</Button>
-    </div> : <iframe ref={frame} key={retry} src={src} title={title} data-page={tab.id} onLoad={loaded}
+    </div> : <iframe ref={frame} key={retry} src={src} title={title} data-page={tab.id} data-lang={tab.lang} onLoad={loaded}
       allow="clipboard-write; fullscreen" allowFullScreen referrerPolicy="no-referrer" />}
   </section>
 }

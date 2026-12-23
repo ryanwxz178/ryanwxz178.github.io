@@ -22,7 +22,8 @@ const initial = loadPreferences()
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)')
 
 function Workshop({prefs, patch}: {prefs: Preferences; patch: (data: Partial<Preferences>) => void}) {
-  const {message} = App.useApp()
+  const {message, modal: dialogs} = App.useApp()
+  const checkingClose = useRef(false)
   const [section, setSection] = useState<Section>('home')
   const [query, setQuery] = useState('')
   const [tabs, setTabs] = useState<Tab[]>([])
@@ -74,7 +75,47 @@ function Workshop({prefs, patch}: {prefs: Preferences; patch: (data: Partial<Pre
     if (entry?.label[lang]) navigate({id, lang, hash:''})
   }
 
-  function close(tab: Tab) {
+  // Removing an iframe bypasses the browser's normal beforeunload prompt.
+  // Ask PhotoCraft's own dirty-state handler, including tabs in the background.
+  function hasUnsavedWork(tab: Tab) {
+    if (tab.id !== 'photocraft') return false
+    const frame = document.querySelector<HTMLIFrameElement>('iframe[data-page="photocraft"][data-lang="' + tab.lang + '"]')
+    const target = frame?.contentWindow
+    return !!target && !target.dispatchEvent(new Event('beforeunload', {cancelable:true}))
+  }
+
+  function confirmClose(tab?: Tab) {
+    const quit = !tab
+    if (checkingClose.current) {
+      if (quit) send('exit', false)
+      return
+    }
+    const dirty = (tab ? [tab] : tabs).find(hasUnsavedWork)
+    if (!dirty) {
+      if (tab) remove(tab)
+      else send('exit', true)
+      return
+    }
+    checkingClose.current = true
+    setActive(keyOf(dirty))
+    setModal(null)
+    dialogs.confirm({
+      title: t('PhotoCraft 中有未保存的修改', 'Unsaved changes in PhotoCraft'),
+      content: t('关闭后无法恢复。可以先返回编辑器保存作品。', 'Closing will discard these changes. Return to the editor to save your work.'),
+      autoFocusButton: 'cancel',
+      okText: quit ? t('放弃修改并退出','Discard and quit') : t('放弃修改并关闭','Discard and close'),
+      okButtonProps: { danger:true },
+      cancelText: t('继续编辑','Keep editing'),
+      onCancel() { checkingClose.current = false; if (quit) send('exit', false) },
+      onOk() {
+        checkingClose.current = false
+        if (tab) remove(tab)
+        else send('exit', true)
+      },
+    })
+  }
+
+  function remove(tab: Tab) {
     const next = tabs.filter(other => tab !== other)
     const adjacent = next[Math.min(tabs.indexOf(tab), next.length - 1)]
     if (keyOf(tab) === active) setActive(adjacent ? keyOf(adjacent) : '')
@@ -95,9 +136,11 @@ function Workshop({prefs, patch}: {prefs: Preferences; patch: (data: Partial<Pre
   }
 
   function keydown(event: KeyboardEvent) {
-    if (modal || event.isComposing || event.defaultPrevented) return
+    if (modal || checkingClose.current || event.isComposing || event.defaultPrevented) return
     const command = isMac ? event.metaKey : event.ctrlKey
     const target = event.target as Element
+    if (current?.id === 'photocraft' && target?.ownerDocument !== document &&
+        (!command || ['d', ','].includes(event.key.toLowerCase()))) return
     const typing = !!target?.closest?.('input,textarea,select,[contenteditable],dialog')
     if ((command && event.key.toLowerCase() === 'k') || (!command && !event.altKey && !typing && event.key === '/')) {
       event.preventDefault()
@@ -114,7 +157,7 @@ function Workshop({prefs, patch}: {prefs: Preferences; patch: (data: Partial<Pre
       setActive('')
     } else if (command && event.key.toLowerCase() === 'w' && current) {
       event.preventDefault()
-      close(current)
+      confirmClose(current)
     }
   }
 
@@ -131,17 +174,21 @@ function Workshop({prefs, patch}: {prefs: Preferences; patch: (data: Partial<Pre
     const node = strip.current?.querySelector('[aria-selected="true"]')
     node?.scrollIntoView({block:'nearest', inline:'nearest'})
   }, [active, tabs.length])
+  const hasEditor = tabs.some(tab => tab.id === 'photocraft')
+  useEffect(() => { send('editor', hasEditor) }, [hasEditor])
   useEffect(() => {
     function nativeEvent(event: Event) {
       const data = (event as CustomEvent).detail
       if (data === 'downloaded') void message.success(t('已保存到下载文件夹','Saved to Downloads'))
       if (data === 'download-error') void message.error(t('无法保存，请检查下载文件夹和磁盘空间。','Could not save. Check your Downloads folder and disk space.'))
       if (data === 'preferences-error') void message.warning(t('无法保存本机设置','Could not save settings'))
+      if (data === 'website-error') void message.error(t('无法打开官网','Could not open the website'))
       if (data === 'folder-error') void message.error(t('无法打开下载文件夹','Could not open Downloads'))
       if (data === 'search') searchBox.current?.focus({cursor: 'all'})
       if (data === 'settings') setModal('settings')
       if (data === 'home') home()
-      if (data === 'close' && current) close(current)
+      if (data === 'request-exit') confirmClose()
+      if (data === 'close' && current) confirmClose(current)
     }
     window.addEventListener('workshop', nativeEvent)
     return () => window.removeEventListener('workshop', nativeEvent)
@@ -233,7 +280,7 @@ function Workshop({prefs, patch}: {prefs: Preferences; patch: (data: Partial<Pre
             <button role="tab" aria-selected={active === keyOf(tab)} onClick={() => activate(tab)} title={name}>
               <Glyph name={item.icon} /><span>{name}</span>
             </button>
-            <button className="close" onClick={() => close(tab)} aria-label={t('关闭 ','Close ') + name} title={t('关闭','Close')}><CloseOutlined/></button>
+            <button className="close" onClick={() => confirmClose(tab)} aria-label={t('关闭 ','Close ') + name} title={t('关闭','Close')}><CloseOutlined/></button>
           </div>
         })}
       </div>}
@@ -250,6 +297,8 @@ function Workshop({prefs, patch}: {prefs: Preferences; patch: (data: Partial<Pre
         <div className="about"><img src="./favicon.png" alt="" width={46} height={46}/><div>
           <strong>{t('小件工坊','Little Workshop')}</strong><span>{t('桌面版','Desktop')} {APP_VERSION} · {isMac ? 'macOS' : window.workshopPlatform === 'windows' ? 'Windows' : 'Linux'}</span>
         </div></div>
+        {window.ipc && <div className="setting-row"><span>{t('下载和版本信息','Downloads and versions')}</span>
+          <Button size="small" onClick={() => send('website')}>{t('打开官网','Visit website')}</Button></div>}
         <div className="setting-row"><label htmlFor="remember">{t('记录最近使用的工具和游戏','Remember recent tools and games')}</label>
           <Switch id="remember" checked={prefs.trackRecent} onChange={value => patch({trackRecent:value, recent: value ? prefs.recent : []})}/></div>
         <p>{t('仅在这台电脑上保存收藏、偏好和最近 20 项名称。关闭记录会清空历史。','Favorites, settings and up to 20 recent names stay on this computer. Turning history off clears it.')}</p>

@@ -35,7 +35,7 @@ def preview():
 def check(shell, out):
     shell.locator('.nav-item').first.wait_for()
     shell.screenshot(path=out/'library.png')
-    assert shell.locator('.group [data-id]').count() == 74
+    assert shell.locator('.group [data-id]').count() == 76
     assert shell.locator('.categories button').count() == 15
     quick = shell.locator('[data-set="quick"]')
     assert quick.locator('[data-id]').count() == 6
@@ -89,7 +89,7 @@ def check(shell, out):
     shell.get_by_role('button', name='语言', exact=True).click()
     shell.get_by_text('English', exact=True).click()
     shell.wait_for_selector('html[lang=en]')
-    assert shell.locator('.group [data-id]').count() == 72
+    assert shell.locator('.group [data-id]').count() == 74
     shell.reload()
     shell.wait_for_selector('html[lang=en]')
     assert shell.locator('.shell.compact').count() == 1
@@ -119,7 +119,11 @@ def sweep(page, base):
             file = ('en-' if en else '') + item['id'] + '.html'
             page.goto(base + file)
             page.locator('#main').wait_for()
-            if item['kind'] == 'tool':
+            if item['id'] == 'photocraft':
+                page.wait_for_selector('body[data-started="true"]', state='attached',timeout=60000)
+                assert page.locator('#photocraft_canvas').is_visible()
+                assert page.locator('#photocraft_stopped').is_hidden()
+            elif item['kind'] == 'tool':
                 assert page.locator('#workbench').is_visible(), file
             if item['kind'] == 'game':
                 assert page.locator('#start').is_visible(), file

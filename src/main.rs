@@ -3,7 +3,7 @@
 mod server;
 mod state;
 
-use std::{env, fs, path::PathBuf};
+use std::{cell::Cell, env, fs, path::PathBuf, rc::Rc};
 
 use anyhow::{Context as _, Result, anyhow};
 use async_channel::Sender;
@@ -22,6 +22,9 @@ const EXTERNAL: &[&str] = &[
     "https://videolingo.io/",
     "https://videolingo.io",
     "https://github.com/Huanshere/VideoLingo",
+    "https://github.com/HKUDS/Game-Anything",
+    "https://agx.cool/",
+    "https://github.com/storytold/photocraft",
     "https://github.com/liyupi/daxigua",
     "https://github.com/liyupi/yulegeyu",
 ];
@@ -31,12 +34,35 @@ const EXTERNAL: &[&str] = &[
 enum Message {
     Preferences(Preferences),
     Downloads,
+    Website,
+    Editor(bool),
+    Exit(bool),
     SelfTest(String),
 }
 
 enum Signal {
     Page(&'static str),
     TestComplete(String),
+    Exit,
+}
+
+#[derive(Clone, Default)]
+struct ExitGuard {
+    editor: Rc<Cell<bool>>,
+    requested: Rc<Cell<bool>>,
+}
+
+impl ExitGuard {
+    fn should_close(&self, sender: &Sender<Signal>) -> bool {
+        if !self.editor.get() {
+            return true;
+        }
+        if self.requested.replace(true) {
+            return false;
+        }
+        // A pending WebView acknowledgement can only confirm an OS-initiated request.
+        sender.try_send(Signal::Page("request-exit")).is_err()
+    }
 }
 
 struct Desktop {
@@ -65,7 +91,7 @@ impl Render for Desktop {
 }
 
 #[cfg(target_os = "macos")]
-fn install_mac_menu(cx: &mut App, sender: Sender<Signal>) {
+fn install_mac_menu(cx: &mut App, sender: Sender<Signal>, guard: ExitGuard) {
     use gpui_kit::{KeyBinding, Menu, MenuItem, OsAction};
     gpui_kit::actions!(
         workshop,
@@ -83,11 +109,15 @@ fn install_mac_menu(cx: &mut App, sender: Sender<Signal>) {
     let search = fire("search");
     let home = fire("home");
     let close = fire("close");
-    cx.on_action(|_: &Quit, cx| cx.quit())
-        .on_action(move |_: &Settings, _| settings())
-        .on_action(move |_: &Search, _| search())
-        .on_action(move |_: &Library, _| home())
-        .on_action(move |_: &CloseTab, _| close());
+    cx.on_action(move |_: &Quit, cx| {
+        if guard.should_close(&sender) {
+            cx.quit()
+        }
+    })
+    .on_action(move |_: &Settings, _| settings())
+    .on_action(move |_: &Search, _| search())
+    .on_action(move |_: &Library, _| home())
+    .on_action(move |_: &CloseTab, _| close());
     cx.bind_keys([
         KeyBinding::new("cmd-q", Quit, None),
         KeyBinding::new("cmd-,", Settings, None),
@@ -128,6 +158,7 @@ fn new_page(
     window: &mut Window,
     cx: &mut App,
     local: &LocalSite,
+    guard: ExitGuard,
     sender: Sender<Signal>,
     test_dir: Option<PathBuf>,
     #[cfg(target_os = "windows")] context: &mut wry::WebContext,
@@ -180,6 +211,18 @@ fn new_page(
                 Ok(Message::Preferences(value)) => {
                     if value.save(&preferences).is_err() {
                         let _ = sender.try_send(Signal::Page("preferences-error"));
+                    }
+                }
+                Ok(Message::Editor(open)) => guard.editor.set(open),
+                Ok(Message::Exit(confirm)) if guard.requested.replace(false) => {
+                    if confirm {
+                        guard.editor.set(false);
+                        let _ = sender.try_send(Signal::Exit);
+                    }
+                }
+                Ok(Message::Website) if !test => {
+                    if open::that_detached("https://ryanwxz178.github.io/#desktop").is_err() {
+                        let _ = sender.try_send(Signal::Page("website-error"));
                     }
                 }
                 Ok(Message::Downloads) if !test => {
@@ -299,8 +342,9 @@ fn main() -> Result<()> {
         gpui_kit::init(cx);
         cx.set_app_identity(APP_ID, APP_NAME);
         let (tx, rx) = async_channel::bounded::<Signal>(64);
+        let guard = ExitGuard::default();
         #[cfg(target_os = "macos")]
-        install_mac_menu(cx, tx.clone());
+        install_mac_menu(cx, tx.clone(), guard.clone());
         let preferred = size(px(1220.), px(810.));
         let available = cx.primary_display().map(|d| d.visible_bounds().size).unwrap_or(preferred);
         let fitted = size(preferred.width.min(available.width * 0.94), preferred.height.min(available.height * 0.91));
@@ -314,11 +358,14 @@ fn main() -> Result<()> {
         let reporting = test_dir.clone();
         let opening = gpui_kit::open_window(options, cx, move |window, cx| {
             window.set_window_title(APP_NAME);
+            let quit = guard.clone();
+            let exit_sender = tx.clone();
+            window.on_window_should_close(cx, move |_, _| quit.should_close(&exit_sender));
             #[cfg(target_os = "windows")]
             let mut context = wry::WebContext::new(test_dir.clone().or_else(|| state::app_data().ok()).map(|p| p.join("WebView2")));
             let site = LocalSite::start();
             let page = match &site {
-                Ok(local) => new_page(window, cx, local, tx, test_dir,
+                Ok(local) => new_page(window, cx, local, guard, tx, test_dir,
                     #[cfg(target_os = "windows")] &mut context),
                 Err(e) => Err(anyhow!("Local files unavailable: {e}")),
             };
@@ -362,6 +409,10 @@ fn main() -> Result<()> {
                             }
                         });
                     }
+                    Signal::Exit => {
+                        cx.update(|cx| cx.quit());
+                        break;
+                    }
                     Signal::TestComplete(output) => {
                         if let Some(dir) = &dir {
                             let _ = fs::write(dir.join("native-report.json"), output);
@@ -374,4 +425,20 @@ fn main() -> Result<()> {
         }).detach();
     });
     Ok(())
+}
+
+#[test]
+fn window_close_waits_for_editor_once() {
+    let guard = ExitGuard::default();
+    let (tx, rx) = async_channel::unbounded();
+    assert!(guard.should_close(&tx));
+    guard.editor.set(true);
+    assert!(!guard.should_close(&tx));
+    assert!(!guard.should_close(&tx));
+    assert!(matches!(rx.try_recv(), Ok(Signal::Page("request-exit"))));
+    assert!(rx.is_empty());
+    // Cancelling the first prompt should let the user try again.
+    guard.requested.set(false);
+    assert!(!guard.should_close(&tx));
+    assert!(matches!(rx.try_recv(), Ok(Signal::Page("request-exit"))));
 }

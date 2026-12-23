@@ -21,7 +21,7 @@ test('the complete bilingual library and public page links are embedded', () => 
   assert.equal(model.entries.filter(e=>e.kind==='game').length, 54)
   for (const lang of [0, 1]) {
     const entries = model.available(ids, lang)
-    assert.equal(entries.filter(e=>e.kind==='tool').length, lang ? 72 : 74)
+    assert.equal(entries.filter(e=>e.kind==='tool').length, lang ? 74 : 76)
     for (const entry of entries) {
       const tab = {id:entry.id,lang,hash:''}
       const file = model.pageFile(tab)

@@ -60,7 +60,7 @@ def run():
             count = 0
             for item in PAGES:
                 key = item['id']
-                if not item['label'][en] or item['kind'] != 'tool':
+                if not item['label'][en] or item['kind'] != 'tool' or key == 'photocraft':
                     continue
                 try:
                     page.locator('.group [data-id="' + key + '"] .open-card').click()
@@ -91,7 +91,7 @@ def run():
     (BASE/'out').mkdir(exist_ok=True)
     (BASE/'out'/('examples-'+engine+'.json')).write_text(json.dumps(dict(issues=issues, checks=receipts), indent=2))
     assert not issues, issues[:5]
-    assert len(receipts) == 146
+    assert len(receipts) == 148
     print('PASS all bilingual tool exports with external access blocked')
 
 

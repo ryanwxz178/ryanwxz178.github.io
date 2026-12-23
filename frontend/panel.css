@@ -16,3 +16,6 @@ html { scrollbar-width: thin; overscroll-behavior: contain; }
   body .wrap { width: calc(100% - 32px); }
   body .wrap.layout { padding-block-start: 17px; }
 }
+
+body[data-tool="photocraft"] .header .home { display:none }
+body[data-tool="photocraft"] .header .app { border-left:0; padding-left:0 }

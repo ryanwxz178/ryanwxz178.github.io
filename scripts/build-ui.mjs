@@ -12,8 +12,8 @@ const temp = join(root, '.build-' + process.pid)
 const lock = JSON.parse(readFileSync(join(root, 'site-lock.json')))
 const version = JSON.parse(readFileSync(join(root, 'package.json'))).version
 const sha = b => createHash('sha256').update(b).digest('hex')
-const assetPath = /^[a-z0-9-]+\.(?:html|png|js|css|svg|txt)$/
-const types = {js: 'text/javascript', css:'text/css', html:'text/html', png:'image/png', svg:'image/svg+xml', txt:'text/plain'}
+const assetPath = /^[a-z0-9-]+\.(?:html|png|js|css|svg|txt|bin)$/
+const types = {bin:'application/octet-stream', js: 'text/javascript', css:'text/css', html:'text/html', png:'image/png', svg:'image/svg+xml', txt:'text/plain'}
 const url = 'https://ryanwxz178.github.io/'
 const catalog = JSON.parse(readFileSync(join(root, 'frontend/catalog.json')))
 const ids = new Set(catalog.entries.map(v => v.id))
@@ -33,7 +33,9 @@ function once(s, source, target) {
 function adapt(name, bytes) {
   if (name.endsWith('.html')) {
     let html = bytes.toString('utf8').replace(/^\s*<(?:meta name="google-(?:adsense-account|site-verification)"|link rel="(?:canonical|alternate)") [^>]*>/gm, '')
-    if (!html.includes("script-src 'self';") || !html.includes("default-src 'none';") || !html.includes('Content-Security-Policy')) throw Error('Site CSP is missing')
+    const scripts = /^(en-)?photocraft\.html$/.test(name)
+      ? "script-src 'self' 'wasm-unsafe-eval';" : "script-src 'self';"
+    if (!html.includes(scripts) || !html.includes("default-src 'none';") || !html.includes('Content-Security-Policy')) throw Error('Site CSP is missing')
     html = once(html, '</head>', '<link rel="stylesheet" href="./panel.css">\n</head>')
     return Buffer.from(html)
   }
@@ -52,7 +54,7 @@ try {
     if (!assetPath.test(name) || !lstatSync(file).isFile()) throw Error('Invalid public asset ' + name)
     let bytes = readFileSync(file)
     // A Windows text checkout may expand LF. Accept only the pinned bytes.
-    if (sha(bytes) !== expected && !name.endsWith('.png')) {
+    if (sha(bytes) !== expected && !/\.(png|bin)$/.test(name)) {
       bytes = Buffer.from(bytes.toString('utf8').replace(/\r\n/g, '\n'))
     }
     if (sha(bytes) !== expected) throw Error('Public file changed: ' + name + ' (expected site commit ' + lock.commit + ')')
@@ -80,6 +82,8 @@ try {
     const info = JSON.parse(readFileSync(join(folder, 'package.json')))
     notices.push([pkg + ' ' + info.version, info.license, doc && readFileSync(join(folder, doc), 'utf8')].filter(Boolean).join('\n'))
   }
+  const editorNotices = join(temp, 'web', 'photocraft-notices-0246.txt')
+  notices.push(readFileSync(editorNotices, 'utf8'))
   const nativeNotices = join(root, 'out/native-licenses.txt')
   if (existsSync(nativeNotices)) notices.push(readFileSync(nativeNotices, 'utf8'))
   writeFileSync(join(temp, 'web', 'licenses.txt'), notices.join('\n\n----------------------------------\n\n'))
@@ -89,11 +93,13 @@ try {
   for (const name of readdirSync(join(temp, 'web')).sort()) {
     if (!assetPath.test(name)) throw Error('Unexpected output ' + name)
     const bytes = readFileSync(join(temp, 'web', name))
-    const packed = gzipSync(bytes, { level: 9 })
+    // Already-compressed editor bytes still get an outer HTTP Content-Encoding
+    // layer. Level zero avoids trying to compress incompressible input twice.
+    const packed = gzipSync(bytes, { level: name.endsWith('.bin') ? 0 : 9 })
     writeFileSync(join(temp, 'embedded', name + '.gz'), packed)
     total += packed.length
     const ext = name.split('.').at(-1)
-    const mime = types[ext] + (ext === 'png' ? '' : '; charset=utf-8')
+    const mime = types[ext] + (['png','bin'].includes(ext) ? '' : '; charset=utf-8')
     manifest.push('    ("' + name + '", "' + mime + '", include_bytes!("embedded/' + name + '.gz")),')
   }
   writeFileSync(join(temp, 'assets.rs'), '&[\n' + manifest.join('\n') + '\n]\n')
