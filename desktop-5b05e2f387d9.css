@@ -48,13 +48,51 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 /* Static Ant Design buttons follow the workshop's light and dark palette. */
 .wk-btn .anticon, .wk-btn-icon { display: inline-flex; flex: none; line-height: 1 }
-.hero .lede:has(.get-desktop) { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 12px; text-wrap: pretty }
 .get-desktop {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 32px;
-  font-size: 14px; color: var(--accent-ink); font-weight: 620; border-radius: 6px;
+  display: inline-flex; align-items: center; flex: none; gap: 7px;
+  min-height: 40px; padding-inline: 15px; border-radius: 10px; white-space: nowrap;
+  background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-1);
+  font-size: 14px; font-weight: 650; line-height: 1.2; transition: background-color .16s;
 }
-.get-desktop .wk-btn-icon { font-size: 16px }
-.get-desktop:hover, .desktop-meta a:hover { text-decoration: underline; text-underline-offset: 4px }
+.get-desktop .wk-btn-icon { font-size: 17px }
+.get-desktop:hover { background: var(--accent-hover) }
+.desktop-meta a:hover { text-decoration: underline; text-underline-offset: 4px }
+/* Leave the last action visible even when the other navigation moves into the menu. */
+.site-nav { white-space: nowrap }
+@media (min-width: 1101px) {
+  .bar { gap: clamp(24px, 20vw - 196px, 60px) }
+  .site-nav { gap: clamp(18px, 10vw - 92px, 36px) }
+}
+@media (min-width: 881px) and (max-width: 1100px) {
+  .bar { gap: 20px }
+  .brand { font-size: 18px; gap: 8px }
+  .site-nav { gap: 14px }
+  .site-nav a { font-size: 14px }
+  .top-links { gap: 12px }
+  #privacy span, .language::before { display: none }
+  .get-desktop { padding-inline: 12px; font-size: 13px }
+  .get-desktop:lang(en) .wk-btn-icon { display: none }
+}
+@media (max-width: 880px) {
+  .bar .top-links { margin-right: 0 }
+  .get-desktop { margin-left: 4px }
+}
+@media (max-width: 600px) {
+  .get-desktop { margin-left: 0; min-height: 36px; padding-inline: 10px; gap: 5px; font-size: 13px }
+  .top-links .language .icon, .top-links .language::before { display: none }
+}
+@media (max-width: 530px) {
+  .brand:lang(en) { font-size: 0; gap: 0 }
+}
+@media (max-width: 390px) {
+  .get-desktop .wk-btn-icon { display: none }
+}
+@media (max-width: 355px) {
+  .bar { padding-inline: 12px }
+  .top-links { gap: 2px }
+  #privacy, .top-links .menu-trigger { width: 32px; min-width: 32px }
+  .get-desktop { padding-inline: 7px }
+}
 #desktop {
   background: var(--raised); padding-block: clamp(28px, 3.6vw, 48px);
   border-top: 1px solid var(--line); scroll-margin-block-start: 68px;
@@ -98,7 +136,6 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   .installers { grid-template-columns: 1fr; margin-block: 16px; gap: 10px }
   .installer { padding: 14px; border-radius: 12px; gap: 12px }
   .installer-copy { font-size: 16px; gap: 3px }
-  .get-desktop { min-height: 36px }
   #desktop p { font-size: 14px }
 }
 @media (max-width: 390px) {
