@@ -2,8 +2,9 @@
 use super::*;
 pub(super) fn make(id: &str, s: &mut State) -> Option<Box<dyn Scene>> {
     Some(match id {
-        "daxigua" => Box::new(Basket::new(s)),
+        "daxigua" | "daxigua-original" => Box::new(Basket::new(s)),
         "yulegeyu" => Box::new(Reef::new(s, s.mode.saturating_sub(1))),
+        "yulegeyu-original" => Box::new(Reef::new(s, s.mode.min(3))),
         _ => return None,
     })
 }

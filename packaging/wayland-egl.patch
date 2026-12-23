@@ -1,0 +1,67 @@
+--- a/src/gles/egl.rs
++++ b/src/gles/egl.rs
+@@ -101,6 +101,7 @@
+     egl: &EglInstance,
+     display: khronos_egl::Display,
+     srgb_kind: SrgbFrameBufferKind,
++    surfaceless_wayland: bool,
+ ) -> Result<(khronos_egl::Config, bool), crate::InstanceError> {
+     //TODO: EGL_SLOW_CONFIG
+     let tiers = [
+@@ -140,6 +141,11 @@
+                 }
+             }
+         }
++        // Some Wayland drivers only expose EGL_WINDOW_BIT. A surfaceless
++        // context never creates the dummy pbuffer on these displays.
++        if surfaceless_wayland && surface_type & khronos_egl::WINDOW_BIT != 0 {
++            surface_type &= !khronos_egl::PBUFFER_BIT;
++        }
+         // Duplicate EGL attribute keys are undefined and make Mesa return no configs.
+         attributes.extend_from_slice(&[khronos_egl::SURFACE_TYPE, surface_type]);
+         // make sure the Alpha is enough to support sRGB
+@@ -418,6 +424,7 @@
+         egl: Arc<EglInstance>,
+         display: khronos_egl::Display,
+         force_gles_minor_version: wgt::Gles3MinorVersion,
++        window_kind: WindowKind,
+     ) -> Result<Self, crate::InstanceError> {
+         let version = initialize_display(&egl, display)
+             .map_err(instance_err("failed to initialize EGL display connection"))?;
+@@ -481,7 +488,15 @@
+             }
+         }
+ 
+-        let (config, supports_native_window) = choose_config(&egl, display, srgb_kind)?;
++        let surfaceless = version >= (1, 5)
++            || display_extensions.contains("EGL_KHR_surfaceless_context")
++            || cfg!(Emscripten);
++        let (config, supports_native_window) = choose_config(
++            &egl,
++            display,
++            srgb_kind,
++            surfaceless && window_kind == WindowKind::Wayland,
++        )?;
+ 
+         let supports_opengl = if version >= (1, 4) {
+             let client_apis = egl
+@@ -642,10 +657,7 @@
+ 
+         // Testing if context can be binded without surface
+         // and creating dummy pbuffer surface if not.
+-        let pbuffer = if version >= (1, 5)
+-            || display_extensions.contains("EGL_KHR_surfaceless_context")
+-            || cfg!(Emscripten)
+-        {
++        let pbuffer = if surfaceless {
+             log::debug!("\tEGL context: +surfaceless");
+             None
+         } else {
+@@ -959,6 +971,7 @@
+             egl,
+             display,
+             desc.backend_options.gl.gles_minor_version,
++            wsi_kind,
+         )?;
+ 
+         Ok(Instance {

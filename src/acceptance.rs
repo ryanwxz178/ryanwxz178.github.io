@@ -117,5 +117,5 @@ fn entire_arcade_has_localized_art_and_playable_frames() {
             assert_eq!(g.state.phase, Phase::Ready);
         }
     }
-    assert_eq!(registered, 54);
+    assert_eq!(registered, 56);
 }

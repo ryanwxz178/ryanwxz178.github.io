@@ -1,5 +1,17 @@
+param([switch]$Unsigned)
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
+if ($env:GITHUB_ACTIONS -eq 'true') {
+    $signingSecret = $env:AZURE_CLIENT_SECRET
+    Remove-Item Env:AZURE_CLIENT_SECRET -ErrorAction SilentlyContinue
+}
+if ($Unsigned -and ($env:WORKSHOP_CERT_THUMBPRINT -or $env:WORKSHOP_SIGNING_ACCOUNT -or
+    $env:WORKSHOP_SIGNING_ENDPOINT -or $env:WORKSHOP_SIGNING_PROFILE -or $env:WORKSHOP_SIGNING_SUBJECT)) {
+    throw 'Signing configuration found. Refusing to downgrade to an unsigned build.'
+}
+if (-not $Unsigned -and -not $env:WORKSHOP_CERT_THUMBPRINT) {
+    & "$PSScriptRoot\prepare-signing.ps1"
+}
 $version = (Select-String -Path Cargo.toml -Pattern '^version = "([0-9.]+)"$').Matches[0].Groups[1].Value
 New-Item -ItemType Directory -Force -Path dist | Out-Null
 python scripts/companion.py windows out/PhotoCraft
@@ -23,15 +35,33 @@ foreach ($file in @('target\release\little-workshop.exe', 'out\PhotoCraft\photoc
 
 $nsis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
 if (-not (Test-Path $nsis)) { $nsis = (Get-Command makensis.exe).Source }
-& $nsis /V3 /INPUTCHARSET UTF8 "/DVERSION=$version" packaging/workshop.nsi
-if ($LASTEXITCODE -ne 0) { throw "NSIS failed ($LASTEXITCODE)" }
-$exe = "dist\LittleWorkshop-$version-windows-x64-setup.exe"
-if (-not (Test-Path $exe)) { throw "Missing $exe" }
+$main = 'out\little-workshop.exe'
+Copy-Item -LiteralPath 'target\release\little-workshop.exe' -Destination $main -Force
+$name = "LittleWorkshop-$version-windows-x64-setup"
+$staged = "out\$name.exe"
+$exe = if ($Unsigned) { "dist\$name-unsigned.exe" } else { "dist\$name.exe" }
+$defines = @("/DVERSION=$version")
+try {
+    if ($Unsigned) {
+        Write-Warning 'Unsigned build for local testing only. Not eligible for release.'
+    } else {
+        if ($signingSecret) { $env:AZURE_CLIENT_SECRET = $signingSecret }
+        & "$PSScriptRoot\authenticode.ps1" -Path $main
+        $defines += '/DSIGN_UNINSTALLER'
+    }
+    & $nsis /V3 /INPUTCHARSET UTF8 @defines packaging/workshop.nsi
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $staged)) { throw "NSIS failed ($LASTEXITCODE)" }
+    if (-not $Unsigned) { & "$PSScriptRoot\authenticode.ps1" -Path $staged }
+    Move-Item -LiteralPath $staged -Destination $exe -Force
+} finally {
+    # Never pass the CI signing credential to an installer or to the installed app.
+    if ($env:GITHUB_ACTIONS -eq 'true') { Remove-Item Env:AZURE_CLIENT_SECRET -ErrorAction SilentlyContinue }
+}
 if ($env:GITHUB_ACTIONS -eq 'true') {
     $setup = Start-Process -FilePath $exe -ArgumentList '/S' -PassThru -Wait
     if ($setup.ExitCode -ne 0) { throw "Installer failed ($($setup.ExitCode))" }
     $installed = Join-Path $env:LOCALAPPDATA 'Programs\LittleWorkshop\little-workshop.exe'
-    if ((Get-FileHash $installed).Hash -ne (Get-FileHash 'target\release\little-workshop.exe').Hash) {
+    if ((Get-FileHash $installed).Hash -ne (Get-FileHash $main).Hash) {
         throw 'Installed EXE mismatch'
     }
     if (-not (Test-Path (Join-Path (Split-Path $installed) 'Uninstall.exe'))) { throw 'Missing uninstaller' }

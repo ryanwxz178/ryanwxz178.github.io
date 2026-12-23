@@ -5,3 +5,4 @@ pub mod tools;
 
 #[cfg(test)]
 mod acceptance;
+pub mod update;

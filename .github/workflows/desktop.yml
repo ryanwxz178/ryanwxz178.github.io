@@ -43,7 +43,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y --no-install-recommends clang cmake nasm pkg-config libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev libssl-dev libzstd-dev libasound2-dev libvulkan1 libxdo-dev libgl1-mesa-dri mesa-vulkan-drivers xvfb xauth xwayland xdg-utils dbus-x11 fonts-noto-cjk desktop-file-utils imagemagick
+          sudo apt-get install -y --no-install-recommends clang cmake nasm pkg-config libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev libssl-dev libzstd-dev libasound2-dev libvulkan1 libxdo-dev libgl1-mesa-dri mesa-vulkan-drivers xvfb xauth weston xdg-utils dbus-x11 fonts-noto-cjk desktop-file-utils imagemagick
       - name: Windows installer compiler
         if: runner.os == 'Windows'
         shell: pwsh
@@ -51,6 +51,10 @@ jobs:
           if (-not (Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) {
             choco install nsis --yes --no-progress
           }
+      - name: Test Windows signing failure handling without credentials
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: pwsh -NoProfile -NonInteractive -File tests/windows-signing.ps1
       - name: Prepare toolchain
         run: |
           rustup toolchain install 1.100.1 --profile minimal --no-self-update
@@ -80,10 +84,14 @@ jobs:
         run: |
           set -o pipefail
           python scripts/native-licenses.py 2>&1 | tee notices.log
+      - name: Prepare Wayland EGL support for Mesa
+        if: runner.os == 'Linux'
+        run: python3 scripts/linux-renderer.py
       - name: Test native tools and preferences
         run: |
           set -o pipefail
           args=()
+          if [[ "$RUNNER_OS" == Linux ]]; then args+=(--config out/linux-renderer.toml); fi
           if [[ -n "${CROSS_MAC:-}" ]]; then
             args+=(--target "$CROSS_MAC" --no-run)
             echo "Link $CROSS_MAC tests here and run them on the native signing host." >> "$GITHUB_STEP_SUMMARY"
@@ -93,6 +101,7 @@ jobs:
         run: |
           set -o pipefail
           args=()
+          if [[ "$RUNNER_OS" == Linux ]]; then args+=(--config out/linux-renderer.toml); fi
           if [[ -n "${CROSS_MAC:-}" ]]; then args+=(--target "$CROSS_MAC"); fi
           cargo build --locked --release "${args[@]}" 2>&1 | tee build-native.log
       - name: Cache native dependencies
@@ -104,10 +113,39 @@ jobs:
             ~/.cargo/registry/index
             ${{ matrix.cache || 'target/release' }}
           key: ${{ steps.cache.outputs.cache-primary-key }}
-      - name: Build and install Windows setup
-        if: runner.os == 'Windows'
+      - name: Build and install unsigned Windows test setup
+        if: runner.os == 'Windows' && vars.WORKSHOP_SIGNING_ACCOUNT == ''
         shell: pwsh
-        run: ./scripts/windows.ps1 *>&1 | Tee-Object -FilePath windows.log
+        run: ./scripts/windows.ps1 -Unsigned *>&1 | Tee-Object -FilePath windows.log
+      - name: Sign and install Windows setup
+        if: runner.os == 'Windows' && vars.WORKSHOP_SIGNING_ACCOUNT != ''
+        shell: pwsh
+        env:
+          WORKSHOP_SIGNING_ACCOUNT: ${{ vars.WORKSHOP_SIGNING_ACCOUNT }}
+          WORKSHOP_SIGNING_PROFILE: ${{ vars.WORKSHOP_SIGNING_PROFILE }}
+          WORKSHOP_SIGNING_ENDPOINT: ${{ vars.WORKSHOP_SIGNING_ENDPOINT }}
+          WORKSHOP_SIGNING_SUBJECT: ${{ vars.WORKSHOP_SIGNING_SUBJECT }}
+          AZURE_CLIENT_ID: ${{ vars.WORKSHOP_AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.WORKSHOP_AZURE_TENANT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.WORKSHOP_AZURE_CLIENT_SECRET }}
+        run: |
+          if (!$env:AZURE_CLIENT_ID -or !$env:AZURE_TENANT_ID -or !$env:AZURE_CLIENT_SECRET) {
+            throw 'Missing Artifact Signing credentials'
+          }
+          ./scripts/windows.ps1 *>&1 | Tee-Object -FilePath windows.log
+      - name: Verify Windows release signatures
+        if: runner.os == 'Windows' && vars.WORKSHOP_SIGNING_ACCOUNT != ''
+        shell: pwsh
+        env:
+          WORKSHOP_SIGNING_ACCOUNT: ${{ vars.WORKSHOP_SIGNING_ACCOUNT }}
+          WORKSHOP_SIGNING_SUBJECT: ${{ vars.WORKSHOP_SIGNING_SUBJECT }}
+        run: |
+          $installer = @(Get-ChildItem dist/*-windows-x64-setup.exe -File)
+          if ($installer.Count -ne 1) { throw 'Expected one Windows installer' }
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\LittleWorkshop'
+          foreach ($file in @($installer[0].FullName, "$app\little-workshop.exe", "$app\Uninstall.exe")) {
+            ./scripts/authenticode.ps1 -Path $file -VerifyOnly
+          }
       - name: Check installed Windows native app and PhotoCraft
         if: runner.os == 'Windows'
         shell: pwsh
@@ -127,6 +165,7 @@ jobs:
         run: |
           set -o pipefail
           bash scripts/linux.sh 2>&1 | tee linux.log
+          if dpkg-deb -f dist/*.deb Depends | grep -Ei 'xwayland|xserver-xorg|vulkan'; then exit 1; fi
           sudo apt-get install --no-install-recommends -y ./dist/*.deb
       - name: Check installed GPUI app and PhotoCraft with Mesa and X11
         if: runner.os == 'Linux'
@@ -134,6 +173,11 @@ jobs:
           set -o pipefail
           export LIBGL_ALWAYS_SOFTWARE=1
           xvfb-run -a -s "-screen 0 1366x900x24" dbus-run-session -- python3 tests/native.py /usr/bin/little-workshop 2>&1 | tee smoke.log
+      - name: Test software rendering on X11 and native Wayland without Vulkan
+        if: runner.os == 'Linux'
+        run: |
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1366x900x24" bash tests/linux-displays.sh 2>&1 | tee -a smoke.log
       - name: Build RPM, install and exercise on Fedora 44
         if: runner.os == 'Linux'
         run: |
@@ -185,7 +229,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: "!contains(github.event.head_commit.message, '[preflight]')"
         with:
-          name: LittleWorkshop-${{ matrix.platform }}
+          name: LittleWorkshop-${{ matrix.platform }}${{ runner.os == 'Windows' && vars.WORKSHOP_SIGNING_ACCOUNT == '' && '-unsigned' || '' }}
           path: dist/*
           compression-level: 1
           retention-days: 5

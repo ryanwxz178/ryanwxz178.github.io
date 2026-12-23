@@ -325,6 +325,8 @@ impl Game {
             ("gomoku", true) => &["CPU", "Local 2P"],
             ("yulegeyu", false) => &["闯关", "浅滩", "珊瑚", "深海", "星湾"],
             ("yulegeyu", true) => &["Tour", "Shore", "Reef", "Deep", "Bay"],
+            ("yulegeyu-original", false) => &["简单", "中等", "困难", "地狱", "天狱", "羊了个羊"],
+            ("yulegeyu-original", true) => &["Easy", "Medium", "Hard", "Hell", "Sky", "Yang"],
             _ => &[],
         }
     }

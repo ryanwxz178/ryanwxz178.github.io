@@ -8,7 +8,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/payload" "$work/result"
 dpkg-deb --extract "dist/LittleWorkshop-$version-linux-amd64.deb" "$work/payload"
-cp packaging/little-workshop.spec tests/native.py "$work/payload/"
+cp packaging/little-workshop.spec tests/native.py tests/linux-displays.sh "$work/payload/"
 cmp target/release/little-workshop "$work/payload/usr/bin/little-workshop"
 image=registry.fedoraproject.org/fedora@sha256:6f6a5b031b043e6fb49b8034eed2728ae6d9954bb776da574e37c9281cdf89f7
 docker run --rm -i --platform linux/amd64 --shm-size=512m \
@@ -16,11 +16,14 @@ docker run --rm -i --platform linux/amd64 --shm-size=512m \
   --env VERSION="$version" "$image" /bin/bash -seu <<'FEDORA'
 export LANG=C.UTF-8
 dnf -y --setopt=install_weak_deps=False install rpm-build coreutils-common file findutils diffutils shadow-utils \
-    util-linux dbus-daemon xorg-x11-server-Xvfb python3 mesa-vulkan-drivers mesa-dri-drivers \
+    util-linux dbus-daemon xorg-x11-server-Xvfb weston python3 \
     google-noto-sans-cjk-vf-fonts desktop-file-utils
 rpmbuild -bb --define "workshop_version $VERSION" --define '_topdir /tmp/build' /payload/little-workshop.spec
-pkg="/tmp/build/RPMS/x86_64/little-workshop-$VERSION-1.x86_64.rpm"
+packages=(/tmp/build/RPMS/x86_64/little-workshop-"$VERSION"-*.x86_64.rpm)
+[[ ${#packages[@]} == 1 && -f ${packages[0]} ]]
+pkg=${packages[0]}
 rpm -qpR "$pkg"
+if rpm -qpR "$pkg" | grep -Ei 'xorg-x11-server|vulkan'; then exit 1; fi
 dnf -y --setopt=install_weak_deps=False install "$pkg"
 cmp /payload/usr/bin/little-workshop /usr/bin/little-workshop
 desktop-file-validate /usr/share/applications/little-workshop.desktop
@@ -37,7 +40,7 @@ for attempt in {1..100}; do
   kill -0 "$pid" || { cat "$HOME/x11.log"; exit 1; }
   sleep .1
 done
-dbus-run-session -- python3 -B /payload/native.py /usr/bin/little-workshop
+bash /payload/linux-displays.sh
 TEST
 rpm -e little-workshop
 test ! -e /usr/bin/little-workshop

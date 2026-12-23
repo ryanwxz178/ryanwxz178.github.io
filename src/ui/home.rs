@@ -697,12 +697,21 @@ impl Workshop {
                 .child(toggle("game-sound",!p.muted).on_click(cx.listener(|v,_,_,cx|v.toggle_sound(cx)))))
             .child(line(self.t("精简侧栏","Compact sidebar"),self.t("使用工具或玩游戏时只显示分类图标。","Show only the category icons in a workspace."))
                 .child(toggle("compact",p.compact).on_click(cx.listener(|this,_,_,cx|{this.prefs.compact=!this.prefs.compact;this.persist(cx)}))))
+            .child(h_flex().items_center().gap_4().py_4().border_b_1().border_color(c.line)
+                .child(v_flex().flex_1().gap_1()
+                    .child(medium(15.,c.ink).child(self.t("软件更新","Software update")))
+                    .child(typeface(13.,c.sub).child(self.update_detail())))
+                .when(matches!(self.update,UpdateState::Available(_)),|d| d.child(
+                    chip("settings-update-download",self.t("下载新版本","Download update"),true,c)
+                        .on_click(cx.listener(|this,_,_,cx| this.download_available_update(cx)))))
+                .child(chip("check-update",if matches!(self.update,UpdateState::Checking){self.t("检查中…","Checking…")}else{self.t("检查更新","Check for updates")},false,c)
+                    .on_click(cx.listener(|this,_,_,cx| this.check_for_update(true,cx)))))
             .child(line(self.t("快捷键","Shortcuts"),if cfg!(target_os="macos"){
                 self.t("⌘ K 搜索      ⌘ ↩ 运行      ⌘ S 另存      ⌘ W 关闭标签页","⌘ K Search      ⌘ ↩ Run      ⌘ S Save      ⌘ W Close tab")
             }else{self.t("Ctrl K 搜索     Ctrl Enter 运行     Ctrl S 另存     Ctrl W 关闭标签页","Ctrl K Search     Ctrl Enter Run     Ctrl S Save     Ctrl W Close tab")}))
             .child(line(self.t("数据与网络","Data & network"),self.t(
-                "偏好设置和使用记录保存在本机。在线试衣和读取 GitHub 仓库会先请你确认。PhotoCraft 默认向 GitHub 检查更新，可在编辑器的常规设置中关闭。",
-                "Preferences and recents stay on this device. Online fittings and repository lookups ask first. PhotoCraft checks GitHub for updates by default. Turn this off in its General preferences.")))
+                "偏好设置和使用记录保存在本机。在线试衣和读取 GitHub 仓库会先请你确认。小件工坊启动时会读取公开更新清单，不上传个人数据。PhotoCraft 默认向 GitHub 检查更新，可在编辑器的常规设置中关闭。",
+                "Preferences and recents stay on this device. Online fittings and repository lookups ask first. Little Workshop checks a public update manifest at launch without sending personal data. PhotoCraft checks GitHub for updates by default; turn this off in its General preferences.")))
             .child(h_flex().mt_6().gap_3().child(img(self.brand.clone()).size(px(42.)))
                 .child(v_flex().flex_1().child(medium(16.,c.ink).child(format!("{}   {}",self.t("小件工坊","Little Workshop"),env!("CARGO_PKG_VERSION"))))
                     .child(typeface(12.,c.sub).child(format!("GPUI Kit   ·   PhotoCraft 0.24.6   ·   {}",std::env::consts::ARCH)))));

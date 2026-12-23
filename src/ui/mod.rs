@@ -24,6 +24,8 @@ mod play;
 mod skin;
 mod smoke;
 mod sound;
+mod update;
+use update::UpdateState;
 use editor::Editor;
 use play::Play;
 pub use skin::Art;
@@ -43,6 +45,7 @@ actions!(
         ShowSettings,
         SaveCopy,
         ToggleSound,
+        CheckUpdate,
         Process
     ]
 );
@@ -51,6 +54,7 @@ pub fn menu(l: usize, cx: &mut App) {
     cx.set_menus([
         Menu::new("小件工坊").items([
             MenuItem::action(tr(l, "设置", "Settings"), ShowSettings),
+            MenuItem::action(tr(l, "检查更新…", "Check for updates…"), CheckUpdate),
             MenuItem::separator(),
             MenuItem::action(tr(l, "退出小件工坊", "Quit Little Workshop"), Quit),
         ]),
@@ -199,6 +203,7 @@ pub struct Workshop {
     tab_offset: ScrollHandle,
     art: Arc<Image>,
     brand: Arc<Image>,
+    update: UpdateState,
 }
 impl Workshop {
     pub fn new(
@@ -227,10 +232,11 @@ impl Workshop {
         Self::watch(&search, window, cx);
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
+        let auto_update = report.is_none();
         if let Some(report) = report {
             Self::check(report, window, cx)
         }
-        Self {
+        let mut this = Self {
             prefs,
             path,
             focus,
@@ -249,7 +255,12 @@ impl Workshop {
                 ImageFormat::Png,
                 include_bytes!("../../packaging/app.png").to_vec(),
             )),
+            update: UpdateState::Idle,
+        };
+        if auto_update {
+            this.check_for_update(false, cx);
         }
+        this
     }
     fn watch(input: &Entity<InputState>, window: &mut Window, cx: &mut Context<Self>) {
         cx.subscribe_in(
@@ -463,6 +474,9 @@ impl Render for Workshop {
                 }
             }))
             .on_action(cx.listener(|v, _: &ToggleSound, _, cx| v.toggle_sound(cx)))
+            .on_action(cx.listener(|this, _: &CheckUpdate, _, cx| {
+                this.check_for_update(true, cx)
+            }))
             .on_action(cx.listener(|this, _: &Process, w, cx| {
                 if let Some(e) = this.current_editor() {
                     e.update(cx, |v, cx| v.process(false, w, cx))
@@ -493,6 +507,7 @@ impl Render for Workshop {
                     .overflow_hidden()
                     .child(self.header(w - side, c, cx))
                     .when(!self.tabs.is_empty(), |d| d.child(self.tabbar(c, cx)))
+                    .when_some(self.update_banner(c, cx), |d, banner| d.child(banner))
                     .when(!self.notice.is_empty(), |d| {
                         d.child(
                             typeface(13., c.action)

@@ -38,6 +38,8 @@ class ReleaseTests(unittest.TestCase):
         self.jobs = [dict(run_id=self.a['run'], head_sha=self.a['source'],
                           name='Build and test '+s,conclusion='success')
                      for s in ('windows-x64', 'linux-amd64', 'macos-arm64', 'macos-x64')]
+        self.signatures = dict(name='Verify Windows release signatures', conclusion='success')
+        self.jobs[0]['steps'] = [self.signatures]
         self.tag = dict(object=dict(type='commit',sha=self.a['source']))
         self.api = self.enterContext(patch.object(release, 'api'))
         self.cli = self.enterContext(patch.object(release, 'gh'))
@@ -70,6 +72,16 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             release.validate(self.a)
         self.assertFalse(Path('outputs').exists())
+        self.cli.assert_not_called()
+
+    def test_unsigned_or_ambiguous_windows_build_cannot_be_published(self):
+        for steps in ([], [dict(self.signatures, conclusion='skipped')],
+                      [dict(self.signatures, conclusion='failure')], [self.signatures] * 2):
+            jobs = [dict(self.jobs[0], steps=steps), *self.jobs[1:]]
+            self.api.side_effect = [self.build, self.tag, dict(jobs=jobs)]
+            with self.assertRaisesRegex(ValueError, 'Authenticode'):
+                release.validate(self.a)
+            self.assertFalse(Path('outputs').exists())
         self.cli.assert_not_called()
 
     def test_broken_segment(self):

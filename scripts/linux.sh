@@ -11,6 +11,7 @@ install -Dm755 target/release/little-workshop "$tree/usr/bin/little-workshop"
 photo="$tree/usr/lib/little-workshop/photocraft"
 python3 scripts/companion.py linux "$photo"
 install -Dm644 out/native-licenses.txt "$tree/usr/lib/little-workshop/native-licenses.txt"
+printf '\nLittle Workshop modifies wgpu-hal 31.0.1 to support Wayland EGL window surfaces without pbuffers.\n' >> "$tree/usr/lib/little-workshop/native-licenses.txt"
 install -Dm644 packaging/little-workshop.desktop "$tree/usr/share/applications/little-workshop.desktop"
 for size in 32 48 64 128 256 512; do
   dir="$tree/usr/share/icons/hicolor/${size}x${size}/apps"
@@ -23,18 +24,20 @@ deps=$(cd "$root" && dpkg-shlibdeps -O -e"$tree/usr/bin/little-workshop" -e"$pho
 test -n "$deps"
 cat > "$tree/DEBIAN/control" <<EOF
 Package: little-workshop
-Version: $version
+Version: $version-2
 Architecture: amd64
 Maintainer: Little Workshop <ryanwxz178@users.noreply.github.com>
 Section: utils
 Priority: optional
 Installed-Size: $(du -sk "$tree/usr" | cut -f1)
 Homepage: https://ryanwxz178.github.io/
-Depends: $deps, libvulkan1, xwayland | xserver-xorg-core, xdg-desktop-portal, xdg-utils, libxkbcommon-x11-0, libx11-xcb1, libegl1, libgl1, libxcursor1, libxrandr2, libxi6, libxinerama1, libxfixes3, libwayland-client0, libwayland-cursor0, libwayland-egl1, libfontconfig1
-Recommends: fonts-noto-cjk, mesa-vulkan-drivers, xdg-desktop-portal-gtk
+Depends: $deps, xdg-desktop-portal, xdg-utils, libx11-xcb1, libegl1, libegl-mesa0, libgl1, libgl1-mesa-dri, libgles2, libxcursor1, libxrandr2, libxi6, libxinerama1, libxfixes3, libwayland-client0, libwayland-cursor0, libwayland-egl1, libfontconfig1
+Recommends: fonts-noto-cjk, xdg-desktop-portal-gtk
+Suggests: libvulkan1, mesa-vulkan-drivers
 Description: Little Workshop - local document, media and text tools
  Bilingual utility desktop with a searchable library, favorites and arcade.
  Includes a native GPUI Kit interface and a local PhotoCraft image editor.
+ Runs on Wayland or X11 with Vulkan or OpenGL, including Mesa software rendering.
 EOF
 deb="dist/LittleWorkshop-$version-linux-amd64.deb"
 dpkg-deb -Zxz -z5 --threads-max=2 --root-owner-group --build "$tree" "$deb"

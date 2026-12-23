@@ -2125,6 +2125,38 @@
       ],
       "search": "2d fleet tide squadron action 海战 海盗 船 naval cannon pirate 2d fleet tide squadron action naval cannon pirate",
       "dimension": 2
+    },
+    {
+      "id": "yulegeyu-original",
+      "kind": "game",
+      "group": -1,
+      "icon": "game",
+      "label": [
+        "鱼了个鱼",
+        "YuLeGeYu"
+      ],
+      "summary": [
+        "纯前端三消小游戏，含六档预设难度、自定义关卡和图案，道具可以无限使用。",
+        "A pure-frontend tile-matching game with six presets, custom boards and tiles, plus unlimited tools."
+      ],
+      "search": "2d yulegeyu-original yulegeyu puzzles 鱼了个鱼 yulegeyu 三消 叠层 消除 动物 六档难度 自定义 无限道具 羊了个羊 tile match triple layer shuffle 2d yulegeyu-original yulegeyu puzzles yulegeyu tile match triple layer shuffle",
+      "dimension": 2
+    },
+    {
+      "id": "daxigua-original",
+      "kind": "game",
+      "group": -1,
+      "icon": "game",
+      "label": [
+        "合成大西瓜",
+        "DaXiGua"
+      ],
+      "summary": [
+        "把相同的水果碰在一起，沿果谱合成一颗大西瓜。",
+        "Drop matching fruit together and grow a watermelon along the fruit ladder."
+      ],
+      "search": "2d daxigua-original daxigua puzzles 合成大西瓜 daxigua 大西瓜 水果 合成 碰撞 物理 掉落 休闲 叠叠乐 watermelon merge drop physics 2d daxigua-original daxigua puzzles daxigua watermelon merge drop physics",
+      "dimension": 2
     }
   ],
   "picks": [

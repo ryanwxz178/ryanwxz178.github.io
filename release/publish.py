@@ -60,6 +60,10 @@ def validate(approved):
     require({j['name'] for j in jobs if j['conclusion'] == 'success'} ==
             {f'Build and test {system}' for system in ('windows-x64', 'macos-arm64', 'macos-x64', 'linux-amd64')},
             'The four platforms have not passed')
+    windows = next(j for j in jobs if j['name'] == 'Build and test windows-x64')
+    signatures = [step['conclusion'] for step in windows.get('steps', [])
+                  if step['name'] == 'Verify Windows release signatures']
+    require(signatures == ['success'], 'Missing or failed Windows Authenticode verification')
     with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='ascii') as output:
         for key in ('run', 'transfer'):
             print(f'{key}={approved[key]}', file=output)

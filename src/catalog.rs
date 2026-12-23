@@ -141,9 +141,9 @@ mod tests {
     #[test]
     fn complete_and_unique() {
         let ids: std::collections::HashSet<_> = CATALOG.entries.iter().map(|e| &e.id).collect();
-        assert_eq!(ids.len(), 130);
+        assert_eq!(ids.len(), 132);
         assert_eq!(FORMS.len(), 76);
-        assert_eq!(CATALOG.entries.iter().filter(|e| e.game()).count(), 54);
+        assert_eq!(CATALOG.entries.iter().filter(|e| e.game()).count(), 56);
         assert_eq!(
             CATALOG
                 .entries

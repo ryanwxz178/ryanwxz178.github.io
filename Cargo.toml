@@ -1,6 +1,6 @@
 [package]
 name = "little-workshop"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2024"
 rust-version = "1.100"
 publish = false
@@ -27,6 +27,7 @@ html-escape = "0.2"
 image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "tiff", "ico"] }
 lopdf = { version = "0.39", default-features = false }
 md-5 = "0.10"
+open = "5"
 mp4 = "0.14"
 openh264 = "0.9"
 percent-encoding = "2"

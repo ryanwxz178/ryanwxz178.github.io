@@ -4,9 +4,12 @@ Unicode true
 !include "LogicLib.nsh"
 
 Name "小件工坊 · Little Workshop"
-OutFile "..\dist\LittleWorkshop-${VERSION}-windows-x64-setup.exe"
+OutFile "..\out\LittleWorkshop-${VERSION}-windows-x64-setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\LittleWorkshop"
 RequestExecutionLevel user
+!ifdef SIGN_UNINSTALLER
+  !uninstfinalize 'pwsh.exe -NoProfile -NonInteractive -File "..\scripts\authenticode.ps1" -Path "%1"' = 0
+!endif
 SetCompressor /SOLID lzma
 ManifestDPIAware true
 VIProductVersion "${VERSION}.0"
@@ -49,7 +52,7 @@ FunctionEnd
 Section
   SetRegView 64
   SetOutPath "$INSTDIR"
-  File "..\target\release\little-workshop.exe"
+  File "..\out\little-workshop.exe"
   File "..\out\native-licenses.txt"
   SetOutPath "$INSTDIR\PhotoCraft"
   File "..\out\PhotoCraft\*"
