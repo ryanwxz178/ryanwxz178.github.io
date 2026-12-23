@@ -99,7 +99,7 @@ window.AIKIT = ({$, fail, line, area, count, pick, check, drop, plain, zipStore,
     select.closest('.field').after(info);
     const change=()=>{
       const item=choose(items,select.value);
-      info.replaceChildren(el('strong','',item.title),el('p','',item.brief));
+      info.replaceChildren(el('p','',item.brief));
       onSelect(item,info);
     };
     select.addEventListener('change',change);
@@ -126,9 +126,11 @@ window.AIKIT = ({$, fail, line, area, count, pick, check, drop, plain, zipStore,
       };
       let previousSample;
       intro('recipe',prompts,(p,info)=>{
-        info.append(el('p','ai-method',p.method),
-          button('ai-next',t('填入这条样例','Load this example'),()=>{ $('#task').value=p.sample;reset(); }),
-          go('skill-builder',p.id,t('把模板转成 Skill','Template to skill')));
+        const method = el('details','ai-method');
+        method.append(el('summary','',t('查看模板内容','View template')), el('p','',p.method));
+        info.append(method,
+          button('ai-next',t('填入样例','Load example'),()=>{ $('#task').value=p.sample;reset(); }),
+          go('skill-builder',p.id,t('转为 Skill','Create skill')));
         if ($('#task').value===previousSample) $('#task').value=p.sample;
         previousSample=$('#task').placeholder=p.sample;
       });

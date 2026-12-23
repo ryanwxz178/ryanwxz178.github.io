@@ -2663,8 +2663,8 @@ SPECS['pdf-compress'] = {
   files: {mb: 80},
   form: () => [
     drop(CHOOSE, '.pdf', A_PDF),
-    pick('level', ['压缩强度', 'How hard'], [['light', '轻：图片最长边 2400 像素，画质 82', 'Light: longest side 2,400 px, quality 82'],
-      ['medium', '中：图片最长边 1600 像素，画质 72', 'Medium: longest side 1,600 px, quality 72'], ['strong', '强：图片最长边 1200 像素，画质 58', 'Strong: longest side 1,200 px, quality 58']], 'medium')
+    pick('level', ['压缩强度（长边 · 画质）', 'Compression (long edge · quality)'], [['light', '轻 · 2400 px · 82', 'Light · 2,400 px · 82'],
+      ['medium', '中 · 1600 px · 72', 'Medium · 1,600 px · 72'], ['strong', '强 · 1200 px · 58', 'Strong · 1,200 px · 58']], 'medium')
   ],
   sample: () => ({values: {level: 'medium'}, file: async () => sampleFile(await photoPDF(), '样例-照片.pdf', 'sample-photo.pdf')}),
   run: (v, state) => guarded(async () => {
@@ -2725,7 +2725,7 @@ SPECS['pdf-watermark'] = {
   form: () => [
     drop(CHOOSE, '.pdf', A_PDF),
     line('text', ['水印文字', 'Watermark text'], tr('内部资料', 'Internal use only'), false),
-    pick('mode', ['铺法', 'Layout'], [['tile', '铺满整页', 'Tiled over the page'], ['center', '页面中间一个', 'One in the middle of the page']], 'tile'),
+    pick('mode', ['铺法', 'Layout'], [['tile', '铺满整页', 'Tiled over the page'], ['center', '页面中间一个', 'Centre of page']], 'tile'),
     count('opacity', ['不透明度（%）', 'Opacity (%)'], 20, 5, 100),
     count('angle', ['倾斜角度', 'Angle (degrees)'], 30, -90, 90),
     count('size', ['字号', 'Text size'], 32, 8, 200),

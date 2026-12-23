@@ -1,14 +1,5 @@
 'use strict'
 
-if (typeof document !== 'undefined' && document.body.dataset.tool === 'court') {
-  // On phones the directory starts folded, so the tool comes first and the list stays one tap away.
-  const menu = document.querySelector('.side-menu')
-  const narrow = matchMedia('(max-width: 900px)')
-  const fold = () => { menu.open = !narrow.matches }
-  narrow.addEventListener('change', fold)
-  fold()
-}
-
 // Keep rotation and per-cent allocation aligned with products/miniapp/rotation.js.
 // 费用以整数分处理。最大余数法保证每笔费用分完，合计恰好等于账单。
 function allocate(total, minutes) {

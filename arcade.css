@@ -6,7 +6,7 @@
 .arcade-title h1 { font-size:clamp(28px,3.4vw,44px); letter-spacing:-.045em; line-height:1.25 }
 .arcade-title button { font-size:14px; min-height:42px; gap:10px }
 .arcade-title .icon { width:18px; color:var(--accent) }
-.marquee { position:relative; display:flex; align-items:center; isolation:isolate; min-height:clamp(308px,29vw,365px); border-radius:26px; overflow:hidden; color:#fff; background:#182731 }
+.marquee { position:relative; display:flex; align-items:center; isolation:isolate; min-height:clamp(308px,29vw,365px); border-radius:20px; overflow:hidden; color:#fff; background:#182731 }
 #showreel { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 60%; z-index:-2 }
 .marquee:after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#101324e8 0%,#151527bd 22%,#191a2933 57%,transparent 90%),linear-gradient(0deg,#0b13273b,transparent 35%) }
 .lead-game { margin:34px clamp(26px,4vw,58px); max-width:min(365px,44%) }
@@ -30,7 +30,7 @@
 .game-card div { position:relative; grid-column:1/-1; border-radius:16px; overflow:hidden; align-self:start; background:var(--sunken) }
 .game-card canvas { display:block; width:100%; transition:transform .3s }
 .game-card i { display:grid; place-items:center; position:absolute; width:42px; height:42px; padding-left:2px; bottom:12px; right:12px; background:#fffdf8; border-radius:50%; color:#201d2e; font-style:normal; transform:translateY(65px); transition:transform .22s }
-.game-card:hover canvas,.game-card:focus-visible canvas { transform:scale(1.055) }
+.game-card:hover canvas,.game-card:focus-visible canvas { transform:scale(1.035) }
 .game-card:hover i,.game-card:focus-visible i { transform:none }
 .game-card h2 { margin:0 0 0 2px; font-size:18px; letter-spacing:-.02em; line-height:1.25 }
 .game-card > span { font-size:13px; color:var(--muted) }
@@ -42,8 +42,9 @@
 .game-bar { padding:13px 18px; gap:8px }
 .game-bar h1 { font-size:clamp(18px,2.3vw,25px); line-height:1.25; letter-spacing:-.03em }
 .game-menu { gap:4px }
-.game-menu button { padding:7px 12px; min-height:38px; font-size:14px; color:var(--ink-2); border-radius:8px; white-space:nowrap; font-weight:570 }
+.game-menu button { padding:7px 12px; min-height:40px; font-size:14px; color:var(--ink-2); border-radius:8px; white-space:nowrap; font-weight:570 }
 .game-menu button:disabled { cursor:default }
+.genre button, .game-menu button { transition: background-color .16s, color .16s }
 .game-menu [aria-pressed=true] { color:var(--accent-ink); background:var(--tint) }
 #wide { font-size:21px; line-height:1; padding-inline:8px }
 .meters { margin:0; background:#192433; color:white; display:flex; justify-content:space-evenly; min-height:43px; align-items:center }
@@ -71,10 +72,10 @@
 .pads button[data-key=X],.pads button[data-key=H],.pads button[data-key=E] { font-size:16px; flex:1.6; max-width:175px }
 .pads button[data-key=X] { background:var(--tint); color:var(--accent-ink) }
 .pads button.pressed,.pads button:active { transform:translateY(2px); box-shadow:none; background:var(--ink); color:var(--surface) }
-.guide-game h2 { margin:23px 0 7px; font-size:18px }
+.guide-game h2 { margin:21px 0 6px; font-size:17px; font-weight:630 }
 .guide-game h2:first-child { margin-top:12px }
 .guide-game p { line-height:1.76; color:var(--ink-2); text-wrap:pretty; margin:0 0 10px }
-.guide-game p.game-tip { margin:16px 0; padding:12px 15px; font-size:14px; border-radius:12px; background:var(--tint); color:var(--accent-ink) }
+.guide-game p.game-tip { margin:15px 0; padding:3px 0 3px 13px; font-size:14px; border-left:3px solid var(--flame); color:var(--ink-2) }
 .guide-game p.game-tip+p { font-size:13px; color:var(--muted) }
 .guide-game a { display:flex; justify-content:space-between; font-weight:550; padding:11px 0; border-top:1px solid var(--line) }
 body:has(.enlarged) { overflow:hidden }
@@ -109,7 +110,7 @@ body:has(.enlarged) { overflow:hidden }
   .game-card > span { font-size:12px }
   .game-bar { padding:9px 10px; flex-wrap:wrap }
   .game-menu { gap:1px; margin-left:auto }
-  .game-menu button { padding:7px 8px; font-size:13px }
+  .game-menu button { padding:8px; font-size:13px; min-width:38px }
   .meters { padding:7px 0 }
   .meters div { flex-direction:column; gap:3px }
   .meters dt { font-size:12px }
@@ -118,7 +119,7 @@ body:has(.enlarged) { overflow:hidden }
   .pads button[data-key] { min-height:46px }
   .pads button:is([data-key=X],[data-key=E],[data-key=H]) { font-size:14px; flex-grow:1.4 }
   .crumb { margin:13px 0 }
-  .cabinet { margin-inline:-10px; border-radius:15px }
+  .cabinet { border-radius:15px }
   .cabinet.enlarged { margin:0 }
   #start { min-height:41px; font-size:15px }
   #curtain { gap:10px }

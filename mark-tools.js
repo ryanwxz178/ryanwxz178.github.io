@@ -1206,17 +1206,10 @@ function outline(editor, w, h) {
 // the rectangle is being dragged, and with the rectangle drawn over it.
 function draw(editor, quick) {
   clearTimeout(editor.timer);
-  const [w, h] = fit(editor), source = editor.image || editor.video;
-  if (!source || !editor.width) {
-    // Nothing is loaded: an empty frame that says what to do.
-    editor.x.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--sunken').trim() || '#eee';
-    editor.x.fillRect(0, 0, w, h);
-    editor.x.fillStyle = '#777';
-    editor.x.font = `${Math.max(14, w / 40)}px system-ui, sans-serif`;
-    editor.x.textAlign = 'center';
-    editor.x.fillText(tr('选择文件后，在这里框住水印', 'Choose a file, then draw a box over the watermark here'), w / 2, h / 2);
-    return;
-  }
+  const source = editor.image || editor.video;
+  editor.box.hidden = !source || !editor.width;
+  if (editor.box.hidden) return;
+  const [w, h] = fit(editor);
   editor.x.drawImage(source, 0, 0, w, h);
   if (editor.rect && !quick && !$('#original').checked)
     clearOnCanvas(editor, w, h, {...optionsNow(), video: editor.kind === 'video'});
@@ -1408,14 +1401,14 @@ const RECTANGLE = () => [
 // mark with the picture around them. The tolerance says how faint a pixel may be and still count as the
 // mark; with the whole rectangle chosen it is not used.
 const HOW = (video = false) => [
-  pick('method', ['去除方式', 'How to take it out'], [['restore', '还原：颜色统一的半透明水印', 'Restore: a see-through mark of one colour'],
-    ['fill', '修补：用周围画面盖平', 'Fill: cover it with the picture around it']], 'restore'),
-  pick('side', ['水印深浅', 'Shade of the mark'], [['auto', '自动判断', 'Found automatically'], ['light', '浅色', 'Light'], ['dark', '深色', 'Dark']], 'auto'),
-  count('strength', ['水印不透明度（%）', 'How opaque the mark is (%)'], 50, 10, 90),
+  pick('method', ['去除方式', 'Method'], [['restore', '还原半透明单色水印', 'Restore translucent logo'],
+    ['fill', '用周围画面修补', 'Fill from surroundings']], 'restore'),
+  pick('side', ['水印深浅', 'Shade of the mark'], [['auto', '自动判断', 'Automatic'], ['light', '浅色', 'Light'], ['dark', '深色', 'Dark']], 'auto'),
+  count('strength', ['水印不透明度（%）', 'Opacity (%)'], 50, 10, 90),
   count('tolerance', ['容差（%）', 'Tolerance (%)'], 100, 10, 100),
   check('whole', video ? ['用「修补」覆盖整个选框', 'Use Fill on the entire rectangle'] :
-    ['处理整个选框，而不只是水印的笔画', 'Work on the whole rectangle, not only the strokes of the mark']),
-  check('original', ['暂时显示原图', 'Show the original for now'])
+    ['处理整个选框', 'Process entire selection']),
+  check('original', ['暂时显示原图', 'Show original'])
 ];
 
 // The rectangle the form names, checked against the picture, or a message saying what is missing.

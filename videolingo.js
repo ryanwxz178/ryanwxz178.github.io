@@ -9,7 +9,7 @@ window.VIDEOLINGO = ({$, tr:t, fail, text, busy, reset, zipStore, area, pick, ch
   const fileLimit = 3 * MB;
   const button = (label, onclick) => Object.assign(text('button',label), {type:'button', onclick});
   const hint = value => Object.assign(text('p',value),{className:'ai-hint'});
-  const runLabel = ['生成本机任务包','Prepare task ZIP'];
+  const runLabel = ['生成任务包','Prepare task ZIP'];
   const steps = [
     t('在 VideoLingo 中配置翻译模型和配音服务。语言选择会写入它的 config.yaml。',
       'Configure translation and voice services in VideoLingo. It saves your language choices to config.yaml.'),
@@ -160,9 +160,9 @@ window.VIDEOLINGO = ({$, tr:t, fail, text, busy, reset, zipStore, area, pick, ch
       element.hidden = element.classList.contains('vl-merge') !== merging;
     }
     $('#vlNote').textContent = merging ?
-      t('导入两份时间码一致的 UTF-8 字幕，每份最多 3 MB。也可以粘贴后编辑。','Use two UTF-8 tracks with matching times, up to 3 MB each. Paste or edit them below.') :
-      t('需先安装 VideoLingo 并配置模型和语音服务。在电脑上运行任务包后选择视频。',
-        'Install VideoLingo and configure translation and voice services first. Run the downloaded task to choose a video on your computer.');
+      t('导入或粘贴时间码一致的 UTF-8 字幕，每份最多 3 MB。','Use two UTF-8 tracks with matching times, up to 3 MB each.') :
+      t('需先安装 VideoLingo 并配置模型。',
+        'Set up VideoLingo and its providers first.');
     $('.run').textContent = merging ? t('合并并预览','Merge and preview') : t(...runLabel);
   }
   return {videolingo:{
@@ -170,7 +170,7 @@ window.VIDEOLINGO = ({$, tr:t, fail, text, busy, reset, zipStore, area, pick, ch
     form:()=>[
       pick('sourceLanguage',['原声语言','Source language'],[['auto','自动识别','Detect automatically'],...languages],'auto'),
       pick('targetLanguage',['目标语言','Target language'],languages,t('zh','en')),
-      check('dubbing',['同时生成 AI 配音视频','Also generate an AI-dubbed video'],true),
+      check('dubbing',['生成 AI 配音视频','Include AI dubbing'],true),
       area('original',['原文字幕','Source SRT'],'',6), area('translation',['译文字幕','Translation SRT'],'',6),
       pick('order',['字幕顺序','Line order'],[['source','原文在上','Original first'],['translation','译文在上','Translation first']],'source'),
       pick('format',['导出格式','Output format'],[['srt','SRT','SRT'],['vtt','WebVTT','WebVTT']],'srt')
@@ -180,12 +180,15 @@ window.VIDEOLINGO = ({$, tr:t, fail, text, busy, reset, zipStore, area, pick, ch
       switches.className = 'vl-modes';
       switches.setAttribute('role','group');
       switches.setAttribute('aria-label',t('处理方式','Workflow'));
-      const local = button(t('本机翻译与配音','Local translation'),()=>show(false));
-      const pair = button(t('合并双语字幕','Merge subtitles'),()=>show(true));
+      const local = button(t('本机翻译与配音','Translate'),()=>show(false));
+      const pair = button(t('合并字幕','Merge SRT'),()=>show(true));
       local.id='vlLocal';
       pair.id='vlMerge';
       switches.append(local,pair);
-      $('#inputs').prepend(switches, Object.assign(hint(''),{id:'vlNote'}));
+      const toolbar = text('div','');
+      toolbar.className = 'vl-toolbar';
+      toolbar.append(switches, $('.heading-actions'));
+      $('#inputs').prepend(toolbar, Object.assign(hint(''),{id:'vlNote'}));
       for (const id of ['original','translation','format','order']) $('#'+id).closest('.field').classList.add('vl-merge');
       addImport('original');
       addImport('translation');

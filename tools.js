@@ -77,6 +77,13 @@ if (page === 'home') {
   };
   find.onfocus = () => find.form.scrollIntoView({block:'nearest'});
   find.oninput = filter;
+  find.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    if (find.value) { find.value = ''; filter(); }
+    else if (category !== 'all') choose(chips[0]);
+    showCategories(false);
+  });
   find.form.onsubmit = event => {
     event.preventDefault();
     filter();
@@ -95,7 +102,7 @@ if (page === 'home') {
     $('.catalog').classList.toggle('as-list', button.dataset.view === 'list');
   };
   document.addEventListener('keydown', event => {
-    if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !$('#about').open && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
+    if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !$('dialog[open]') && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
       event.preventDefault();
       find.focus();
       find.select();
@@ -116,6 +123,21 @@ if (page === 'home') {
   show();
   return;
 }
+const topics = [...document.querySelectorAll('.reading nav a')];
+if (topics.length) {
+  const targets = topics.map(a => document.getElementById(a.hash.slice(1)));
+  const syncTopic = () => {
+    const active = targets.filter(node => node.getBoundingClientRect().top <= 116).length - 1;
+    const end = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const selected = end ? topics.length - 1 : Math.max(0, active);
+    topics.forEach((a,i) => {
+      if (i === selected) a.setAttribute('aria-current','location');
+      else a.removeAttribute('aria-current');
+    });
+  };
+  syncTopic();
+  addEventListener('scroll', syncTopic, {passive:true});
+}
 if (!$('#workbench')) return; // About, contact and policy pages carry no tool.
 const menu = $('.side-menu');
 if (menu) {
@@ -128,14 +150,13 @@ if (menu) {
 }
 if ($('#navFind')) {
   const find = $('#navFind'), sections = [...document.querySelectorAll('.side-list section')];
-  const current = $('.side-list [aria-current]');
   const scroller = $('.layout > nav');
-  if (current && menu.open && current.offsetTop + current.offsetHeight > scroller.clientHeight) {
-    scroller.scrollTop = current.offsetTop - scroller.clientHeight / 2;
-  }
-  find.oninput = () => {
+  let beforeSearch;
+  const search = () => {
     const words = find.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    for (const section of sections) {
+    // Searching temporarily opens matching groups. Clearing restores the user's own choices.
+    if (words.length && !beforeSearch) beforeSearch = sections.map(s => s.querySelector('details').open);
+    sections.forEach((section, i) => {
       let shown = 0;
       for (const link of section.querySelectorAll('a')) {
         const hit = words.every(word => link.dataset.search.includes(word));
@@ -143,20 +164,51 @@ if ($('#navFind')) {
         if (hit) shown++;
       }
       section.hidden = !shown;
-    }
+      if (beforeSearch) section.querySelector('details').open = words.length ? !!shown : beforeSearch[i];
+    });
+    if (!words.length) beforeSearch = null;
     $('#navEmpty').hidden = sections.some(section => !section.hidden);
     scroller.scrollTop = $('.side-list').scrollTop = 0;
   };
+  find.oninput = search;
+  find.onkeydown = event => {
+    if (event.key === 'Escape' && find.value) {
+      event.preventDefault();
+      event.stopPropagation();
+      find.value = '';
+      search();
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      $('.side-list details[open] a:not([hidden])')?.focus();
+    }
+  };
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || $('dialog[open], .map-expanded')) return;
+    if (event.key === '/' && !event.target.closest('input,textarea,select,[contenteditable]')) {
+      event.preventDefault();
+      menu.open = true;
+      find.focus();
+      find.select();
+    } else if (event.key === 'Escape' && menu.contains(event.target) && matchMedia('(max-width: 900px)').matches) {
+      menu.open = false;
+      menu.querySelector('summary').focus();
+    }
+  });
 }
 if ($('#copyLink')) {
   if (!/^https?:$/.test(location.protocol)) $('#copyLink').hidden = true;
+  let timer;
   $('#copyLink').onclick = async () => {
+    const state = $('#copyState');
+    clearTimeout(timer);
     try {
       await navigator.clipboard.writeText(location.origin + location.pathname);
-      $('#copyState').textContent = tr('已复制，不含文件或参数。', 'Copied without files or parameters.');
-    } catch { $('#copyState').textContent = tr('请复制地址栏中的链接。', 'Copy the URL from your address bar.'); }
+      state.textContent = tr('链接已复制', 'Link copied');
+    } catch { state.textContent = tr('请复制地址栏中的链接', 'Copy the URL from your address bar'); }
+    timer = setTimeout(() => state.textContent = '', 3200);
   };
 }
+if (page === 'court') return; // The court has its own form and calculations.
 const text = (tag, value) => Object.assign(document.createElement(tag), { textContent: value });
 const fail = message => { throw new Error(message); };
 const MB = 1024 ** 2;
@@ -1348,7 +1400,7 @@ function fromBase64(source) {
   catch { fail(tr('内容不是完整的 Base64。', 'This is not complete Base64.')); }
 }
 const BASE64_MODES = [['encode', '文本编码为 Base64', 'Encode text as Base64'], ['decode', 'Base64 解码为文本', 'Decode Base64 to text'],
-  ['file', '文件转成 Base64 数据地址', 'Turn a file into a Base64 data address'], ['restore', 'Base64 还原为文件', 'Restore Base64 to a file']];
+  ['file', '文件转成 Base64 数据地址', 'File to Base64 data URL'], ['restore', 'Base64 还原为文件', 'Restore Base64 to a file']];
 const FILE_TYPES = {'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg',
   'application/pdf': 'pdf', 'text/plain': 'txt', 'application/json': 'json', 'text/csv': 'csv', 'application/zip': 'zip'};
 simple['base64'] = {
@@ -1393,8 +1445,8 @@ simple['base64'] = {
   }
 };
 
-const URL_MODES = [['component', '编码：整个值都编码，适合单个参数', 'Encode: the whole value, for one parameter'],
-  ['uri', '编码：保留网址的结构', 'Encode: keep the URL structure'], ['decode', '解码', 'Decode'], ['parse', '解析网址', 'Parse a URL']];
+const URL_MODES = [['component', '编码单个参数', 'Encode one parameter'],
+  ['uri', '编码完整网址', 'Encode a full URL'], ['decode', '解码', 'Decode'], ['parse', '解析网址', 'Parse a URL']];
 simple['url-codec'] = {
   action: ['开始转换', 'Convert'],
   form: () => [
@@ -1434,7 +1486,7 @@ simple['url-codec'] = {
 simple['html-entities'] = {
   action: ['开始转换', 'Convert'],
   form: () => [
-    pick('mode', ['操作', 'Action'], [['encode', '编码：字符转成实体', 'Encode: characters to entities'], ['decode', '解码：实体还原成字符', 'Decode: entities to characters']], 'encode'),
+    pick('mode', ['操作', 'Action'], [['encode', '字符转实体', 'Encode characters'], ['decode', '实体转字符', 'Decode entities']], 'encode'),
     check('all', ['把中文、重音字母等所有非 ASCII 字符也写成数字实体', 'Also write every non-ASCII character as a numeric entity']),
     area('text', ['文本或 HTML 片段', 'Text or HTML fragment'], '', 7)
   ],
@@ -1573,7 +1625,7 @@ simple['json-format'] = {
   action: ['开始处理', 'Process'],
   form: () => [
     pick('mode', ['操作', 'Action'], [['format', '格式化', 'Format'], ['minify', '压缩成一行', 'Minify'], ['sort', '键按字母排序后格式化', 'Sort keys, then format'],
-      ['quote', '转为字符串（可以放进另一段 JSON）', 'Quote as a string value'], ['unquote', '把字符串还原成 JSON', 'Unquote a string back to JSON']], 'format'),
+      ['quote', '转为 JSON 字符串', 'Quote as a string value'], ['unquote', '把字符串还原成 JSON', 'Unquote JSON string']], 'format'),
     pick('indent', ['缩进', 'Indentation'], [['2', '2 个空格', '2 spaces'], ['4', '4 个空格', '4 spaces'], ['t', '制表符', 'Tab']], '2'),
     area('json', ['JSON', 'JSON'], '', 10)
   ],
@@ -1646,7 +1698,7 @@ function randomText(alphabet, length) {
 simple['random-id'] = {
   action: ['生成', 'Generate'],
   form: () => [
-    pick('kind', ['类型', 'Kind'], [['uuid', 'UUID（第 4 版）', 'UUID (version 4)'], ['short', '短 ID（62 个字母和数字）', 'Short ID (62 letters and digits)'],
+    pick('kind', ['类型', 'Kind'], [['uuid', 'UUID（第 4 版）', 'UUID (version 4)'], ['short', '短 ID（62 个字母和数字）', 'Short ID (digits and letters)'],
       ['hex', '十六进制令牌', 'Hex token']], 'uuid'),
     count('length', ['长度（短 ID 和十六进制令牌使用）', 'Length (short IDs and hex tokens)'], 12, 4, 64),
     count('many', ['数量', 'Count'], 5, 1, 200),
@@ -1898,7 +1950,7 @@ function ago(ms) {
 simple['timestamp'] = {
   action: ['开始转换', 'Convert'],
   form: () => [
-    pick('mode', ['方向', 'Direction'], [['toDate', '时间戳转日期和时间', 'Timestamp to date and time'], ['toStamp', '日期和时间转时间戳', 'Date and time to timestamp']], 'toDate'),
+    pick('mode', ['方向', 'Direction'], [['toDate', '时间戳转日期和时间', 'Timestamp to date'], ['toStamp', '日期和时间转时间戳', 'Date to timestamp']], 'toDate'),
     area('text', ['每行一个时间戳或日期', 'One timestamp or date per line'], '', 7),
     pick('zone', ['显示时区', 'Time zone'], ZONES, 'UTC'),
     pick('unit', ['日期转时间戳时的单位', 'Unit for date to timestamp'], [['s', '秒', 'Seconds'], ['ms', '毫秒', 'Milliseconds']], 's')
@@ -2237,8 +2289,8 @@ function readable(text) {
   const chars = [...text];
   return chars.filter(ch => ch === '\ufffd').length * 3 <= chars.length ? 1 : 0;
 }
-const MOJIBAKE_MODES = [['auto', '自动识别来源编码', 'Detect the source encoding'], ['gbk', '按 GBK 还原（中文 Windows 的常见情况）', 'Restore from GBK (common for Chinese Windows)'],
-  ['big5', '按 Big5 还原（繁体中文）', 'Restore from Big5 (traditional Chinese)'], ['windows-1252', '按 Windows-1252 还原（西文）', 'Restore from Windows-1252 (Western text)']];
+const MOJIBAKE_MODES = [['auto', '自动识别编码', 'Detect encoding'], ['gbk', 'GBK（简体中文）', 'GBK (Simplified Chinese)'],
+  ['big5', 'Big5（繁体中文）', 'Big5 (Traditional Chinese)'], ['windows-1252', 'Windows-1252（西文）', 'Windows-1252 (Western)']];
 simple['mojibake'] = {
   action: ['尝试修复', 'Repair'],
   form: () => [

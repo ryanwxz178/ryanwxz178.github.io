@@ -432,7 +432,7 @@ window.STUDIOKIT = ({$, tr, fail, canvas, encode, text, table, bytes, line, coun
 
   specs['image-icon'] = {
     action:['生成 ICO 图标','Make ICO file'],
-    form: () => [chooseImage(),pick('fit',['适应方式','Fit'],[['contain','完整保留，透明补边','Fit with transparent padding'],['cover','居中裁成正方形','Centre crop']], 'contain')],
+    form: () => [chooseImage(),pick('fit',['适应方式','Fit'],[['contain','完整保留，透明补边','Transparent padding'],['cover','居中裁成正方形','Centre crop']], 'contain')],
     files:{mb:24,thumb:true},
     sample: () => ({file:still,values:{fit:'cover'}}),
     run: async (v,state) => {
