@@ -1,7 +1,7 @@
 import { build } from 'esbuild'
 import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, readFileSync, mkdirSync, writeFileSync, readdirSync, rmSync, renameSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
@@ -13,7 +13,9 @@ const lock = JSON.parse(readFileSync(join(root, 'site-lock.json')))
 const version = JSON.parse(readFileSync(join(root, 'package.json'))).version
 const sha = b => createHash('sha256').update(b).digest('hex')
 const assetPath = /^[a-z0-9-]+\.(?:html|png|js|css|svg|txt|bin)$/
-const types = {bin:'application/octet-stream', js: 'text/javascript', css:'text/css', html:'text/html', png:'image/png', svg:'image/svg+xml', txt:'text/plain'}
+const originalPath = /^originals\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.(?:html|js|css|png|jpg|jpeg|gif|mp3|json|svg|txt)$/
+const validAsset = name => assetPath.test(name) || originalPath.test(name)
+const types = {bin:'application/octet-stream', js: 'text/javascript', json:'application/json', css:'text/css', html:'text/html', png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', gif:'image/gif', mp3:'audio/mpeg', svg:'image/svg+xml', txt:'text/plain'}
 const url = 'https://ryanwxz178.github.io/'
 const catalog = JSON.parse(readFileSync(join(root, 'frontend/catalog.json')))
 const ids = new Set(catalog.entries.map(v => v.id))
@@ -33,6 +35,11 @@ function once(s, source, target) {
 function adapt(name, bytes) {
   if (name.endsWith('.html')) {
     let html = bytes.toString('utf8').replace(/^\s*<(?:meta name="google-(?:adsense-account|site-verification)"|link rel="(?:canonical|alternate)") [^>]*>/gm, '')
+    if (name.startsWith('originals/')) {
+      // The upstream page has its own strict policy and no app chrome.
+      if (!html.includes("default-src 'none';") || !html.includes('Content-Security-Policy')) throw Error('Upstream CSP is missing')
+      return Buffer.from(html)
+    }
     const scripts = /^(en-)?photocraft\.html$/.test(name)
       ? "script-src 'self' 'wasm-unsafe-eval';" : "script-src 'self';"
     if (!html.includes(scripts) || !html.includes("default-src 'none';") || !html.includes('Content-Security-Policy')) throw Error('Site CSP is missing')
@@ -51,13 +58,14 @@ mkdirSync(join(temp, 'web'), { recursive: true })
 try {
   for (const [name, expected] of Object.entries(lock.assets)) {
     const file = join(site, name)
-    if (!assetPath.test(name) || !lstatSync(file).isFile()) throw Error('Invalid public asset ' + name)
+    if (!validAsset(name) || !lstatSync(file).isFile()) throw Error('Invalid public asset ' + name)
     let bytes = readFileSync(file)
     // A Windows text checkout may expand LF. Accept only the pinned bytes.
     if (sha(bytes) !== expected && !/\.(png|bin)$/.test(name)) {
       bytes = Buffer.from(bytes.toString('utf8').replace(/\r\n/g, '\n'))
     }
     if (sha(bytes) !== expected) throw Error('Public file changed: ' + name + ' (expected site commit ' + lock.commit + ')')
+    mkdirSync(dirname(join(temp, 'web', name)), { recursive: true })
     writeFileSync(join(temp, 'web', name), adapt(name, bytes))
   }
   for (const name of ['desktop.html', 'panel.css', 'toolbox.svg', 'desktop.css']) {
@@ -90,16 +98,21 @@ try {
   const manifest = []
   mkdirSync(join(temp, 'embedded'))
   let total = 0
-  for (const name of readdirSync(join(temp, 'web')).sort()) {
-    if (!assetPath.test(name)) throw Error('Unexpected output ' + name)
+  const walk = (dir, prefix = '') => readdirSync(dir, { withFileTypes: true }).flatMap(item => {
+    const name = prefix ? prefix + '/' + item.name : item.name
+    return item.isDirectory() ? walk(join(dir, item.name), name) : [name]
+  })
+  for (const name of walk(join(temp, 'web')).sort()) {
+    if (!validAsset(name)) throw Error('Unexpected output ' + name)
     const bytes = readFileSync(join(temp, 'web', name))
     // Already-compressed editor bytes still get an outer HTTP Content-Encoding
     // layer. Level zero avoids trying to compress incompressible input twice.
     const packed = gzipSync(bytes, { level: name.endsWith('.bin') ? 0 : 9 })
+    mkdirSync(dirname(join(temp, 'embedded', name + '.gz')), { recursive: true })
     writeFileSync(join(temp, 'embedded', name + '.gz'), packed)
     total += packed.length
     const ext = name.split('.').at(-1)
-    const mime = types[ext] + (['png','bin'].includes(ext) ? '' : '; charset=utf-8')
+    const mime = types[ext] + (['png','jpg','jpeg','gif','mp3','bin'].includes(ext) ? '' : '; charset=utf-8')
     manifest.push('    ("' + name + '", "' + mime + '", include_bytes!("embedded/' + name + '.gz")),')
   }
   writeFileSync(join(temp, 'assets.rs'), '&[\n' + manifest.join('\n') + '\n]\n')

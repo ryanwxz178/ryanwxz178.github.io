@@ -73,7 +73,7 @@ def check(shell, out):
     shell.get_by_role('button', name='小游戏', exact=True).click()
     arcade = shell.frame_locator('[data-page=games]')
     arcade.locator('.game-card').first.wait_for()
-    assert arcade.locator('.game-card').count() == 54
+    assert arcade.locator('.game-card').count() == 56
     arcade.locator('.game-card[data-id="gomoku"]').click()
     player = shell.frame_locator('[data-page=gomoku]')
     player.locator('#start').click()
@@ -125,7 +125,9 @@ def sweep(page, base):
                 assert page.locator('#photocraft_stopped').is_hidden()
             elif item['kind'] == 'tool':
                 assert page.locator('#workbench').is_visible(), file
-            if item['kind'] == 'game':
+            if item['id'] in ('yulegeyu-original', 'daxigua-original'):
+                assert page.locator('iframe[src^="./originals/"]').count() == 1, file
+            elif item['kind'] == 'game':
                 assert page.locator('#start').is_visible(), file
             assert not page.locator('body > header').is_visible()
             checked += 1

@@ -146,10 +146,10 @@
       ],
       "icon": "hanger",
       "summary": [
-        "选人像，挑衣服，看看穿上身的效果",
-        "Pick a photo and try on an outfit"
+        "一张照片试 4 套，同屏对比穿搭",
+        "Try four looks on one photo"
       ],
-      "search": "ai 虚拟试衣 选一张人物照和一件衣服，在线生成试穿照。滑动对比原图，也可以把几套搭配排在一起看。 选人像，挑衣服，看看穿上身的效果 ai virtual try-on tryon try on clothes clothing fashion fitting room outfit wardrobe dress tops bottoms fashn vton posewear try on ai虚拟试衣 ai虚拟试衣 换装 换衣 一键换衣 试穿 试衣间 搭配 服装 衣橱 穿搭 衣姿 裙子 上装 下装 连衣裙 ai virtual try-on choose a person and an outfit. generate an ai try-on online, slide between before and after or compare looks side by side. pick a photo and try on an outfit ai virtual try-on tryon try on clothes clothing fashion fitting room outfit wardrobe dress tops bottoms fashn vton posewear try on",
+      "search": "ai 虚拟试衣 上传一张照片，一键试穿最多 4 套衣服，同屏比较全身和局部效果。也可以先用 27 件服装和 3 位模特免费试玩。 一张照片试 4 套，同屏对比穿搭 ai virtual try-on tryon try on clothes clothing fashion fitting room outfit wardrobe dress tops bottoms batch compare outfits fashn vton posewear try on ai虚拟试衣 ai虚拟试衣 换装 换衣 一键换衣 试穿 试衣间 搭配 服装 衣橱 穿搭 衣姿 裙子 上装 下装 连衣裙 批量试穿 同屏对比 旗袍 西装 多套试穿 ai virtual try-on upload one photo to try up to four outfits at once. compare full-length looks or zoom in together. preview 27 garments on three models. try four looks on one photo ai virtual try-on tryon try on clothes clothing fashion fitting room outfit wardrobe dress tops bottoms batch compare outfits fashn vton posewear try on",
       "kind": "tool"
     },
     {
@@ -2127,6 +2127,38 @@
       "dimension": 2
     },
     {
+      "id": "yulegeyu-original",
+      "kind": "game",
+      "group": -1,
+      "icon": "game",
+      "label": [
+        "鱼了个鱼（原版）",
+        "YuLeGeYu (Original)"
+      ],
+      "summary": [
+        "程序员鱼皮的原版三消：保留六档预设难度、自定义关卡、原版动物图案与无限道具，以及原版的界面和规则。",
+        "The original tile-matching game by liyupi: six presets, custom boards, original animals and unlimited tools, with its own interface and rules."
+      ],
+      "search": "2d yulegeyu-original yulegeyu (original) puzzles 鱼了个鱼 原版 yulegeyu 原作 三消 叠层 消除 动物 六档难度 自定义 无限道具 羊了个羊 original upstream tile match triple layer shuffle 2d yulegeyu-original yulegeyu (original) puzzles yulegeyu original upstream tile match triple layer shuffle",
+      "dimension": 2
+    },
+    {
+      "id": "daxigua-original",
+      "kind": "game",
+      "group": -1,
+      "icon": "game",
+      "label": [
+        "合成大西瓜（原版）",
+        "DaXiGua (Original)"
+      ],
+      "summary": [
+        "程序员鱼皮整理的合成大西瓜魔改版原项目。保留原版水果、物理碰撞、音效、计分与开放配置。",
+        "The original DaXiGua mod project by liyupi, with upstream fruit, physics, sound, scoring and configuration files."
+      ],
+      "search": "2d daxigua-original daxigua (original) puzzles 合成大西瓜 原版 daxigua 大西瓜 原作 水果 合成 碰撞 物理 掉落 休闲 叠叠乐 original upstream watermelon merge drop physics 2d daxigua-original daxigua (original) puzzles daxigua original upstream watermelon merge drop physics",
+      "dimension": 2
+    },
+    {
       "id": "about",
       "kind": "page",
       "group": -2,
@@ -2181,8 +2213,8 @@
         "Arcade"
       ],
       "summary": [
-        "54 款原创小游戏，含 28 款 3D 游戏。驾驶帆船、穿越雪原、合成西瓜，或与朋友同屏下五子棋。支持触屏和键盘。",
-        "54 original games including 28 in 3D. Sail through islands, follow tracks in the snow, grow a melon or play five in a row with a friend. Use touch or keyboard."
+        "56 款小游戏，含 54 款本站原创（28 款为 3D）与 2 款原版收录。驾驶帆船、穿越雪原、合成西瓜，或与朋友同屏下五子棋。支持触屏和键盘。",
+        "56 games: 54 originals by Little Workshop, including 28 in 3D, plus 2 upstream editions. Sail through islands, follow tracks in the snow, grow a melon or play five in a row with a friend. Use touch or keyboard."
       ],
       "search": "games"
     },

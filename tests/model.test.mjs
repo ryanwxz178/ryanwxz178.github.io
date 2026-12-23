@@ -18,7 +18,7 @@ const model = await import('data:text/javascript;base64,' + Buffer.from(result.o
 test('the complete bilingual library and public page links are embedded', () => {
   const ids = model.entries.map(entry => entry.id)
   assert.equal(new Set(ids).size, ids.length)
-  assert.equal(model.entries.filter(e=>e.kind==='game').length, 54)
+  assert.equal(model.entries.filter(e=>e.kind==='game').length, 56)
   for (const lang of [0, 1]) {
     const entries = model.available(ids, lang)
     assert.equal(entries.filter(e=>e.kind==='tool').length, lang ? 74 : 76)
