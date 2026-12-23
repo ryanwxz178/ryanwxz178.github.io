@@ -10,6 +10,7 @@ const pause = main.querySelector('#pause');
 const reset = main.querySelector('#reset');
 const wide = main.querySelector('#wide');
 const sound = main.querySelector('#sound');
+const swap = main.querySelector('#swap');
 const resume = main.querySelector('#original-resume');
 const en = document.documentElement.lang === 'en';
 const text = (zh, eng) => en ? eng : zh;
@@ -81,6 +82,15 @@ function connectFrameKeys() {
     }
   } catch (_) { /* Same-origin by design; ignore a transient loading document. */ }
 }
+function swapFruit() {
+  const cc = gameEngine();
+  if (!cc) return;
+  try {
+    const node = cc.find('Canvas/mainGameUi');
+    const owner = (node && node._components || []).find(part => typeof part.adsButtonFunc === 'function');
+    owner?.adsButtonFunc?.();
+  } catch (_) { /* The scene may still be loading or have restarted. */ }
+}
 function onFrameLoad() {
   connectFrameKeys();
   // Cocos injects its engine asynchronously near the end of the original page.
@@ -101,6 +111,7 @@ if (sound) sound.addEventListener('click', () => {
   sound.setAttribute('aria-pressed', String(soundOn));
   applySound();
 });
+if (swap) swap.addEventListener('click', swapFruit);
 if (curtain) curtain.addEventListener('click', event => {
   if (event.target === curtain) setPaused(false);
 });
