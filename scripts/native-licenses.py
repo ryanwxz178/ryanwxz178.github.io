@@ -36,13 +36,17 @@ def notices(package):
 
 def main():
     host = next(line[6:] for line in output('rustc', '-vV').splitlines() if line.startswith('host: '))
-    graph = json.loads(output('cargo', 'metadata', '--format-version=1', '--locked', '--filter-platform', host))
+    # The universal app contains both slices. In particular, x86 CPU dispatch
+    # includes components absent from a graph filtered for Apple silicon.
+    platforms = ['aarch64-apple-darwin', 'x86_64-apple-darwin'] if host.endswith('-apple-darwin') else [host]
+    filters = [arg for target in platforms for arg in ('--filter-platform', target)]
+    graph = json.loads(output('cargo', 'metadata', '--format-version=1', '--locked', *filters))
     used = {node['id'] for node in graph['resolve']['nodes']}
     packages = [p for p in graph['packages'] if p['source'] and p['id'] in used]
     blocked = {'gpui-webview', 'wry', 'tauri', 'webkit2gtk', 'webview2-com', 'cef'}
     if {p['name'] for p in packages} & blocked:
         raise RuntimeError('Embedded browser detected in the native dependency graph')
-    listing = ['Little Workshop · Rust components', host, '']
+    listing = ['Little Workshop · Rust components', ', '.join(platforms), '']
     listing.extend((ROOT / 'assets' / 'face' / f).read_text(encoding='utf-8') for f in ('NOTICE', 'LICENSE'))
     texts = defaultdict(set)
     for p in sorted(packages, key=lambda pkg: (pkg['name'], pkg['version'])):

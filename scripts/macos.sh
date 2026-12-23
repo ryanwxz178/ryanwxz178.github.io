@@ -12,6 +12,11 @@ base="LittleWorkshop-$version-macos-universal"
 for cmd in magick dmgbuild iconutil codesign xcrun; do command -v "$cmd" >/dev/null; done
 test "$(lipo -archs "$arm")" = arm64
 test "$(lipo -archs "$intel")" = x86_64
+export MACOSX_DEPLOYMENT_TARGET=15.0
+# Run on the signing host too, including the CPU not available to the CI host.
+cargo test --release --locked --lib --bins
+python3 -B scripts/native-licenses.py
+grep -Fxq 'aarch64-apple-darwin, x86_64-apple-darwin' out/native-licenses.txt
 mkdir -p dist out
 stage=${WORKSHOP_MAC_STAGE:-$(mktemp -d "$PWD/out/mac-$version.XXXXXXXX")}
 mkdir -p "$stage"
