@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 : "${APPLE_KEYCHAIN_PROFILE:?Set the saved notarytool keychain profile}"
 arm=${1:?arm64 binary required}
 intel=${2:?x86_64 binary required}
-version=$(node -p "require('./package.json').version")
+version=$(awk -F'"' '/^version = / {print $2; exit}' Cargo.toml)
 bundle="小件工坊.app"
 base="LittleWorkshop-$version-macos-universal"
 for cmd in magick dmgbuild iconutil codesign xcrun; do command -v "$cmd" >/dev/null; done
@@ -26,6 +26,13 @@ test ! -e "dist/$base.dmg"
 test ! -e "$app"
 mkdir -p "$contents/MacOS" "$resources"/{en,zh_CN}.lproj "$stage/Workshop.iconset"
 cp packaging/Info.plist "$contents/"
+cp out/native-licenses.txt "$resources/native-licenses.txt"
+photo="$contents/Helpers/PhotoCraft.app"
+if [[ -n "${PHOTOCRAFT_ARCHIVE:-}" ]]; then
+  python3 scripts/companion.py macos "$photo" --archive "$PHOTOCRAFT_ARCHIVE"
+else
+  python3 scripts/companion.py macos "$photo"
+fi
 for key in CFBundleShortVersionString CFBundleVersion; do
   plutil -replace "$key" -string "$version" "$contents/Info.plist"
 done
@@ -42,7 +49,8 @@ cat > "$resources/zh_CN.lproj/InfoPlist.strings" <<'STRINGS'
 STRINGS
 lipo -create "$arm" "$intel" -output "$target"
 chmod 755 "$target"
-lipo -verify_arch arm64 x86_64 "$target"
+lipo "$target" -verify_arch arm64
+lipo "$target" -verify_arch x86_64
 otool -arch all -L "$target" > "$stage/dependencies.txt"
 if grep -E '^[[:space:]]+(/(opt|Users|Volumes)/|/usr/local/|@rpath/|@loader_path/)' "$stage/dependencies.txt"; then
   echo 'Unexpected external library dependency' >&2
@@ -66,7 +74,8 @@ notarize() {
   test "$(plutil -extract status raw "$receipt")" = Accepted
 }
 codesign --force --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$app"
-codesign --verify --strict --all-architectures --verbose=2 "$app"
+codesign --verify --strict --deep --all-architectures --verbose=2 "$app"
+python3 -B tests/native.py "$target"
 ditto -c -k --keepParent "$app" "$stage/application.zip"
 notarize "$stage/application.zip" "$stage/app-result.json"
 xcrun stapler staple "$app"

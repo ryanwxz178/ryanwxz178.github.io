@@ -9,18 +9,41 @@ description = "Little Workshop · 小件工坊"
 [dependencies]
 anyhow = "1"
 async-channel = "2"
+base64 = "0.22"
+chrono = "0.4"
+chrono-tz = "0.10"
+crc32fast = "1"
+flate2 = "1"
+num-bigint = "0.4"
+csv = "1.4"
 dirs = "6"
-gpui-kit = { version = "=1.1.0", default-features = false, features = ["gpui-pre", "x11"] }
-gpui-webview = "=1.1.0"
-open = "5"
+encoding_rs = "0.8"
+gpui-kit = { version = "=1.1.0", default-features = false, features = ["gpui-pre", "component", "assets", "x11"] }
+html-escape = "0.2"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "tiff", "ico"] }
+lopdf = { version = "0.39", default-features = false }
+md-5 = "0.10"
+mp4 = "0.14"
+openh264 = "0.9"
+percent-encoding = "2"
+qrcode = { version = "0.14", default-features = false, features = ["image"] }
+rand = "0.9"
+regex = "1"
+resvg = "0.49"
+rqrr = "0.10"
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-tiny_http = "0.12"
+serde_json = { version = "1", features = ["preserve_order"] }
+sha1 = "0.10"
+sha2 = "0.10"
+similar = "2"
+symphonia = { version = "0.5", features = ["all"] }
+tiny-skia = "0.12"
+unicode-normalization = "0.1"
+unicode-segmentation = "1"
+ureq = { version = "3", features = ["json"] }
+url = "2.5"
 uuid = { version = "1", features = ["v4"] }
-wry = "0.57.3"
-
-[target.'cfg(target_os = "linux")'.dependencies]
-webkit2gtk = { version = "=2.0.2", features = ["v2_38"] }
+zip = { version = "6", default-features = false, features = ["deflate"] }
 
 [target.'cfg(windows)'.build-dependencies]
 winresource = "0.1"

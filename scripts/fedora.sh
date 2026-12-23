@@ -2,7 +2,7 @@
 # Package the same verified bytes as the Debian build and test them on Fedora 44.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-version=$(node -p "require('./package.json').version")
+version=$(awk -F'"' '/^version = / {print $2; exit}' Cargo.toml)
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

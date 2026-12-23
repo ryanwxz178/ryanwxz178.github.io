@@ -11,12 +11,25 @@ use uuid::Uuid;
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Preferences {
-    language: u8,
-    favorites: Vec<String>,
-    recent: Vec<String>,
-    track_recent: bool,
-    view: String,
-    compact: bool,
+    pub language: u8,
+    pub favorites: Vec<String>,
+    pub recent: Vec<String>,
+    pub track_recent: bool,
+    pub view: String,
+    pub compact: bool,
+}
+
+impl Default for Preferences {
+    fn default() -> Self {
+        Self {
+            language: 0,
+            favorites: vec![],
+            recent: vec![],
+            track_recent: true,
+            view: "grid".into(),
+            compact: false,
+        }
+    }
 }
 
 impl Preferences {
@@ -32,7 +45,7 @@ impl Preferences {
                     && id
                         .bytes()
                         .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')
-                    && crate::server::is_internal(&format!("/{}.html", id), "/")
+                    && crate::catalog::find(id).is_some()
             })
     }
 
@@ -85,7 +98,7 @@ pub fn downloads() -> Option<PathBuf> {
     dirs::download_dir().or_else(|| dirs::home_dir().map(|dir| dir.join("Downloads")))
 }
 
-// The web app can propose a name, never a directory. Never open downloaded files automatically.
+// A processor can propose a filename, never a directory. Never open downloaded files automatically.
 pub fn destination(folder: &Path, suggested: &Path) -> Option<PathBuf> {
     let name = suggested.file_name()?.to_str()?;
     if !folder.is_absolute()
@@ -185,4 +198,27 @@ mod tests {
         assert!(destination(&folder, Path::new("复杂 文件名.png")).is_some());
         fs::remove_dir_all(folder).unwrap();
     }
+}
+
+pub fn save_copy(path: &Path, bytes: &[u8]) -> Result<PathBuf> {
+    let folder = path
+        .parent()
+        .ok_or_else(|| anyhow::anyhow!("Invalid destination"))?;
+    let actual = destination(folder, path)
+        .ok_or_else(|| anyhow::anyhow!("无法使用此文件名 / Invalid output name"))?;
+    let mut o = fs::OpenOptions::new();
+    o.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        o.mode(0o600);
+    }
+    let mut output = o.open(&actual)?;
+    let written = output.write_all(bytes).and_then(|()| output.sync_all());
+    drop(output);
+    if let Err(e) = written {
+        let _ = fs::remove_file(&actual);
+        return Err(e.into());
+    }
+    Ok(actual)
 }

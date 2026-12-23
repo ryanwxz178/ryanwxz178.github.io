@@ -1,0 +1,10 @@
+Google GNM v4 OpenXR Head and sparse 68 landmarks. Copyright 2026 Google LLC.
+https://github.com/google/GNM/tree/69a73d4e70c0daacdb2af9e71cc8e52260868781
+Google MediaPipe BlazeFace short range and Face Mesh. Google LLC.
+https://github.com/google-ai-edge/mediapipe
+Licensed under Apache-2.0. See LICENSE.
+The Workshop editions reduce and quantize the head and repack the TFLite
+weights and fixed graph descriptions into separate binary and JSON files.
+Photo and garment samples are synthetic images of fictional adults. Two
+fitting previews (6 and 11) used FASHN VTON 1.5 via Hugging Face.
+All sample images are bundled for offline use.

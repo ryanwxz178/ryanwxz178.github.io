@@ -1,0 +1,17 @@
+{
+  "macos": {
+    "url": "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-macos-universal.dmg",
+    "sha256": "27374a348493300059273cac4b8f62ddc2d732b946b90bec42820eb6f80f2117",
+    "bytes": 412383061
+  },
+  "linux": {
+    "url": "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.tar.gz",
+    "sha256": "b4fe2594df1481a3c24348ecfaab2611e8594f757373b70975f5802635a27859",
+    "bytes": 208252657
+  },
+  "windows": {
+    "url": "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-windows-x64-portable.zip",
+    "sha256": "1ea07afe59fc0e750f3d6bc529fce1834fe36f7985e214e160e84cbe6300b5eb",
+    "bytes": 216408913
+  }
+}

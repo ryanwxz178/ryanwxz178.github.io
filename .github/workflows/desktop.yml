@@ -37,23 +37,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: '24'
-      - name: Read frozen site revision
-        id: pin
-        run: echo "site=$(node -p "require('./site-lock.json').commit")" >> "$GITHUB_OUTPUT"
-      - name: Check out public web assets
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          path: site
-          ref: ${{ steps.pin.outputs.site }}
-          persist-credentials: false
       - name: Linux libraries
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y --no-install-recommends clang cmake pkg-config libfontconfig-dev libwayland-dev libwebkit2gtk-4.1-dev libxkbcommon-x11-dev libx11-xcb-dev libssl-dev libzstd-dev libasound2-dev libvulkan1 libxdo-dev libgtk-3-dev libgl1-mesa-dri mesa-vulkan-drivers xvfb xauth xwayland xdg-utils dbus-x11 fonts-noto-cjk desktop-file-utils imagemagick
+          sudo apt-get install -y --no-install-recommends clang cmake nasm pkg-config libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev libssl-dev libzstd-dev libasound2-dev libvulkan1 libxdo-dev libgl1-mesa-dri mesa-vulkan-drivers xvfb xauth xwayland xdg-utils dbus-x11 fonts-noto-cjk desktop-file-utils imagemagick
       - name: Windows installer compiler
         if: runner.os == 'Windows'
         shell: pwsh
@@ -65,6 +53,7 @@ jobs:
         run: |
           rustup toolchain install 1.100.1 --profile minimal --no-self-update
           rustc -vV
+          cargo -V
           mkdir -p dist
       - name: Restore native build cache
         id: cache
@@ -74,12 +63,16 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/registry/index
             target/release
-          key: native-v1-${{ matrix.platform }}-${{ hashFiles('Cargo.lock','Cargo.toml','rust-toolchain.toml') }}
-          restore-keys: native-v1-${{ matrix.platform }}-
-      - name: Verify and embed the offline frontend
+          key: native-gpui-2-${{ matrix.platform }}-${{ hashFiles('Cargo.lock','Cargo.toml','rust-toolchain.toml') }}
+          restore-keys: native-gpui-2-${{ matrix.platform }}-
+      - name: Audit native dependency graph and generate notices
         run: |
           set -o pipefail
-          { npm ci --no-audit --no-fund && npm run typecheck && python scripts/native-licenses.py && npm run frontend && npm test; } 2>&1 | tee frontend.log
+          python scripts/native-licenses.py 2>&1 | tee notices.log
+      - name: Test native tools and preferences
+        run: |
+          set -o pipefail
+          cargo test --release --locked --lib 2>&1 | tee native-test.log
       - name: Compile native application
         run: |
           set -o pipefail
@@ -93,15 +86,11 @@ jobs:
             ~/.cargo/registry/index
             target/release
           key: ${{ steps.cache.outputs.cache-primary-key }}
-      - name: Test local origin, files and preferences
-        run: |
-          set -o pipefail
-          cargo test --release --locked 2>&1 | tee native-test.log
       - name: Build and install Windows setup
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./scripts/windows.ps1 *>&1 | Tee-Object -FilePath windows.log
-      - name: Check Windows installed WebView2
+      - name: Check installed Windows native app and PhotoCraft
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
@@ -113,7 +102,7 @@ jobs:
         run: |
           $install = Join-Path $env:LOCALAPPDATA 'Programs\LittleWorkshop'
           $result = Start-Process (Join-Path $install 'Uninstall.exe') -ArgumentList '/S' -Wait -PassThru
-          if ($result.ExitCode -ne 0 -or (Test-Path "$install\little-workshop.exe")) { throw 'Uninstall failed' }
+          if ($result.ExitCode -ne 0 -or (Test-Path "$install\little-workshop.exe") -or (Test-Path "$install\PhotoCraft\photocraft.exe")) { throw 'Uninstall failed' }
           if (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\LittleWorkshop') { throw 'Orphan application entry' }
       - name: Build and install Linux package
         if: runner.os == 'Linux'
@@ -121,7 +110,7 @@ jobs:
           set -o pipefail
           bash scripts/linux.sh 2>&1 | tee linux.log
           sudo apt-get install --no-install-recommends -y ./dist/*.deb
-      - name: Check installed Linux WebView with Mesa and X11
+      - name: Check installed GPUI app and PhotoCraft with Mesa and X11
         if: runner.os == 'Linux'
         run: |
           set -o pipefail
@@ -132,6 +121,9 @@ jobs:
         run: |
           set -o pipefail
           bash scripts/fedora.sh 2>&1 | tee fedora.log
+          sudo dpkg --remove little-workshop
+          test ! -e /usr/bin/little-workshop
+          test ! -e /usr/lib/little-workshop/photocraft/bin/photocraft
       - name: Prepare macOS inputs for local signing
         if: runner.os == 'macOS'
         run: |
@@ -140,9 +132,9 @@ jobs:
           cp target/release/little-workshop dist/little-workshop-${{ matrix.platform }}
           if system_profiler SPDisplaysDataType | grep -qi 'Metal Support'; then
             set -o pipefail
-            python3 tests/native.py target/release/little-workshop 2>&1 | tee smoke.log
+            python3 -B tests/native.py target/release/little-workshop --binary-only 2>&1 | tee smoke.log
           else
-            echo 'No Metal GPU on this hosted runner. Run the WebView check on the signing Mac.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'This runner has no Metal GPU. The signing Mac exercises the final universal bundle.' >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Report packaging errors
         if: failure()
@@ -151,7 +143,7 @@ jobs:
           from pathlib import Path
           names = ['windows', 'linux', 'smoke', 'fedora']
           if not Path('smoke.log').exists():
-              names.extend(['frontend', 'build-native', 'native-test'])
+              names.extend(['notices', 'build-native', 'native-test'])
           for name in names:
               log = Path(name + '.log')
               if log.exists():
@@ -166,8 +158,10 @@ jobs:
               print(f'::notice title=SHA256 {f.name}::{hashlib.sha256(f.read_bytes()).hexdigest()}')
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: "!contains(github.event.head_commit.message, '[preflight]')"
         with:
           name: LittleWorkshop-${{ matrix.platform }}
           path: dist/*
-          retention-days: 7
+          compression-level: 1
+          retention-days: 5
           if-no-files-found: error

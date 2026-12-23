@@ -39,7 +39,11 @@ def main():
     graph = json.loads(output('cargo', 'metadata', '--format-version=1', '--locked', '--filter-platform', host))
     used = {node['id'] for node in graph['resolve']['nodes']}
     packages = [p for p in graph['packages'] if p['source'] and p['id'] in used]
+    blocked = {'gpui-webview', 'wry', 'tauri', 'webkit2gtk', 'webview2-com', 'cef'}
+    if {p['name'] for p in packages} & blocked:
+        raise RuntimeError('Embedded browser detected in the native dependency graph')
     listing = ['Little Workshop · Rust components', host, '']
+    listing.extend((ROOT / 'assets' / 'face' / f).read_text(encoding='utf-8') for f in ('NOTICE', 'LICENSE'))
     texts = defaultdict(set)
     for p in sorted(packages, key=lambda pkg: (pkg['name'], pkg['version'])):
         title = f"{p['name']} {p['version']}"
@@ -53,7 +57,7 @@ def main():
     for text, names in texts.items():
         listing.extend(['', '----------------------------------', ', '.join(sorted(names)), '', text])
     result = '\n'.join(listing) + '\n'
-    if not all(prefix in result for prefix in ('gpui-kit ', 'gpui-webview ', 'wry ', 'Apache License')):
+    if not all(prefix in result for prefix in ('gpui-kit ', 'gpui-component ', 'lopdf ', 'openh264 ', 'Apache License')):
         raise RuntimeError('Incomplete native license collection')
     directory = ROOT / 'out'
     directory.mkdir(exist_ok=True)

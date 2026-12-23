@@ -1,0 +1,7839 @@
+{
+  "game-anything": {
+    "action": [
+      "生成游戏项目",
+      "Build game project"
+    ],
+    "fields": [
+      {
+        "key": "gaMode",
+        "label": [
+          "玩法",
+          "Game"
+        ],
+        "kind": "pick",
+        "value": [
+          "star-route",
+          "star-route"
+        ],
+        "demo": [
+          "binary-signal",
+          "binary-signal"
+        ],
+        "options": [
+          {
+            "value": "star-route",
+            "label": [
+              "星际寻路 · 路径规划",
+              "Star route · Path planning"
+            ]
+          },
+          {
+            "value": "binary-signal",
+            "label": [
+              "信号校准 · 二进制",
+              "Signal lock · Binary numbers"
+            ]
+          },
+          {
+            "value": "match-pairs",
+            "label": [
+              "知识配对 · 自定义词卡",
+              "Match pairs · Your flashcards"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "gaTitle",
+        "label": [
+          "游戏名称",
+          "Game title"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "",
+          ""
+        ],
+        "options": []
+      },
+      {
+        "key": "gaPairs",
+        "label": [
+          "词卡 · 每行一组，2 至 6 组",
+          "Pairs · 2–6 lines, term = answer"
+        ],
+        "kind": "area",
+        "value": [
+          "星星 = star\n月亮 = moon\n行星 = planet\n彗星 = comet",
+          "Mars = Red planet\nEarth = Blue planet\nSaturn = Rings\nJupiter = Great Red Spot"
+        ],
+        "demo": [
+          "星星 = star\n月亮 = moon\n行星 = planet\n彗星 = comet",
+          "Mars = Red planet\nEarth = Blue planet\nSaturn = Rings\nJupiter = Great Red Spot"
+        ],
+        "options": []
+      },
+      {
+        "key": "level",
+        "label": [
+          "难度",
+          "Difficulty"
+        ],
+        "kind": "pick",
+        "value": [
+          "easy",
+          "easy"
+        ],
+        "demo": [
+          "easy",
+          "easy"
+        ],
+        "options": [
+          {
+            "value": "easy",
+            "label": [
+              "轻松",
+              "Normal"
+            ]
+          },
+          {
+            "value": "hard",
+            "label": [
+              "挑战",
+              "Challenge"
+            ]
+          }
+        ]
+      }
+    ],
+    "files": 1
+  },
+  "try-on": {
+    "action": [
+      "试穿预览",
+      "Try on"
+    ],
+    "fields": [
+      {
+        "key": "person",
+        "label": [
+          "模特",
+          "Model"
+        ],
+        "kind": "pick",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "0",
+          "0"
+        ],
+        "options": [
+          {
+            "value": "0",
+            "label": [
+              "人物 1",
+              "Model 1"
+            ]
+          },
+          {
+            "value": "1",
+            "label": [
+              "人物 2",
+              "Model 2"
+            ]
+          },
+          {
+            "value": "2",
+            "label": [
+              "人物 3",
+              "Model 3"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "look",
+        "label": [
+          "衣橱",
+          "Wardrobe"
+        ],
+        "kind": "pick",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "0",
+          "0"
+        ],
+        "options": [
+          {
+            "value": "0",
+            "label": [
+              "番茄红开衫",
+              "Red cardigan"
+            ]
+          },
+          {
+            "value": "1",
+            "label": [
+              "海魂条纹衫",
+              "Breton knit"
+            ]
+          },
+          {
+            "value": "2",
+            "label": [
+              "雾蓝衬衫",
+              "Blue shirt"
+            ]
+          },
+          {
+            "value": "3",
+            "label": [
+              "橄榄绿工装裤",
+              "Olive cargos"
+            ]
+          },
+          {
+            "value": "4",
+            "label": [
+              "驼色百褶裙",
+              "Pleated skirt"
+            ]
+          },
+          {
+            "value": "5",
+            "label": [
+              "靛蓝牛仔裤",
+              "Indigo jeans"
+            ]
+          },
+          {
+            "value": "6",
+            "label": [
+              "松绿衬衫裙",
+              "Green shirt dress"
+            ]
+          },
+          {
+            "value": "7",
+            "label": [
+              "小雏菊连衣裙",
+              "Daisy dress"
+            ]
+          },
+          {
+            "value": "8",
+            "label": [
+              "炭灰连体裤",
+              "Utility jumpsuit"
+            ]
+          },
+          {
+            "value": "9",
+            "label": [
+              "米白粗花呢外套",
+              "Ivory tweed"
+            ]
+          },
+          {
+            "value": "10",
+            "label": [
+              "驼色双排扣西装",
+              "Camel blazer"
+            ]
+          },
+          {
+            "value": "11",
+            "label": [
+              "黑色机车皮衣",
+              "Biker jacket"
+            ]
+          },
+          {
+            "value": "12",
+            "label": [
+              "香芋紫绞花毛衣",
+              "Lilac cable knit"
+            ]
+          },
+          {
+            "value": "13",
+            "label": [
+              "陶土橙刺绣衫",
+              "Embroidered top"
+            ]
+          },
+          {
+            "value": "14",
+            "label": [
+              "绿白翻领条纹衫",
+              "Rugby shirt"
+            ]
+          },
+          {
+            "value": "15",
+            "label": [
+              "藏蓝阔腿西裤",
+              "Navy trousers"
+            ]
+          },
+          {
+            "value": "16",
+            "label": [
+              "莓果色缎面裙",
+              "Satin skirt"
+            ]
+          },
+          {
+            "value": "17",
+            "label": [
+              "沙色五分裤",
+              "Bermuda shorts"
+            ]
+          },
+          {
+            "value": "18",
+            "label": [
+              "钴蓝运动夹克",
+              "Windbreaker"
+            ]
+          },
+          {
+            "value": "19",
+            "label": [
+              "复古红格衬衫",
+              "Plaid shirt"
+            ]
+          },
+          {
+            "value": "20",
+            "label": [
+              "浅灰连帽卫衣",
+              "Grey hoodie"
+            ]
+          },
+          {
+            "value": "21",
+            "label": [
+              "青花旗袍",
+              "Floral qipao"
+            ]
+          },
+          {
+            "value": "22",
+            "label": [
+              "酒红长礼服",
+              "Burgundy gown"
+            ]
+          },
+          {
+            "value": "23",
+            "label": [
+              "姜黄碎花裙",
+              "Wrap dress"
+            ]
+          },
+          {
+            "value": "24",
+            "label": [
+              "牛仔背带裤",
+              "Denim overalls"
+            ]
+          },
+          {
+            "value": "25",
+            "label": [
+              "深蓝束腰连体裤",
+              "Belted jumpsuit"
+            ]
+          },
+          {
+            "value": "26",
+            "label": [
+              "侧条纹运动裤",
+              "Track pants"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "kind",
+        "label": [
+          "服装类型（自选衣服时请指定）",
+          "Garment type for a custom outfit"
+        ],
+        "kind": "pick",
+        "value": [
+          "Auto",
+          "Auto"
+        ],
+        "demo": [
+          "Auto",
+          "Auto"
+        ],
+        "options": [
+          {
+            "value": "Auto",
+            "label": [
+              "自动",
+              "Auto"
+            ]
+          },
+          {
+            "value": "Tops",
+            "label": [
+              "上衣",
+              "Tops"
+            ]
+          },
+          {
+            "value": "Bottoms",
+            "label": [
+              "下装",
+              "Bottoms"
+            ]
+          },
+          {
+            "value": "One-pieces",
+            "label": [
+              "连衣裙",
+              "One-pieces"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "compare",
+        "label": [
+          "同时对比相邻四套内置搭配",
+          "Compare four built-in looks"
+        ],
+        "kind": "switch",
+        "options": [],
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ]
+      }
+    ],
+    "files": 2
+  },
+  "videolingo": {
+    "action": [
+      "生成结果",
+      "Generate"
+    ],
+    "fields": [
+      {
+        "key": "operation",
+        "kind": "pick",
+        "label": [
+          "功能",
+          "Mode"
+        ],
+        "value": [
+          "merge",
+          "merge"
+        ],
+        "demo": [
+          "merge",
+          "merge"
+        ],
+        "options": [
+          {
+            "value": "merge",
+            "label": [
+              "合成双语字幕",
+              "Bilingual subtitles"
+            ]
+          },
+          {
+            "value": "job",
+            "label": [
+              "VideoLingo 翻译配音任务包",
+              "VideoLingo task ZIP"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "original",
+        "label": [
+          "原文字幕",
+          "Source SRT"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "1\n00:00:00,000 --> 00:00:02,800\nWe made the last ferry.\n\n2\n00:00:03,000 --> 00:00:05,500\nLook at that sunset!\n",
+          "1\n00:00:00,000 --> 00:00:02,800\nWe made the last ferry.\n\n2\n00:00:03,000 --> 00:00:05,500\nLook at that sunset!\n"
+        ],
+        "options": []
+      },
+      {
+        "key": "translation",
+        "label": [
+          "译文字幕",
+          "Translation SRT"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "1\n00:00:00,000 --> 00:00:02,800\n我们赶上了末班船。\n\n2\n00:00:03,000 --> 00:00:05,500\n快看那片晚霞！\n",
+          "1\n00:00:00,000 --> 00:00:02,800\nLlegamos al último ferry.\n\n2\n00:00:03,000 --> 00:00:05,500\n¡Mira ese atardecer!\n"
+        ],
+        "options": []
+      },
+      {
+        "key": "order",
+        "label": [
+          "字幕顺序",
+          "Line order"
+        ],
+        "kind": "pick",
+        "value": [
+          "source",
+          "source"
+        ],
+        "demo": [
+          "source",
+          "source"
+        ],
+        "options": [
+          {
+            "value": "source",
+            "label": [
+              "原文在上",
+              "Original first"
+            ]
+          },
+          {
+            "value": "translation",
+            "label": [
+              "译文在上",
+              "Translation first"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "format",
+        "label": [
+          "导出格式",
+          "Output format"
+        ],
+        "kind": "pick",
+        "value": [
+          "srt",
+          "srt"
+        ],
+        "demo": [
+          "srt",
+          "srt"
+        ],
+        "options": [
+          {
+            "value": "srt",
+            "label": [
+              "SRT",
+              "SRT"
+            ]
+          },
+          {
+            "value": "vtt",
+            "label": [
+              "WebVTT",
+              "WebVTT"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "sourceLanguage",
+        "label": [
+          "原声语言",
+          "Spoken language"
+        ],
+        "kind": "pick",
+        "value": [
+          "auto",
+          "auto"
+        ],
+        "demo": [
+          "auto",
+          "auto"
+        ],
+        "options": [
+          {
+            "value": "auto",
+            "label": [
+              "auto",
+              "auto"
+            ]
+          },
+          {
+            "value": "en",
+            "label": [
+              "en",
+              "en"
+            ]
+          },
+          {
+            "value": "zh",
+            "label": [
+              "zh",
+              "zh"
+            ]
+          },
+          {
+            "value": "de",
+            "label": [
+              "de",
+              "de"
+            ]
+          },
+          {
+            "value": "es",
+            "label": [
+              "es",
+              "es"
+            ]
+          },
+          {
+            "value": "fr",
+            "label": [
+              "fr",
+              "fr"
+            ]
+          },
+          {
+            "value": "it",
+            "label": [
+              "it",
+              "it"
+            ]
+          },
+          {
+            "value": "ja",
+            "label": [
+              "ja",
+              "ja"
+            ]
+          },
+          {
+            "value": "ru",
+            "label": [
+              "ru",
+              "ru"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "targetLanguage",
+        "label": [
+          "目标语言",
+          "Target language"
+        ],
+        "kind": "pick",
+        "value": [
+          "zh",
+          "zh"
+        ],
+        "demo": [
+          "zh",
+          "zh"
+        ],
+        "options": [
+          {
+            "value": "zh",
+            "label": [
+              "zh",
+              "zh"
+            ]
+          },
+          {
+            "value": "en",
+            "label": [
+              "en",
+              "en"
+            ]
+          },
+          {
+            "value": "de",
+            "label": [
+              "de",
+              "de"
+            ]
+          },
+          {
+            "value": "es",
+            "label": [
+              "es",
+              "es"
+            ]
+          },
+          {
+            "value": "fr",
+            "label": [
+              "fr",
+              "fr"
+            ]
+          },
+          {
+            "value": "it",
+            "label": [
+              "it",
+              "it"
+            ]
+          },
+          {
+            "value": "ja",
+            "label": [
+              "ja",
+              "ja"
+            ]
+          },
+          {
+            "value": "ru",
+            "label": [
+              "ru",
+              "ru"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "dubbing",
+        "label": [
+          "配音任务",
+          "Request dubbing"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      }
+    ],
+    "files": 2
+  },
+  "architecture": {
+    "action": [
+      "生成架构图",
+      "Generate diagram"
+    ],
+    "fields": [
+      {
+        "key": "source",
+        "label": [
+          "一句话 · 用 A → B 表示方向，也可直接粘贴 GitHub 公开仓库链接。",
+          "Idea · Use A → B for direction or paste a public GitHub repository URL."
+        ],
+        "kind": "area",
+        "value": [
+          "网页和小程序调用订单服务，订单服务查询 Redis、写入 PostgreSQL，并通知仓库。",
+          "Web and Mobile call Orders. Orders checks Redis, writes to PostgreSQL and notifies Dispatch."
+        ],
+        "demo": [
+          "网页和小程序调用订单服务，订单服务查询 Redis、写入 PostgreSQL，并通知仓库。",
+          "Web and Mobile call Orders. Orders checks Redis, writes to PostgreSQL and notifies Dispatch."
+        ],
+        "options": []
+      },
+      {
+        "key": "direction",
+        "label": [
+          "排列方向",
+          "Layout"
+        ],
+        "kind": "pick",
+        "value": [
+          "row",
+          "row"
+        ],
+        "demo": [
+          "row",
+          "row"
+        ],
+        "options": [
+          {
+            "value": "row",
+            "label": [
+              "从左到右",
+              "Left to right"
+            ]
+          },
+          {
+            "value": "col",
+            "label": [
+              "从上到下",
+              "Top to bottom"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "format",
+        "label": [
+          "导出格式",
+          "Export as"
+        ],
+        "kind": "pick",
+        "value": [
+          "svg",
+          "svg"
+        ],
+        "demo": [
+          "svg",
+          "svg"
+        ],
+        "options": [
+          {
+            "value": "svg",
+            "label": [
+              "SVG",
+              "SVG"
+            ]
+          },
+          {
+            "value": "png",
+            "label": [
+              "PNG",
+              "PNG"
+            ]
+          },
+          {
+            "value": "md",
+            "label": [
+              "Mermaid 文本",
+              "Mermaid text"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "repo",
+        "label": [
+          "读取公开 GitHub 仓库（仅填写仓库链接时联网）",
+          "Read GitHub when a public repository URL is entered"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      }
+    ],
+    "files": 2
+  },
+  "avatar": {
+    "action": [
+      "生成数字人",
+      "Create avatar"
+    ],
+    "fields": [
+      {
+        "key": "av-clip",
+        "label": [
+          "动作",
+          "Motion"
+        ],
+        "kind": "pick",
+        "value": [
+          "greet",
+          "greet"
+        ],
+        "demo": [
+          "greet",
+          "greet"
+        ],
+        "options": [
+          {
+            "value": "greet",
+            "label": [
+              "打招呼",
+              "Greeting"
+            ]
+          },
+          {
+            "value": "nod",
+            "label": [
+              "点点头",
+              "Nod"
+            ]
+          },
+          {
+            "value": "look",
+            "label": [
+              "左右看",
+              "Look around"
+            ]
+          },
+          {
+            "value": "kiss",
+            "label": [
+              "飞吻",
+              "Blow a kiss"
+            ]
+          },
+          {
+            "value": "talk",
+            "label": [
+              "说话",
+              "Talking"
+            ]
+          },
+          {
+            "value": "spin",
+            "label": [
+              "转一圈",
+              "360° turn"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "av-strength",
+        "label": [
+          "强度",
+          "Amount"
+        ],
+        "kind": "text",
+        "value": [
+          "65",
+          "65"
+        ],
+        "demo": [
+          "65",
+          "65"
+        ],
+        "options": []
+      },
+      {
+        "key": "av-width",
+        "label": [
+          "脸宽",
+          "Face width"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "0",
+          "0"
+        ],
+        "options": []
+      },
+      {
+        "key": "av-chin",
+        "label": [
+          "下巴",
+          "Chin length"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "0",
+          "0"
+        ],
+        "options": []
+      },
+      {
+        "key": "av-nose",
+        "label": [
+          "鼻高",
+          "Nose height"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "0",
+          "0"
+        ],
+        "options": []
+      },
+      {
+        "key": "av-format",
+        "label": [
+          "导出内容",
+          "Export format"
+        ],
+        "kind": "pick",
+        "value": [
+          "glb",
+          "glb"
+        ],
+        "demo": [
+          "glb",
+          "glb"
+        ],
+        "options": [
+          {
+            "value": "glb",
+            "label": [
+              "3D 模型 · GLB",
+              "3D model · GLB"
+            ]
+          },
+          {
+            "value": "png",
+            "label": [
+              "头像 · PNG",
+              "Portrait · PNG"
+            ]
+          },
+          {
+            "value": "gif",
+            "label": [
+              "动图 · GIF",
+              "Loop · GIF"
+            ]
+          },
+          {
+            "value": "sheet",
+            "label": [
+              "表情九宫格 · PNG",
+              "Expressions · PNG"
+            ]
+          },
+          {
+            "value": "zip",
+            "label": [
+              "透明表情包 · ZIP",
+              "Stickers · ZIP"
+            ]
+          },
+          {
+            "value": "video",
+            "label": [
+              "短视频 · MP4",
+              "Video · MP4"
+            ]
+          }
+        ]
+      }
+    ],
+    "files": 1
+  },
+  "prompt-library": {
+    "action": [
+      "生成提示词",
+      "Build prompt"
+    ],
+    "fields": [
+      {
+        "key": "genre",
+        "label": [
+          "分类",
+          "Category"
+        ],
+        "kind": "pick",
+        "value": [
+          "all",
+          "all"
+        ],
+        "demo": [
+          "all",
+          "all"
+        ],
+        "options": [
+          {
+            "value": "all",
+            "label": [
+              "全部 36 条",
+              "All 36"
+            ]
+          },
+          {
+            "value": "0",
+            "label": [
+              "内容创作",
+              "Writing"
+            ]
+          },
+          {
+            "value": "1",
+            "label": [
+              "产品商业",
+              "Product"
+            ]
+          },
+          {
+            "value": "2",
+            "label": [
+              "视觉影像",
+              "Visuals"
+            ]
+          },
+          {
+            "value": "3",
+            "label": [
+              "开发工程",
+              "Engineering"
+            ]
+          },
+          {
+            "value": "4",
+            "label": [
+              "办公数据",
+              "Office & data"
+            ]
+          },
+          {
+            "value": "5",
+            "label": [
+              "学习成长",
+              "Learning"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "recipe",
+        "label": [
+          "提示词模板",
+          "Prompt template"
+        ],
+        "kind": "pick",
+        "value": [
+          "video-hook",
+          "video-hook"
+        ],
+        "demo": [
+          "video-hook",
+          "video-hook"
+        ],
+        "options": [
+          {
+            "value": "video-hook",
+            "label": [
+              "短视频黄金开场",
+              "Short video hooks"
+            ]
+          },
+          {
+            "value": "social-note",
+            "label": [
+              "小红书体验笔记",
+              "First-hand social review"
+            ]
+          },
+          {
+            "value": "voice-editor",
+            "label": [
+              "改掉 AI 腔",
+              "Plain-language edit"
+            ]
+          },
+          {
+            "value": "story-turn",
+            "label": [
+              "微小说反转",
+              "Twist ending"
+            ]
+          },
+          {
+            "value": "podcast",
+            "label": [
+              "播客追问地图",
+              "Interview follow-ups"
+            ]
+          },
+          {
+            "value": "newsletter",
+            "label": [
+              "一页深度简报",
+              "One-page briefing"
+            ]
+          },
+          {
+            "value": "idea-test",
+            "label": [
+              "创业点子压力测试",
+              "Startup stress test"
+            ]
+          },
+          {
+            "value": "landing",
+            "label": [
+              "首屏转化文案",
+              "Landing page copy"
+            ]
+          },
+          {
+            "value": "pricing",
+            "label": [
+              "定价方案推演",
+              "Pricing scenarios"
+            ]
+          },
+          {
+            "value": "prd",
+            "label": [
+              "一句话写 PRD",
+              "Idea to PRD"
+            ]
+          },
+          {
+            "value": "competitive",
+            "label": [
+              "竞品差异地图",
+              "Competitor journey map"
+            ]
+          },
+          {
+            "value": "client-scope",
+            "label": [
+              "客户需求拆单",
+              "Scope a client project"
+            ]
+          },
+          {
+            "value": "product-shot",
+            "label": [
+              "商品摄影布光",
+              "Product photo lighting"
+            ]
+          },
+          {
+            "value": "storyboard",
+            "label": [
+              "电影感分镜",
+              "Cinematic storyboard"
+            ]
+          },
+          {
+            "value": "poster",
+            "label": [
+              "活动海报版式",
+              "Event poster layout"
+            ]
+          },
+          {
+            "value": "app-ui",
+            "label": [
+              "界面设计导演",
+              "UI art direction"
+            ]
+          },
+          {
+            "value": "character-sheet",
+            "label": [
+              "原创角色设定表",
+              "Original character sheet"
+            ]
+          },
+          {
+            "value": "space",
+            "label": [
+              "小空间改造",
+              "Small room layout"
+            ]
+          },
+          {
+            "value": "bug-triage",
+            "label": [
+              "故障复现路线",
+              "Bug isolation"
+            ]
+          },
+          {
+            "value": "code-review",
+            "label": [
+              "代码审查搭档",
+              "Code review partner"
+            ]
+          },
+          {
+            "value": "migration",
+            "label": [
+              "渐进迁移方案",
+              "Staged migration"
+            ]
+          },
+          {
+            "value": "tests",
+            "label": [
+              "边界用例工厂",
+              "Boundary test matrix"
+            ]
+          },
+          {
+            "value": "api-contract",
+            "label": [
+              "接口契约设计",
+              "API contract"
+            ]
+          },
+          {
+            "value": "slow-page",
+            "label": [
+              "性能排查实验",
+              "Performance lab"
+            ]
+          },
+          {
+            "value": "meeting",
+            "label": [
+              "会议纪要变行动单",
+              "Meeting to actions"
+            ]
+          },
+          {
+            "value": "weekly",
+            "label": [
+              "周报提炼",
+              "Weekly update"
+            ]
+          },
+          {
+            "value": "sheet-formula",
+            "label": [
+              "表格公式教练",
+              "Spreadsheet formula coach"
+            ]
+          },
+          {
+            "value": "metric",
+            "label": [
+              "数据异常侦探",
+              "Metric anomaly"
+            ]
+          },
+          {
+            "value": "deck",
+            "label": [
+              "汇报 PPT 大纲",
+              "Presentation outline"
+            ]
+          },
+          {
+            "value": "email",
+            "label": [
+              "棘手邮件改写",
+              "Difficult email"
+            ]
+          },
+          {
+            "value": "socratic",
+            "label": [
+              "苏格拉底式私教",
+              "Socratic tutor"
+            ]
+          },
+          {
+            "value": "interview",
+            "label": [
+              "模拟面试官",
+              "Mock interviewer"
+            ]
+          },
+          {
+            "value": "resume",
+            "label": [
+              "简历证据改写",
+              "Evidence-led CV"
+            ]
+          },
+          {
+            "value": "learning-map",
+            "label": [
+              "七天实战学习计划",
+              "Seven-day practice plan"
+            ]
+          },
+          {
+            "value": "paper",
+            "label": [
+              "论文拆解卡",
+              "Paper reading card"
+            ]
+          },
+          {
+            "value": "language",
+            "label": [
+              "外语场景陪练",
+              "Language role-play"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "task",
+        "label": [
+          "你的任务与素材",
+          "Your task and material"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "30 秒，手机俯拍。让新手看懂普通回形针怎样固定桌边的充电线。",
+          "30 seconds, overhead phone camera. Show beginners how a paper clip keeps a charging cable on a desk."
+        ],
+        "options": []
+      },
+      {
+        "key": "constraints",
+        "label": [
+          "额外要求（可选）",
+          "Extra requirements (optional)"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "",
+          ""
+        ],
+        "options": []
+      },
+      {
+        "key": "bundle",
+        "label": [
+          "导出内容",
+          "Export"
+        ],
+        "kind": "pick",
+        "value": [
+          "one",
+          "one"
+        ],
+        "demo": [
+          "one",
+          "one"
+        ],
+        "options": [
+          {
+            "value": "one",
+            "label": [
+              "当前提示词 · MD",
+              "Current prompt · MD"
+            ]
+          },
+          {
+            "value": "set",
+            "label": [
+              "本分类全部模板 · ZIP",
+              "Whole category · ZIP"
+            ]
+          }
+        ]
+      }
+    ],
+    "files": 0
+  },
+  "skill-library": {
+    "action": [
+      "打包 Skills",
+      "Build skill ZIP"
+    ],
+    "fields": [
+      {
+        "key": "skill",
+        "label": [
+          "选择技能",
+          "Skill"
+        ],
+        "kind": "pick",
+        "value": [
+          "release-brief",
+          "release-brief"
+        ],
+        "demo": [
+          "release-brief",
+          "release-brief"
+        ],
+        "options": [
+          {
+            "value": "release-brief",
+            "label": [
+              "版本发布把关",
+              "Release readiness"
+            ]
+          },
+          {
+            "value": "design-critique",
+            "label": [
+              "界面体验巡检",
+              "Interface review"
+            ]
+          },
+          {
+            "value": "feedback-miner",
+            "label": [
+              "用户反馈归因",
+              "Feedback mining"
+            ]
+          },
+          {
+            "value": "source-audit",
+            "label": [
+              "事实与出处核对",
+              "Source audit"
+            ]
+          },
+          {
+            "value": "csv-reconcile",
+            "label": [
+              "双表对账",
+              "Table reconciliation"
+            ]
+          },
+          {
+            "value": "research-sprint",
+            "label": [
+              "研究路线规划",
+              "Research planning"
+            ]
+          },
+          {
+            "value": "localize-ui",
+            "label": [
+              "界面文案本地化",
+              "UI localisation"
+            ]
+          },
+          {
+            "value": "shot-continuity",
+            "label": [
+              "分镜连续性检查",
+              "Shot continuity"
+            ]
+          },
+          {
+            "value": "incident-notes",
+            "label": [
+              "故障复盘主持",
+              "Incident review"
+            ]
+          },
+          {
+            "value": "lesson-coach",
+            "label": [
+              "错题复盘教练",
+              "Error coach"
+            ]
+          },
+          {
+            "value": "copy-proof",
+            "label": [
+              "交付稿校对",
+              "Delivery proofreader"
+            ]
+          },
+          {
+            "value": "project-handoff",
+            "label": [
+              "跨会话项目交接",
+              "Project handoff"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "scope",
+        "label": [
+          "打包范围",
+          "Include"
+        ],
+        "kind": "pick",
+        "value": [
+          "one",
+          "one"
+        ],
+        "demo": [
+          "one",
+          "one"
+        ],
+        "options": [
+          {
+            "value": "one",
+            "label": [
+              "当前技能",
+              "This skill"
+            ]
+          },
+          {
+            "value": "all",
+            "label": [
+              "全部 12 个技能",
+              "All 12 skills"
+            ]
+          }
+        ]
+      }
+    ],
+    "files": 0
+  },
+  "skill-builder": {
+    "action": [
+      "生成技能包",
+      "Create skill"
+    ],
+    "fields": [
+      {
+        "key": "skillId",
+        "label": [
+          "技能名（英文小写）",
+          "Skill ID"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "release-brief",
+          "release-brief"
+        ],
+        "options": []
+      },
+      {
+        "key": "output",
+        "label": [
+          "格式",
+          "Format"
+        ],
+        "kind": "pick",
+        "value": [
+          "zip",
+          "zip"
+        ],
+        "demo": [
+          "zip",
+          "zip"
+        ],
+        "options": [
+          {
+            "value": "zip",
+            "label": [
+              "技能文件夹 · ZIP",
+              "Skill folder · ZIP"
+            ]
+          },
+          {
+            "value": "md",
+            "label": [
+              "单个 SKILL.md",
+              "Single SKILL.md"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "trigger",
+        "label": [
+          "什么时候使用，能做什么",
+          "When to use it and what it does"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "在发布前对比候选包、变更记录与验收证据，找出遗漏。",
+          "Review a candidate release against changes and acceptance evidence before shipping."
+        ],
+        "options": []
+      },
+      {
+        "key": "instructions",
+        "label": [
+          "工作流程、交付标准和限制",
+          "Workflow, output and constraints"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "# 版本发布把关\n\n## 操作步骤\n1. 记录目标版本和产物标识，关联每条改动与受影响入口。\n2. 分别核对构建、安装、实际操作和线上回读。将缺测与失败分开。\n3. 列回退触发条件、可用旧版本和回退后的确认步骤。仅整理建议，发布需单独授权。\n\n## 交付内容\n按影响排序的阻塞项表、可发布范围和面向用户的更新说明。\n\n## 复核示例\n给出构建成功但没有运行记录的版本。报告应标出运行未验证，并保留构建成功的事实。",
+          "# Release readiness\n\n## Workflow\n1. Identify the version and artefact and map each change to affected entry points.\n2. Check build, install, real use and live readback separately. Distinguish missing tests from failures.\n3. List rollback signals, fallback build and recovery checks. Publication needs separate authorisation.\n\n## Deliverable\nRanked blockers, shippable scope and user-facing release notes.\n\n## Acceptance example\nGiven a successful build without execution logs, retain build success and mark runtime unverified."
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "mcp-maker": {
+    "action": [
+      "生成 MCP 服务包",
+      "Build MCP server"
+    ],
+    "fields": [
+      {
+        "key": "packageId",
+        "label": [
+          "服务名称",
+          "Server ID"
+        ],
+        "kind": "text",
+        "value": [
+          "workshop",
+          "workshop"
+        ],
+        "demo": [
+          "workshop",
+          "workshop"
+        ],
+        "options": []
+      },
+      {
+        "key": "collection",
+        "label": [
+          "随包提示词",
+          "Prompts to include"
+        ],
+        "kind": "pick",
+        "value": [
+          "all",
+          "all"
+        ],
+        "demo": [
+          "all",
+          "all"
+        ],
+        "options": [
+          {
+            "value": "all",
+            "label": [
+              "全部 36 条",
+              "All 36"
+            ]
+          },
+          {
+            "value": "0",
+            "label": [
+              "内容创作",
+              "Writing"
+            ]
+          },
+          {
+            "value": "1",
+            "label": [
+              "产品商业",
+              "Product"
+            ]
+          },
+          {
+            "value": "2",
+            "label": [
+              "视觉影像",
+              "Visuals"
+            ]
+          },
+          {
+            "value": "3",
+            "label": [
+              "开发工程",
+              "Engineering"
+            ]
+          },
+          {
+            "value": "4",
+            "label": [
+              "办公数据",
+              "Office & data"
+            ]
+          },
+          {
+            "value": "5",
+            "label": [
+              "学习成长",
+              "Learning"
+            ]
+          },
+          {
+            "value": "none",
+            "label": [
+              "仅资料检索",
+              "Notes only"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "notes",
+        "label": [
+          "资料正文，空行分段（可选）",
+          "Notes separated by blank lines (optional)"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "工作室每周三下午开放体验，来访者需提前两天预约。\n\n工作室可提供录音设备。借用三脚架需登记归还时间。",
+          "The studio is open on Wednesday afternoons. Book two days ahead.\n\nRecording gear is available. Log a return time for borrowed tripods."
+        ],
+        "options": []
+      },
+      {
+        "key": "entry",
+        "label": [
+          "服务入口的绝对路径",
+          "Absolute server entry path"
+        ],
+        "kind": "text",
+        "value": [
+          "/opt/workshop/server.mjs",
+          "/opt/workshop/server.mjs"
+        ],
+        "demo": [
+          "/opt/workshop/server.mjs",
+          "/opt/workshop/server.mjs"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "mcp-config": {
+    "action": [
+      "生成配置",
+      "Build configuration"
+    ],
+    "fields": [
+      {
+        "key": "server",
+        "label": [
+          "服务预设",
+          "Server preset"
+        ],
+        "kind": "pick",
+        "value": [
+          "workshop",
+          "workshop"
+        ],
+        "demo": [
+          "workshop",
+          "workshop"
+        ],
+        "options": [
+          {
+            "value": "workshop",
+            "label": [
+              "工坊知识库",
+              "Workshop library"
+            ]
+          },
+          {
+            "value": "time",
+            "label": [
+              "世界时钟",
+              "World clock"
+            ]
+          },
+          {
+            "value": "memory",
+            "label": [
+              "知识图谱记忆",
+              "Knowledge graph"
+            ]
+          },
+          {
+            "value": "filesystem",
+            "label": [
+              "只读文件夹",
+              "Read-only folder"
+            ]
+          },
+          {
+            "value": "thinking",
+            "label": [
+              "分步推理",
+              "Sequential thinking"
+            ]
+          },
+          {
+            "value": "custom",
+            "label": [
+              "自有 Node 服务",
+              "Custom Node service"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "client",
+        "label": [
+          "目标客户端",
+          "Client"
+        ],
+        "kind": "pick",
+        "value": [
+          "claude",
+          "claude"
+        ],
+        "demo": [
+          "claude",
+          "claude"
+        ],
+        "options": [
+          {
+            "value": "claude",
+            "label": [
+              "Claude Desktop",
+              "Claude Desktop"
+            ]
+          },
+          {
+            "value": "vscode",
+            "label": [
+              "VS Code",
+              "VS Code"
+            ]
+          },
+          {
+            "value": "codex",
+            "label": [
+              "Codex",
+              "Codex"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "serverId",
+        "label": [
+          "配置名称",
+          "Configuration ID"
+        ],
+        "kind": "text",
+        "value": [
+          "workshop",
+          "workshop"
+        ],
+        "demo": [
+          "workshop",
+          "workshop"
+        ],
+        "options": []
+      },
+      {
+        "key": "path",
+        "label": [
+          "服务入口的绝对路径",
+          "Absolute server entry path"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "/opt/workshop/server.mjs",
+          "/opt/workshop/server.mjs"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "prompt-panel": {
+    "action": [
+      "生成会审提示词",
+      "Build panel prompts"
+    ],
+    "fields": [
+      {
+        "key": "board",
+        "label": [
+          "评审场景",
+          "Review type"
+        ],
+        "kind": "pick",
+        "value": [
+          "product",
+          "product"
+        ],
+        "demo": [
+          "product",
+          "product"
+        ],
+        "options": [
+          {
+            "value": "product",
+            "label": [
+              "产品立项",
+              "Product"
+            ]
+          },
+          {
+            "value": "content",
+            "label": [
+              "内容发布",
+              "Editorial"
+            ]
+          },
+          {
+            "value": "change",
+            "label": [
+              "技术上线",
+              "Engineering"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "decision",
+        "label": [
+          "待决问题",
+          "Decision"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "是否先试点一家店？",
+          "Should we pilot one shop?"
+        ],
+        "options": []
+      },
+      {
+        "key": "proposal",
+        "label": [
+          "方案与已知约束",
+          "Proposal and known constraints"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "为咖啡店提供预约取餐服务。两人三天，无外部预算。店主担心高峰期漏单。",
+          "Pre-orders at a café. Two people, three days and no separate budget. The owner worries about missed orders at peak times."
+        ],
+        "options": []
+      },
+      {
+        "key": "replies",
+        "label": [
+          "可选 · 粘贴已有意见，生成汇总指令",
+          "Optional · Paste responses for synthesis"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "",
+          ""
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "context-pack": {
+    "action": [
+      "打包上下文",
+      "Pack context"
+    ],
+    "fields": [
+      {
+        "key": "ask",
+        "label": [
+          "想让 AI 解决的问题",
+          "Question for the model"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "按说明检查空列表的显示逻辑，给出修复建议和最小测试。",
+          "Check empty-list behaviour against the brief. Suggest a fix and a minimal test."
+        ],
+        "options": []
+      },
+      {
+        "key": "budget",
+        "label": [
+          "正文字符预算（不含标题）",
+          "Content character budget"
+        ],
+        "kind": "text",
+        "value": [
+          "24000",
+          "24000"
+        ],
+        "demo": [
+          "24000",
+          "24000"
+        ],
+        "options": []
+      },
+      {
+        "key": "redact",
+        "label": [
+          "先按规则脱敏",
+          "Mask common sensitive data"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      }
+    ],
+    "files": 2
+  },
+  "ai-mask": {
+    "action": [
+      "替换敏感信息",
+      "Mask sensitive text"
+    ],
+    "fields": [
+      {
+        "key": "raw",
+        "label": [
+          "准备发给 AI 的内容",
+          "Text to share with AI"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "示例项目的联络人是小满，邮箱 demo@example.com。小满申请改期。\nAPI_TOKEN=example-only",
+          "Mina owns the sample project. Contact demo@example.com. Mina requests a new date.\nAPI_TOKEN=example-only"
+        ],
+        "options": []
+      },
+      {
+        "key": "terms",
+        "label": [
+          "自定义姓名、项目名等，每行一个",
+          "Custom names and terms, one per line"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "小满",
+          "Mina"
+        ],
+        "options": []
+      },
+      {
+        "key": "contacts",
+        "label": [
+          "识别邮箱、内地手机号与 18 位证件号",
+          "Match email, mainland China mobile and 18-character IDs"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "image-pdf": {
+    "action": [
+      "合成 PDF",
+      "Create PDF"
+    ],
+    "fields": [
+      {
+        "key": "paper",
+        "label": [
+          "页面尺寸",
+          "Page size"
+        ],
+        "kind": "pick",
+        "value": [
+          "a4",
+          "a4"
+        ],
+        "demo": [
+          "a4",
+          "a4"
+        ],
+        "options": [
+          {
+            "value": "a4",
+            "label": [
+              "A4",
+              "A4"
+            ]
+          },
+          {
+            "value": "fit",
+            "label": [
+              "跟随原图",
+              "Match image"
+            ]
+          }
+        ]
+      }
+    ],
+    "files": 2
+  },
+  "pdf-merge": {
+    "action": [
+      "合并 PDF",
+      "Merge PDFs"
+    ],
+    "fields": [
+      {
+        "key": "bookmarks",
+        "label": [
+          "添加文档书签",
+          "Add bookmarks"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      }
+    ],
+    "files": 2
+  },
+  "pdf-split": {
+    "action": [
+      "拆分 PDF",
+      "Split PDF"
+    ],
+    "fields": [
+      {
+        "key": "mode",
+        "label": [
+          "拆分方式",
+          "Split by"
+        ],
+        "kind": "pick",
+        "value": [
+          "pages",
+          "pages"
+        ],
+        "demo": [
+          "every",
+          "every"
+        ],
+        "options": [
+          {
+            "value": "pages",
+            "label": [
+              "只取指定页",
+              "Chosen pages only"
+            ]
+          },
+          {
+            "value": "one",
+            "label": [
+              "每页一个文件",
+              "One file per page"
+            ]
+          },
+          {
+            "value": "every",
+            "label": [
+              "每隔几页一份",
+              "One file every few pages"
+            ]
+          },
+          {
+            "value": "at",
+            "label": [
+              "在指定页后切开",
+              "Cut after chosen pages"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "pages",
+        "label": [
+          "页码范围，如 1-3,5",
+          "Pages, such as 1-3,5"
+        ],
+        "kind": "text",
+        "value": [
+          "1-3",
+          "1-3"
+        ],
+        "demo": [
+          "1-3",
+          "1-3"
+        ],
+        "options": []
+      },
+      {
+        "key": "step",
+        "label": [
+          "每几页一个文件",
+          "Pages per file"
+        ],
+        "kind": "text",
+        "value": [
+          "2",
+          "2"
+        ],
+        "demo": [
+          "2",
+          "2"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "pdf-organize": {
+    "action": [
+      "整理页面",
+      "Arrange pages"
+    ],
+    "fields": [
+      {
+        "key": "pages",
+        "label": [
+          "新的页面顺序，可重复，如 3,1-2,1",
+          "Page order, e.g. 3,1-2,1"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "3,1-2,1",
+          "3,1-2,1"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "pdf-rotate": {
+    "action": [
+      "旋转页面",
+      "Turn pages"
+    ],
+    "fields": [
+      {
+        "key": "degrees",
+        "label": [
+          "旋转方向",
+          "Turn"
+        ],
+        "kind": "pick",
+        "value": [
+          "90",
+          "90"
+        ],
+        "demo": [
+          "90",
+          "90"
+        ],
+        "options": [
+          {
+            "value": "90",
+            "label": [
+              "顺时针 90°",
+              "90° clockwise"
+            ]
+          },
+          {
+            "value": "180",
+            "label": [
+              "转 180°",
+              "180°"
+            ]
+          },
+          {
+            "value": "270",
+            "label": [
+              "逆时针 90°",
+              "90° counter-clockwise"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "pages",
+        "label": [
+          "页码范围（留空为全部页面）",
+          "Page range (leave empty for every page)"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "2",
+          "2"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "pdf-compress": {
+    "action": [
+      "压缩 PDF",
+      "Compress PDF"
+    ],
+    "fields": [
+      {
+        "key": "level",
+        "label": [
+          "压缩强度（长边 · 画质）",
+          "Compression (long edge · quality)"
+        ],
+        "kind": "pick",
+        "value": [
+          "medium",
+          "medium"
+        ],
+        "demo": [
+          "medium",
+          "medium"
+        ],
+        "options": [
+          {
+            "value": "light",
+            "label": [
+              "轻 · 2400 px · 82",
+              "Light · 2,400 px · 82"
+            ]
+          },
+          {
+            "value": "medium",
+            "label": [
+              "中 · 1600 px · 72",
+              "Medium · 1,600 px · 72"
+            ]
+          },
+          {
+            "value": "strong",
+            "label": [
+              "强 · 1200 px · 58",
+              "Strong · 1,200 px · 58"
+            ]
+          }
+        ]
+      }
+    ],
+    "files": 1
+  },
+  "pdf-text": {
+    "action": [
+      "提取文字",
+      "Extract text"
+    ],
+    "fields": [
+      {
+        "key": "pages",
+        "label": [
+          "页码范围（留空为全部页面）",
+          "Page range (leave empty for every page)"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "1-2",
+          "1-2"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "pdf-images": {
+    "action": [
+      "提取图片",
+      "Extract pictures"
+    ],
+    "fields": [],
+    "files": 1
+  },
+  "pdf-watermark": {
+    "action": [
+      "添加水印",
+      "Add watermark"
+    ],
+    "fields": [
+      {
+        "key": "text",
+        "label": [
+          "水印文字",
+          "Watermark text"
+        ],
+        "kind": "text",
+        "value": [
+          "内部资料",
+          "Internal use only"
+        ],
+        "demo": [
+          "内部资料",
+          "Internal use only"
+        ],
+        "options": []
+      },
+      {
+        "key": "mode",
+        "label": [
+          "铺法",
+          "Layout"
+        ],
+        "kind": "pick",
+        "value": [
+          "tile",
+          "tile"
+        ],
+        "demo": [
+          "tile",
+          "tile"
+        ],
+        "options": [
+          {
+            "value": "tile",
+            "label": [
+              "铺满整页",
+              "Tiled over the page"
+            ]
+          },
+          {
+            "value": "center",
+            "label": [
+              "页面中间一个",
+              "Centre of page"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "opacity",
+        "label": [
+          "不透明度（%）",
+          "Opacity (%)"
+        ],
+        "kind": "text",
+        "value": [
+          "20",
+          "20"
+        ],
+        "demo": [
+          "15",
+          "15"
+        ],
+        "options": []
+      },
+      {
+        "key": "angle",
+        "label": [
+          "倾斜角度",
+          "Angle (degrees)"
+        ],
+        "kind": "text",
+        "value": [
+          "30",
+          "30"
+        ],
+        "demo": [
+          "45",
+          "45"
+        ],
+        "options": []
+      },
+      {
+        "key": "size",
+        "label": [
+          "字号",
+          "Text size"
+        ],
+        "kind": "text",
+        "value": [
+          "32",
+          "32"
+        ],
+        "demo": [
+          "32",
+          "32"
+        ],
+        "options": []
+      },
+      {
+        "key": "colour",
+        "label": [
+          "颜色",
+          "Colour"
+        ],
+        "kind": "text",
+        "value": [
+          "#808080",
+          "#808080"
+        ],
+        "demo": [
+          "#808080",
+          "#808080"
+        ],
+        "options": []
+      },
+      {
+        "key": "pages",
+        "label": [
+          "页码范围（留空为全部页面）",
+          "Page range (leave empty for every page)"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "",
+          ""
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "pdf-page-numbers": {
+    "action": [
+      "添加页码",
+      "Add page numbers"
+    ],
+    "fields": [
+      {
+        "key": "position",
+        "label": [
+          "位置",
+          "Position"
+        ],
+        "kind": "pick",
+        "value": [
+          "bottom-center",
+          "bottom-center"
+        ],
+        "demo": [
+          "bottom-center",
+          "bottom-center"
+        ],
+        "options": [
+          {
+            "value": "bottom-center",
+            "label": [
+              "底部居中",
+              "Bottom centre"
+            ]
+          },
+          {
+            "value": "bottom-right",
+            "label": [
+              "底部居右",
+              "Bottom right"
+            ]
+          },
+          {
+            "value": "bottom-left",
+            "label": [
+              "底部居左",
+              "Bottom left"
+            ]
+          },
+          {
+            "value": "top-center",
+            "label": [
+              "顶部居中",
+              "Top centre"
+            ]
+          },
+          {
+            "value": "top-right",
+            "label": [
+              "顶部居右",
+              "Top right"
+            ]
+          },
+          {
+            "value": "top-left",
+            "label": [
+              "顶部居左",
+              "Top left"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "format",
+        "label": [
+          "格式：n 是页码，N 是总页数",
+          "Format: n is the page number, N the count"
+        ],
+        "kind": "text",
+        "value": [
+          "n / N",
+          "n / N"
+        ],
+        "demo": [
+          "第 n 页 / 共 N 页",
+          "Page n of N"
+        ],
+        "options": []
+      },
+      {
+        "key": "start",
+        "label": [
+          "从几开始编",
+          "First number"
+        ],
+        "kind": "text",
+        "value": [
+          "1",
+          "1"
+        ],
+        "demo": [
+          "1",
+          "1"
+        ],
+        "options": []
+      },
+      {
+        "key": "skip",
+        "label": [
+          "前面几页不编号",
+          "Pages at the start without a number"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "2",
+          "2"
+        ],
+        "options": []
+      },
+      {
+        "key": "size",
+        "label": [
+          "字号",
+          "Text size"
+        ],
+        "kind": "text",
+        "value": [
+          "12",
+          "12"
+        ],
+        "demo": [
+          "12",
+          "12"
+        ],
+        "options": []
+      },
+      {
+        "key": "colour",
+        "label": [
+          "颜色",
+          "Colour"
+        ],
+        "kind": "text",
+        "value": [
+          "#555555",
+          "#555555"
+        ],
+        "demo": [
+          "#555555",
+          "#555555"
+        ],
+        "options": []
+      },
+      {
+        "key": "margin",
+        "label": [
+          "离纸边的距离（磅）",
+          "Distance from the edge (points)"
+        ],
+        "kind": "text",
+        "value": [
+          "24",
+          "24"
+        ],
+        "demo": [
+          "24",
+          "24"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "pdf-protect": {
+    "action": [
+      "加密 PDF",
+      "Seal PDF"
+    ],
+    "fields": [
+      {
+        "key": "password",
+        "label": [
+          "打开密码",
+          "Password to open"
+        ],
+        "kind": "secret",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "sample-2026",
+          "sample-2026"
+        ],
+        "options": []
+      },
+      {
+        "key": "again",
+        "label": [
+          "再输一次",
+          "Once more"
+        ],
+        "kind": "secret",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "sample-2026",
+          "sample-2026"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "pdf-meta": {
+    "action": [
+      "保存信息",
+      "Save information"
+    ],
+    "fields": [
+      {
+        "key": "Title",
+        "label": [
+          "标题",
+          "Title"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "Quarterly report",
+          "Quarterly report"
+        ],
+        "options": []
+      },
+      {
+        "key": "Author",
+        "label": [
+          "作者",
+          "Author"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "",
+          ""
+        ],
+        "options": []
+      },
+      {
+        "key": "Subject",
+        "label": [
+          "主题",
+          "Subject"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "",
+          ""
+        ],
+        "options": []
+      },
+      {
+        "key": "Keywords",
+        "label": [
+          "关键词",
+          "Keywords"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "",
+          ""
+        ],
+        "options": []
+      },
+      {
+        "key": "Creator",
+        "label": [
+          "创建者",
+          "Creator"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "",
+          ""
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "pdf-nup": {
+    "action": [
+      "排印 PDF",
+      "Lay out"
+    ],
+    "fields": [
+      {
+        "key": "per",
+        "label": [
+          "每张纸放几页",
+          "Pages per sheet"
+        ],
+        "kind": "pick",
+        "value": [
+          "4",
+          "4"
+        ],
+        "demo": [
+          "2",
+          "2"
+        ],
+        "options": [
+          {
+            "value": "2",
+            "label": [
+              "2 页",
+              "2"
+            ]
+          },
+          {
+            "value": "4",
+            "label": [
+              "4 页",
+              "4"
+            ]
+          },
+          {
+            "value": "6",
+            "label": [
+              "6 页",
+              "6"
+            ]
+          },
+          {
+            "value": "9",
+            "label": [
+              "9 页",
+              "9"
+            ]
+          },
+          {
+            "value": "16",
+            "label": [
+              "16 页",
+              "16"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "paper",
+        "label": [
+          "纸张大小",
+          "Paper size"
+        ],
+        "kind": "pick",
+        "value": [
+          "a4",
+          "a4"
+        ],
+        "demo": [
+          "a4",
+          "a4"
+        ],
+        "options": [
+          {
+            "value": "a4",
+            "label": [
+              "A4",
+              "A4"
+            ]
+          },
+          {
+            "value": "letter",
+            "label": [
+              "Letter",
+              "Letter"
+            ]
+          },
+          {
+            "value": "a3",
+            "label": [
+              "A3",
+              "A3"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "direction",
+        "label": [
+          "排列顺序",
+          "Order on the sheet"
+        ],
+        "kind": "pick",
+        "value": [
+          "down",
+          "down"
+        ],
+        "demo": [
+          "down",
+          "down"
+        ],
+        "options": [
+          {
+            "value": "down",
+            "label": [
+              "先从上到下",
+              "Down first"
+            ]
+          },
+          {
+            "value": "across",
+            "label": [
+              "先从左到右",
+              "Across first"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "landscape",
+        "label": [
+          "纸张横放",
+          "Sheet sideways"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "pdf-unlock": {
+    "action": [
+      "PDF 解锁",
+      "Unlock PDF"
+    ],
+    "fields": [
+      {
+        "key": "password",
+        "label": [
+          "现在的打开密码",
+          "Its password"
+        ],
+        "kind": "secret",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "sample",
+          "sample"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "pdf-repair": {
+    "action": [
+      "修复 PDF",
+      "Repair PDF"
+    ],
+    "fields": [],
+    "files": 1
+  },
+  "image-compress": {
+    "action": [
+      "压缩照片",
+      "Compress"
+    ],
+    "fields": [
+      {
+        "key": "target",
+        "label": [
+          "目标上限",
+          "Size limit"
+        ],
+        "kind": "text",
+        "value": [
+          "200",
+          "200"
+        ],
+        "demo": [
+          "200",
+          "200"
+        ],
+        "options": []
+      },
+      {
+        "key": "max",
+        "label": [
+          "最长边（像素）",
+          "Max edge (px)"
+        ],
+        "kind": "text",
+        "value": [
+          "4096",
+          "4096"
+        ],
+        "demo": [
+          "4096",
+          "4096"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "frame-check": {
+    "action": [
+      "检测异常帧",
+      "Inspect frames"
+    ],
+    "fields": [
+      {
+        "key": "tolerance",
+        "label": [
+          "中心跳动阈值（像素）",
+          "Center movement threshold (px)"
+        ],
+        "kind": "text",
+        "value": [
+          "24",
+          "24"
+        ],
+        "demo": [
+          "24",
+          "24"
+        ],
+        "options": []
+      },
+      {
+        "key": "flash",
+        "label": [
+          "闪色阈值（0–255）",
+          "Color jump threshold (0–255)"
+        ],
+        "kind": "text",
+        "value": [
+          "46",
+          "46"
+        ],
+        "demo": [
+          "46",
+          "46"
+        ],
+        "options": []
+      }
+    ],
+    "files": 2
+  },
+  "image-resize": {
+    "action": [
+      "处理图片",
+      "Process image"
+    ],
+    "fields": [
+      {
+        "key": "mode",
+        "label": [
+          "缩放方式",
+          "Resize by"
+        ],
+        "kind": "pick",
+        "value": [
+          "fit",
+          "fit"
+        ],
+        "demo": [
+          "fit",
+          "fit"
+        ],
+        "options": [
+          {
+            "value": "fit",
+            "label": [
+              "按宽度和高度",
+              "Width and height"
+            ]
+          },
+          {
+            "value": "percent",
+            "label": [
+              "按百分比",
+              "Percentage"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "width",
+        "label": [
+          "宽度（像素），可留空",
+          "Width (px), optional"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "480",
+          "480"
+        ],
+        "options": []
+      },
+      {
+        "key": "height",
+        "label": [
+          "高度（像素），可留空",
+          "Height (px), optional"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "",
+          ""
+        ],
+        "options": []
+      },
+      {
+        "key": "percent",
+        "label": [
+          "百分比",
+          "Percent"
+        ],
+        "kind": "text",
+        "value": [
+          "50",
+          "50"
+        ],
+        "demo": [
+          "50",
+          "50"
+        ],
+        "options": []
+      },
+      {
+        "key": "format",
+        "label": [
+          "输出格式",
+          "Output format"
+        ],
+        "kind": "pick",
+        "value": [
+          "png",
+          "png"
+        ],
+        "demo": [
+          "png",
+          "png"
+        ],
+        "options": [
+          {
+            "value": "png",
+            "label": [
+              "PNG",
+              "PNG"
+            ]
+          },
+          {
+            "value": "jpg",
+            "label": [
+              "JPG",
+              "JPG"
+            ]
+          },
+          {
+            "value": "webp",
+            "label": [
+              "WebP",
+              "WebP"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "quality",
+        "label": [
+          "JPG 画质（1 至 100）",
+          "JPEG quality (1–100)"
+        ],
+        "kind": "text",
+        "value": [
+          "85",
+          "85"
+        ],
+        "demo": [
+          "85",
+          "85"
+        ],
+        "options": []
+      },
+      {
+        "key": "rotate",
+        "label": [
+          "旋转",
+          "Rotation"
+        ],
+        "kind": "pick",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "0",
+          "0"
+        ],
+        "options": [
+          {
+            "value": "0",
+            "label": [
+              "不旋转",
+              "None"
+            ]
+          },
+          {
+            "value": "90",
+            "label": [
+              "顺时针 90°",
+              "90° clockwise"
+            ]
+          },
+          {
+            "value": "180",
+            "label": [
+              "180°",
+              "180°"
+            ]
+          },
+          {
+            "value": "270",
+            "label": [
+              "逆时针 90°",
+              "90° counter-clockwise"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "flipH",
+        "label": [
+          "水平翻转",
+          "Flip horizontally"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      },
+      {
+        "key": "flipV",
+        "label": [
+          "垂直翻转",
+          "Flip vertically"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "image-crop": {
+    "action": [
+      "裁剪图片",
+      "Crop image"
+    ],
+    "fields": [
+      {
+        "key": "ratio",
+        "label": [
+          "裁剪比例",
+          "Crop ratio"
+        ],
+        "kind": "pick",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "1",
+          "1"
+        ],
+        "options": [
+          {
+            "value": "0",
+            "label": [
+              "自由裁剪",
+              "Free"
+            ]
+          },
+          {
+            "value": "1",
+            "label": [
+              "1 ∶ 1",
+              "1 ∶ 1"
+            ]
+          },
+          {
+            "value": "1.3333333333333333",
+            "label": [
+              "4 ∶ 3",
+              "4 ∶ 3"
+            ]
+          },
+          {
+            "value": "1.7777777777777777",
+            "label": [
+              "16 ∶ 9",
+              "16 ∶ 9"
+            ]
+          },
+          {
+            "value": "0.5625",
+            "label": [
+              "9 ∶ 16",
+              "9 ∶ 16"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "turn",
+        "label": [
+          "裁剪后旋转",
+          "Rotate after cropping"
+        ],
+        "kind": "pick",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "0",
+          "0"
+        ],
+        "options": [
+          {
+            "value": "0",
+            "label": [
+              "不旋转",
+              "None"
+            ]
+          },
+          {
+            "value": "90",
+            "label": [
+              "90°",
+              "90°"
+            ]
+          },
+          {
+            "value": "180",
+            "label": [
+              "180°",
+              "180°"
+            ]
+          },
+          {
+            "value": "270",
+            "label": [
+              "270°",
+              "270°"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "left",
+        "label": [
+          "左边距（px）",
+          "Left (px)"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "140",
+          "140"
+        ],
+        "options": []
+      },
+      {
+        "key": "top",
+        "label": [
+          "上边距（px）",
+          "Top (px)"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "0",
+          "0"
+        ],
+        "options": []
+      },
+      {
+        "key": "width",
+        "label": [
+          "选区宽度（px）",
+          "Width (px)"
+        ],
+        "kind": "text",
+        "value": [
+          "1",
+          "1"
+        ],
+        "demo": [
+          "680",
+          "680"
+        ],
+        "options": []
+      },
+      {
+        "key": "height",
+        "label": [
+          "选区高度（px）",
+          "Height (px)"
+        ],
+        "kind": "text",
+        "value": [
+          "1",
+          "1"
+        ],
+        "demo": [
+          "680",
+          "680"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "image-stitch": {
+    "action": [
+      "拼接图片",
+      "Join images"
+    ],
+    "fields": [
+      {
+        "key": "layout",
+        "label": [
+          "排列方式",
+          "Layout"
+        ],
+        "kind": "pick",
+        "value": [
+          "down",
+          "down"
+        ],
+        "demo": [
+          "2",
+          "2"
+        ],
+        "options": [
+          {
+            "value": "down",
+            "label": [
+              "竖向长图",
+              "Vertical strip"
+            ]
+          },
+          {
+            "value": "across",
+            "label": [
+              "横向长图",
+              "Horizontal strip"
+            ]
+          },
+          {
+            "value": "2",
+            "label": [
+              "两列网格",
+              "Two columns"
+            ]
+          },
+          {
+            "value": "3",
+            "label": [
+              "三列网格",
+              "Three columns"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "edge",
+        "label": [
+          "单格宽度（横排时为高度）",
+          "Cell width (height for horizontal)"
+        ],
+        "kind": "text",
+        "value": [
+          "720",
+          "720"
+        ],
+        "demo": [
+          "360",
+          "360"
+        ],
+        "options": []
+      },
+      {
+        "key": "gap",
+        "label": [
+          "间距（px）",
+          "Spacing (px)"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "10",
+          "10"
+        ],
+        "options": []
+      },
+      {
+        "key": "paper",
+        "label": [
+          "背景色",
+          "Background"
+        ],
+        "kind": "text",
+        "value": [
+          "#FFFFFF",
+          "#FFFFFF"
+        ],
+        "demo": [
+          "#FFFFFF",
+          "#FFFFFF"
+        ],
+        "options": []
+      }
+    ],
+    "files": 2
+  },
+  "image-redact": {
+    "action": [
+      "导出遮挡后的图片",
+      "Apply redactions"
+    ],
+    "fields": [
+      {
+        "key": "cover",
+        "label": [
+          "遮挡方式",
+          "Cover"
+        ],
+        "kind": "pick",
+        "value": [
+          "solid",
+          "solid"
+        ],
+        "demo": [
+          "solid",
+          "solid"
+        ],
+        "options": [
+          {
+            "value": "solid",
+            "label": [
+              "实色遮挡",
+              "Solid cover"
+            ]
+          },
+          {
+            "value": "mosaic",
+            "label": [
+              "马赛克",
+              "Pixelate"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "pixel",
+        "label": [
+          "色块边长（px）",
+          "Block size (px)"
+        ],
+        "kind": "text",
+        "value": [
+          "18",
+          "18"
+        ],
+        "demo": [
+          "18",
+          "18"
+        ],
+        "options": []
+      },
+      {
+        "key": "left",
+        "label": [
+          "左边距（px）",
+          "Left (px)"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "268",
+          "268"
+        ],
+        "options": []
+      },
+      {
+        "key": "top",
+        "label": [
+          "上边距（px）",
+          "Top (px)"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "272",
+          "272"
+        ],
+        "options": []
+      },
+      {
+        "key": "width",
+        "label": [
+          "选区宽度（px）",
+          "Width (px)"
+        ],
+        "kind": "text",
+        "value": [
+          "1",
+          "1"
+        ],
+        "demo": [
+          "422",
+          "422"
+        ],
+        "options": []
+      },
+      {
+        "key": "height",
+        "label": [
+          "选区高度（px）",
+          "Height (px)"
+        ],
+        "kind": "text",
+        "value": [
+          "1",
+          "1"
+        ],
+        "demo": [
+          "136",
+          "136"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "image-watermark": {
+    "action": [
+      "添加水印",
+      "Add watermark"
+    ],
+    "fields": [
+      {
+        "key": "caption",
+        "label": [
+          "水印文字",
+          "Watermark text"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "仅供校对",
+          "Proof copy"
+        ],
+        "options": []
+      },
+      {
+        "key": "location",
+        "label": [
+          "位置",
+          "Position"
+        ],
+        "kind": "pick",
+        "value": [
+          "right",
+          "right"
+        ],
+        "demo": [
+          "tile",
+          "tile"
+        ],
+        "options": [
+          {
+            "value": "right",
+            "label": [
+              "右下角",
+              "Bottom right"
+            ]
+          },
+          {
+            "value": "left",
+            "label": [
+              "左下角",
+              "Bottom left"
+            ]
+          },
+          {
+            "value": "center",
+            "label": [
+              "居中",
+              "Centre"
+            ]
+          },
+          {
+            "value": "tile",
+            "label": [
+              "斜向平铺",
+              "Diagonal tiles"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "size",
+        "label": [
+          "字号（短边百分比）",
+          "Size (% of short edge)"
+        ],
+        "kind": "text",
+        "value": [
+          "6",
+          "6"
+        ],
+        "demo": [
+          "6",
+          "6"
+        ],
+        "options": []
+      },
+      {
+        "key": "opacity",
+        "label": [
+          "不透明度（%）",
+          "Opacity (%)"
+        ],
+        "kind": "text",
+        "value": [
+          "60",
+          "60"
+        ],
+        "demo": [
+          "56",
+          "56"
+        ],
+        "options": []
+      },
+      {
+        "key": "ink",
+        "label": [
+          "文字颜色",
+          "Text colour"
+        ],
+        "kind": "text",
+        "value": [
+          "#FFFFFF",
+          "#FFFFFF"
+        ],
+        "demo": [
+          "#FFFFFF",
+          "#FFFFFF"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "image-icon": {
+    "action": [
+      "生成 ICO 图标",
+      "Make ICO file"
+    ],
+    "fields": [
+      {
+        "key": "fit",
+        "label": [
+          "适应方式",
+          "Fit"
+        ],
+        "kind": "pick",
+        "value": [
+          "contain",
+          "contain"
+        ],
+        "demo": [
+          "cover",
+          "cover"
+        ],
+        "options": [
+          {
+            "value": "contain",
+            "label": [
+              "完整保留，透明补边",
+              "Transparent padding"
+            ]
+          },
+          {
+            "value": "cover",
+            "label": [
+              "居中裁成正方形",
+              "Centre crop"
+            ]
+          }
+        ]
+      }
+    ],
+    "files": 1
+  },
+  "image-gif": {
+    "action": [
+      "合成动图",
+      "Create GIF"
+    ],
+    "fields": [
+      {
+        "key": "gifWidth",
+        "label": [
+          "动图宽度（px）",
+          "GIF width (px)"
+        ],
+        "kind": "text",
+        "value": [
+          "360",
+          "360"
+        ],
+        "demo": [
+          "360",
+          "360"
+        ],
+        "options": []
+      },
+      {
+        "key": "delay",
+        "label": [
+          "每帧停留（毫秒）",
+          "Frame delay (ms)"
+        ],
+        "kind": "text",
+        "value": [
+          "320",
+          "320"
+        ],
+        "demo": [
+          "320",
+          "320"
+        ],
+        "options": []
+      }
+    ],
+    "files": 2
+  },
+  "video-frame": {
+    "action": [
+      "导出截图",
+      "Save frames"
+    ],
+    "fields": [
+      {
+        "key": "start",
+        "label": [
+          "开始时间（秒）",
+          "Start time (s)"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "0",
+          "0"
+        ],
+        "options": []
+      },
+      {
+        "key": "grid",
+        "label": [
+          "导出方式",
+          "Output"
+        ],
+        "kind": "pick",
+        "value": [
+          "1",
+          "1"
+        ],
+        "demo": [
+          "2",
+          "2"
+        ],
+        "options": [
+          {
+            "value": "1",
+            "label": [
+              "原尺寸单帧",
+              "One frame at full size"
+            ]
+          },
+          {
+            "value": "2",
+            "label": [
+              "四格概览",
+              "2 × 2 contact sheet"
+            ]
+          },
+          {
+            "value": "3",
+            "label": [
+              "九格概览",
+              "3 × 3 contact sheet"
+            ]
+          },
+          {
+            "value": "4",
+            "label": [
+              "十六格概览",
+              "4 × 4 contact sheet"
+            ]
+          }
+        ]
+      }
+    ],
+    "files": 1
+  },
+  "video-gif": {
+    "action": [
+      "转换为 GIF",
+      "Convert to GIF"
+    ],
+    "fields": [
+      {
+        "key": "start",
+        "label": [
+          "开始时间（秒）",
+          "Start time (s)"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "0",
+          "0"
+        ],
+        "options": []
+      },
+      {
+        "key": "end",
+        "label": [
+          "结束时间（秒）",
+          "End time (s)"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "",
+          ""
+        ],
+        "options": []
+      },
+      {
+        "key": "gifWidth",
+        "label": [
+          "动图宽度（px）",
+          "GIF width (px)"
+        ],
+        "kind": "text",
+        "value": [
+          "360",
+          "360"
+        ],
+        "demo": [
+          "320",
+          "320"
+        ],
+        "options": []
+      },
+      {
+        "key": "fps",
+        "label": [
+          "每秒帧数",
+          "Frames per second"
+        ],
+        "kind": "text",
+        "value": [
+          "8",
+          "8"
+        ],
+        "demo": [
+          "8",
+          "8"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "audio-extract": {
+    "action": [
+      "提取 WAV",
+      "Extract WAV"
+    ],
+    "fields": [
+      {
+        "key": "start",
+        "label": [
+          "开始时间（秒）",
+          "Start time (s)"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "0",
+          "0"
+        ],
+        "options": []
+      },
+      {
+        "key": "end",
+        "label": [
+          "结束时间（秒）",
+          "End time (s)"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "",
+          "2.000"
+        ],
+        "options": []
+      },
+      {
+        "key": "rate",
+        "label": [
+          "输出采样率",
+          "Sample rate"
+        ],
+        "kind": "pick",
+        "value": [
+          "44100",
+          "44100"
+        ],
+        "demo": [
+          "44100",
+          "44100"
+        ],
+        "options": [
+          {
+            "value": "44100",
+            "label": [
+              "44.1 kHz",
+              "44.1 kHz"
+            ]
+          },
+          {
+            "value": "48000",
+            "label": [
+              "48 kHz",
+              "48 kHz"
+            ]
+          },
+          {
+            "value": "22050",
+            "label": [
+              "22.05 kHz",
+              "22.05 kHz"
+            ]
+          }
+        ]
+      }
+    ],
+    "files": 1
+  },
+  "image-unwatermark": {
+    "action": [
+      "去掉水印",
+      "Remove watermark"
+    ],
+    "fields": [
+      {
+        "key": "left",
+        "label": [
+          "选框左边（%）",
+          "Left edge (%)"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "50",
+          "50"
+        ],
+        "options": []
+      },
+      {
+        "key": "top",
+        "label": [
+          "选框上边（%）",
+          "Top edge (%)"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "86",
+          "86"
+        ],
+        "options": []
+      },
+      {
+        "key": "width",
+        "label": [
+          "选框宽度（%）",
+          "Width (%)"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "48",
+          "48"
+        ],
+        "options": []
+      },
+      {
+        "key": "height",
+        "label": [
+          "选框高度（%）",
+          "Height (%)"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "9",
+          "9"
+        ],
+        "options": []
+      },
+      {
+        "key": "method",
+        "label": [
+          "去除方式",
+          "Method"
+        ],
+        "kind": "pick",
+        "value": [
+          "restore",
+          "restore"
+        ],
+        "demo": [
+          "restore",
+          "restore"
+        ],
+        "options": [
+          {
+            "value": "restore",
+            "label": [
+              "还原半透明单色水印",
+              "Restore translucent logo"
+            ]
+          },
+          {
+            "value": "fill",
+            "label": [
+              "用周围画面修补",
+              "Fill from surroundings"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "side",
+        "label": [
+          "水印深浅",
+          "Shade of the mark"
+        ],
+        "kind": "pick",
+        "value": [
+          "auto",
+          "auto"
+        ],
+        "demo": [
+          "auto",
+          "auto"
+        ],
+        "options": [
+          {
+            "value": "auto",
+            "label": [
+              "自动判断",
+              "Automatic"
+            ]
+          },
+          {
+            "value": "light",
+            "label": [
+              "浅色",
+              "Light"
+            ]
+          },
+          {
+            "value": "dark",
+            "label": [
+              "深色",
+              "Dark"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "strength",
+        "label": [
+          "水印不透明度（%）",
+          "Opacity (%)"
+        ],
+        "kind": "text",
+        "value": [
+          "50",
+          "50"
+        ],
+        "demo": [
+          "50",
+          "50"
+        ],
+        "options": []
+      },
+      {
+        "key": "tolerance",
+        "label": [
+          "容差（%）",
+          "Tolerance (%)"
+        ],
+        "kind": "text",
+        "value": [
+          "100",
+          "100"
+        ],
+        "demo": [
+          "100",
+          "100"
+        ],
+        "options": []
+      },
+      {
+        "key": "whole",
+        "label": [
+          "处理整个选框",
+          "Process entire selection"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      },
+      {
+        "key": "original",
+        "label": [
+          "暂时显示原图",
+          "Show original"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "video-unwatermark": {
+    "action": [
+      "去掉水印",
+      "Remove watermark"
+    ],
+    "fields": [
+      {
+        "key": "left",
+        "label": [
+          "选框左边（%）",
+          "Left edge (%)"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "36",
+          "36"
+        ],
+        "options": []
+      },
+      {
+        "key": "top",
+        "label": [
+          "选框上边（%）",
+          "Top edge (%)"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "5",
+          "5"
+        ],
+        "options": []
+      },
+      {
+        "key": "width",
+        "label": [
+          "选框宽度（%）",
+          "Width (%)"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "61",
+          "61"
+        ],
+        "options": []
+      },
+      {
+        "key": "height",
+        "label": [
+          "选框高度（%）",
+          "Height (%)"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "13",
+          "13"
+        ],
+        "options": []
+      },
+      {
+        "key": "method",
+        "label": [
+          "去除方式",
+          "Method"
+        ],
+        "kind": "pick",
+        "value": [
+          "restore",
+          "restore"
+        ],
+        "demo": [
+          "restore",
+          "restore"
+        ],
+        "options": [
+          {
+            "value": "restore",
+            "label": [
+              "还原半透明单色水印",
+              "Restore translucent logo"
+            ]
+          },
+          {
+            "value": "fill",
+            "label": [
+              "用周围画面修补",
+              "Fill from surroundings"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "side",
+        "label": [
+          "水印深浅",
+          "Shade of the mark"
+        ],
+        "kind": "pick",
+        "value": [
+          "auto",
+          "auto"
+        ],
+        "demo": [
+          "auto",
+          "auto"
+        ],
+        "options": [
+          {
+            "value": "auto",
+            "label": [
+              "自动判断",
+              "Automatic"
+            ]
+          },
+          {
+            "value": "light",
+            "label": [
+              "浅色",
+              "Light"
+            ]
+          },
+          {
+            "value": "dark",
+            "label": [
+              "深色",
+              "Dark"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "strength",
+        "label": [
+          "水印不透明度（%）",
+          "Opacity (%)"
+        ],
+        "kind": "text",
+        "value": [
+          "50",
+          "50"
+        ],
+        "demo": [
+          "50",
+          "50"
+        ],
+        "options": []
+      },
+      {
+        "key": "tolerance",
+        "label": [
+          "容差（%）",
+          "Tolerance (%)"
+        ],
+        "kind": "text",
+        "value": [
+          "100",
+          "100"
+        ],
+        "demo": [
+          "100",
+          "100"
+        ],
+        "options": []
+      },
+      {
+        "key": "whole",
+        "label": [
+          "用「修补」覆盖整个选框",
+          "Use Fill on the entire rectangle"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      },
+      {
+        "key": "original",
+        "label": [
+          "显示去除前的预览图",
+          "Preview the original frame"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "qr-generate": {
+    "action": [
+      "生成二维码",
+      "Create QR code"
+    ],
+    "fields": [
+      {
+        "key": "content",
+        "label": [
+          "链接或文字",
+          "Link or text"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "小件工坊 · 借阅台 08",
+          "Little Workshop · Desk 08"
+        ],
+        "options": []
+      },
+      {
+        "key": "size",
+        "label": [
+          "图片边长",
+          "Image size"
+        ],
+        "kind": "pick",
+        "value": [
+          "768",
+          "768"
+        ],
+        "demo": [
+          "768",
+          "768"
+        ],
+        "options": [
+          {
+            "value": "384",
+            "label": [
+              "384 px",
+              "384 px"
+            ]
+          },
+          {
+            "value": "768",
+            "label": [
+              "768 px",
+              "768 px"
+            ]
+          },
+          {
+            "value": "1536",
+            "label": [
+              "1536 px",
+              "1536 px"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "ecc",
+        "label": [
+          "纠错等级",
+          "Error correction"
+        ],
+        "kind": "pick",
+        "value": [
+          "medium",
+          "medium"
+        ],
+        "demo": [
+          "medium",
+          "medium"
+        ],
+        "options": [
+          {
+            "value": "low",
+            "label": [
+              "L · 容量优先",
+              "L · More data"
+            ]
+          },
+          {
+            "value": "medium",
+            "label": [
+              "M · 日常使用",
+              "M · Everyday use"
+            ]
+          },
+          {
+            "value": "quartile",
+            "label": [
+              "Q · 适合打印",
+              "Q · Print"
+            ]
+          },
+          {
+            "value": "high",
+            "label": [
+              "H · 高纠错",
+              "H · High redundancy"
+            ]
+          }
+        ]
+      }
+    ],
+    "files": 0
+  },
+  "qr-read": {
+    "action": [
+      "识别二维码",
+      "Read QR code"
+    ],
+    "fields": [],
+    "files": 1
+  },
+  "subtitle-shift": {
+    "action": [
+      "校正时间",
+      "Shift subtitles"
+    ],
+    "fields": [
+      {
+        "key": "direction",
+        "label": [
+          "调整方向",
+          "Direction"
+        ],
+        "kind": "pick",
+        "value": [
+          "-1",
+          "-1"
+        ],
+        "demo": [
+          "-1",
+          "-1"
+        ],
+        "options": [
+          {
+            "value": "-1",
+            "label": [
+              "提前",
+              "Earlier"
+            ]
+          },
+          {
+            "value": "1",
+            "label": [
+              "延后",
+              "Later"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "offset",
+        "label": [
+          "偏移毫秒数",
+          "Offset in milliseconds"
+        ],
+        "kind": "text",
+        "value": [
+          "250",
+          "250"
+        ],
+        "demo": [
+          "250",
+          "250"
+        ],
+        "options": []
+      },
+      {
+        "key": "subtitle",
+        "label": [
+          "或粘贴 SRT 字幕",
+          "Or paste SRT"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "1\n00:00:00,500 --> 00:00:02,000\n[Music] Hello!\n\n2\n00:00:02,000 --> 00:00:04,000\n<i>Little Workshop</i>\n",
+          "1\n00:00:00,500 --> 00:00:02,000\n[Music] Hello!\n\n2\n00:00:02,000 --> 00:00:04,000\n<i>Little Workshop</i>\n"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "srt-vtt": {
+    "action": [
+      "转换字幕",
+      "Convert to VTT"
+    ],
+    "fields": [
+      {
+        "key": "subtitle",
+        "label": [
+          "或粘贴 SRT 字幕",
+          "Or paste SRT"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "1\n00:00:00,500 --> 00:00:02,000\n[Music] Hello!\n\n2\n00:00:02,000 --> 00:00:04,000\n<i>Little Workshop</i>\n",
+          "1\n00:00:00,500 --> 00:00:02,000\n[Music] Hello!\n\n2\n00:00:02,000 --> 00:00:04,000\n<i>Little Workshop</i>\n"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "subtitle-clean": {
+    "action": [
+      "清理字幕",
+      "Clean captions"
+    ],
+    "fields": [
+      {
+        "key": "brackets",
+        "label": [
+          "删除括号里的音效说明，如 [Music] 或（掌声）",
+          "Remove sound labels in brackets, such as [Music]"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      },
+      {
+        "key": "music",
+        "label": [
+          "删除带音符的行",
+          "Remove lines with music notes"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      },
+      {
+        "key": "speaker",
+        "label": [
+          "删除行首的说话人标签，如「名字:」",
+          "Remove speaker labels such as Name:"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      },
+      {
+        "key": "tags",
+        "label": [
+          "删除 <i>、<font> 和 {an8} 这类格式标签",
+          "Remove <i>, <font> and {an8} tags"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      },
+      {
+        "key": "merge",
+        "label": [
+          "把每段合并成一行",
+          "Join each cue into one line"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      },
+      {
+        "key": "maxChars",
+        "label": [
+          "每行最多多少个字（合并后超出时重新断行，0 表示不限）",
+          "Most characters per line (0 for no limit)"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "0",
+          "0"
+        ],
+        "options": []
+      },
+      {
+        "key": "dedupe",
+        "label": [
+          "删除与上一段相同的字幕",
+          "Drop a cue that repeats the previous one"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      },
+      {
+        "key": "subtitle",
+        "label": [
+          "或粘贴 SRT 字幕",
+          "Or paste SRT"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "1\n00:00:00,500 --> 00:00:02,000\n[Music] Hello!\n\n2\n00:00:02,000 --> 00:00:04,000\n<i>Little Workshop</i>\n",
+          "1\n00:00:00,500 --> 00:00:02,000\n[Music] Hello!\n\n2\n00:00:02,000 --> 00:00:04,000\n<i>Little Workshop</i>\n"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "text-count": {
+    "action": [
+      "开始统计",
+      "Count"
+    ],
+    "fields": [
+      {
+        "key": "text",
+        "label": [
+          "文本",
+          "Text"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "小件工坊在本机处理文件。\n无需注册，打开就用。",
+          "Little Workshop runs on this computer.\nNo account required."
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "text-diff": {
+    "action": [
+      "开始对比",
+      "Compare"
+    ],
+    "fields": [
+      {
+        "key": "before",
+        "label": [
+          "修改前",
+          "Before"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "第一行保持不变。\n这里改了几个字。\n最后一行。",
+          "The first line stays.\nThis line changed a little.\nThe last line."
+        ],
+        "options": []
+      },
+      {
+        "key": "after",
+        "label": [
+          "修改后",
+          "After"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "第一行保持不变。\n这里改了三个字。\n新增的一行。\n最后一行。",
+          "The first line stays.\nThis line changed a lot.\nA new line.\nThe last line."
+        ],
+        "options": []
+      },
+      {
+        "key": "trail",
+        "label": [
+          "忽略每行末尾的空白",
+          "Ignore trailing whitespace"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      },
+      {
+        "key": "blank",
+        "label": [
+          "忽略空行",
+          "Ignore blank lines"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "text-case": {
+    "action": [
+      "开始转换",
+      "Convert"
+    ],
+    "fields": [
+      {
+        "key": "text",
+        "label": [
+          "文本（每一行分别转换）",
+          "Text (each line is converted on its own)"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "hello world\n小件工坊 little WORKSHOP",
+          "hello world\nlittle WORKSHOP"
+        ],
+        "options": []
+      },
+      {
+        "key": "mode",
+        "label": [
+          "转换方式",
+          "Convert to"
+        ],
+        "kind": "pick",
+        "value": [
+          "snake",
+          "snake"
+        ],
+        "demo": [
+          "snake",
+          "snake"
+        ],
+        "options": [
+          {
+            "value": "upper",
+            "label": [
+              "全部大写",
+              "UPPER CASE"
+            ]
+          },
+          {
+            "value": "lower",
+            "label": [
+              "全部小写",
+              "lower case"
+            ]
+          },
+          {
+            "value": "title",
+            "label": [
+              "词首大写",
+              "Title Case"
+            ]
+          },
+          {
+            "value": "sentence",
+            "label": [
+              "句首大写",
+              "Sentence case"
+            ]
+          },
+          {
+            "value": "camel",
+            "label": [
+              "驼峰 camelCase",
+              "camelCase"
+            ]
+          },
+          {
+            "value": "pascal",
+            "label": [
+              "帕斯卡 PascalCase",
+              "PascalCase"
+            ]
+          },
+          {
+            "value": "snake",
+            "label": [
+              "蛇形 snake_case",
+              "snake_case"
+            ]
+          },
+          {
+            "value": "kebab",
+            "label": [
+              "短横线 kebab-case",
+              "kebab-case"
+            ]
+          },
+          {
+            "value": "constant",
+            "label": [
+              "常量 CONSTANT_CASE",
+              "CONSTANT_CASE"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "half",
+        "label": [
+          "全角字母、数字和标点转成半角",
+          "Turn full-width letters, digits and punctuation into half-width"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      },
+      {
+        "key": "punct",
+        "label": [
+          "中文标点转成英文标点",
+          "Turn Chinese punctuation into English"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      },
+      {
+        "key": "full",
+        "label": [
+          "半角转成全角",
+          "Turn half-width into full-width"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      },
+      {
+        "key": "tidy",
+        "label": [
+          "整理空白：去掉首尾空格，合并连续空格",
+          "Tidy spacing: trim ends and collapse runs of spaces"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "regex-test": {
+    "action": [
+      "运行测试",
+      "Run test"
+    ],
+    "fields": [
+      {
+        "key": "pattern",
+        "label": [
+          "正则表达式（不含两边的斜杠）",
+          "Pattern (without the surrounding slashes)"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "(\\w+)@(\\w+\\.\\w+)",
+          "(\\w+)@(\\w+\\.\\w+)"
+        ],
+        "options": []
+      },
+      {
+        "key": "flagG",
+        "label": [
+          "g · 全部匹配",
+          "g · all matches"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      },
+      {
+        "key": "flagI",
+        "label": [
+          "i · 忽略大小写",
+          "i · ignore case"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      },
+      {
+        "key": "flagM",
+        "label": [
+          "m · 多行模式",
+          "m · multiline"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      },
+      {
+        "key": "flagS",
+        "label": [
+          "s · 点号匹配换行",
+          "s · dot matches newline"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      },
+      {
+        "key": "text",
+        "label": [
+          "测试文本",
+          "Test text"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "写信到 tools@example.com，或发给 admin@example.org。",
+          "Write to tools@example.com or admin@example.org."
+        ],
+        "options": []
+      },
+      {
+        "key": "replace",
+        "label": [
+          "替换为（留空则不替换；$1 引用分组，$& 引用整个匹配）",
+          "Replace with (leave empty to skip; $1 is a group, $& the whole match)"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "",
+          ""
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "mojibake": {
+    "action": [
+      "尝试修复",
+      "Repair"
+    ],
+    "fields": [
+      {
+        "key": "text",
+        "label": [
+          "乱码原文",
+          "Garbled text"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "浣犲ソ锛屾枃浠跺凡淇濆瓨",
+          "An old export shows the word Ã©tÃ©."
+        ],
+        "options": []
+      },
+      {
+        "key": "mode",
+        "label": [
+          "来源",
+          "Source encoding"
+        ],
+        "kind": "pick",
+        "value": [
+          "auto",
+          "auto"
+        ],
+        "demo": [
+          "auto",
+          "auto"
+        ],
+        "options": [
+          {
+            "value": "auto",
+            "label": [
+              "自动识别编码",
+              "Detect encoding"
+            ]
+          },
+          {
+            "value": "gbk",
+            "label": [
+              "GBK（简体中文）",
+              "GBK (Simplified Chinese)"
+            ]
+          },
+          {
+            "value": "big5",
+            "label": [
+              "Big5（繁体中文）",
+              "Big5 (Traditional Chinese)"
+            ]
+          },
+          {
+            "value": "windows-1252",
+            "label": [
+              "Windows-1252（西文）",
+              "Windows-1252 (Western)"
+            ]
+          }
+        ]
+      }
+    ],
+    "files": 0
+  },
+  "list-clean": {
+    "action": [
+      "整理列表",
+      "Clean list"
+    ],
+    "fields": [
+      {
+        "key": "source",
+        "label": [
+          "列表，每行一项",
+          "List, one item per line"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "A-10\nA-2\n A-2 \nB-7\na-10\n\n",
+          "A-10\nA-2\n A-2 \nB-7\na-10\n\n"
+        ],
+        "options": []
+      },
+      {
+        "key": "order",
+        "label": [
+          "输出顺序",
+          "Order"
+        ],
+        "kind": "pick",
+        "value": [
+          "keep",
+          "keep"
+        ],
+        "demo": [
+          "asc",
+          "asc"
+        ],
+        "options": [
+          {
+            "value": "keep",
+            "label": [
+              "保留原顺序",
+              "Original order"
+            ]
+          },
+          {
+            "value": "asc",
+            "label": [
+              "自然升序",
+              "Natural ascending"
+            ]
+          },
+          {
+            "value": "desc",
+            "label": [
+              "自然降序",
+              "Natural descending"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "mode",
+        "label": [
+          "保留内容",
+          "Keep"
+        ],
+        "kind": "pick",
+        "value": [
+          "unique",
+          "unique"
+        ],
+        "demo": [
+          "unique",
+          "unique"
+        ],
+        "options": [
+          {
+            "value": "unique",
+            "label": [
+              "每项保留一次",
+              "One of each item"
+            ]
+          },
+          {
+            "value": "repeats",
+            "label": [
+              "只列出重复项",
+              "Repeated items only"
+            ]
+          },
+          {
+            "value": "singles",
+            "label": [
+              "只保留未重复的项",
+              "Items occurring once"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "trim",
+        "label": [
+          "去掉首尾空格",
+          "Trim surrounding spaces"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      },
+      {
+        "key": "fold",
+        "label": [
+          "忽略大小写",
+          "Ignore case"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "base64": {
+    "action": [
+      "开始转换",
+      "Convert"
+    ],
+    "fields": [
+      {
+        "key": "mode",
+        "label": [
+          "操作",
+          "Action"
+        ],
+        "kind": "pick",
+        "value": [
+          "encode",
+          "encode"
+        ],
+        "demo": [
+          "encode",
+          "encode"
+        ],
+        "options": [
+          {
+            "value": "encode",
+            "label": [
+              "文本编码为 Base64",
+              "Encode text as Base64"
+            ]
+          },
+          {
+            "value": "decode",
+            "label": [
+              "Base64 解码为文本",
+              "Decode Base64 to text"
+            ]
+          },
+          {
+            "value": "file",
+            "label": [
+              "文件转成 Base64 数据地址",
+              "File to Base64 data URL"
+            ]
+          },
+          {
+            "value": "restore",
+            "label": [
+              "Base64 还原为文件",
+              "Restore Base64 to a file"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "text",
+        "label": [
+          "文本或 Base64",
+          "Text or Base64"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "小件工坊",
+          "Little Workshop"
+        ],
+        "options": []
+      },
+      {
+        "key": "safe",
+        "label": [
+          "URL 安全写法（把 + 和 / 换成 - 和 _，去掉末尾的等号）",
+          "URL-safe writing (- and _ instead of + and /, padding removed)"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      },
+      {
+        "key": "wrap",
+        "label": [
+          "每 76 个字符折成一行",
+          "Wrap lines at 76 characters"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "url-codec": {
+    "action": [
+      "开始转换",
+      "Convert"
+    ],
+    "fields": [
+      {
+        "key": "mode",
+        "label": [
+          "操作",
+          "Action"
+        ],
+        "kind": "pick",
+        "value": [
+          "component",
+          "component"
+        ],
+        "demo": [
+          "component",
+          "component"
+        ],
+        "options": [
+          {
+            "value": "component",
+            "label": [
+              "编码单个参数",
+              "Encode one parameter"
+            ]
+          },
+          {
+            "value": "uri",
+            "label": [
+              "编码完整网址",
+              "Encode a full URL"
+            ]
+          },
+          {
+            "value": "decode",
+            "label": [
+              "解码",
+              "Decode"
+            ]
+          },
+          {
+            "value": "parse",
+            "label": [
+              "解析网址",
+              "Parse a URL"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "text",
+        "label": [
+          "网址或参数（每行分别处理）",
+          "URL or parameter (each line on its own)"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "example.com/搜索?q=咖啡 拿铁",
+          "example.com/search?q=coffee and tea"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "html-entities": {
+    "action": [
+      "开始转换",
+      "Convert"
+    ],
+    "fields": [
+      {
+        "key": "mode",
+        "label": [
+          "操作",
+          "Action"
+        ],
+        "kind": "pick",
+        "value": [
+          "encode",
+          "encode"
+        ],
+        "demo": [
+          "encode",
+          "encode"
+        ],
+        "options": [
+          {
+            "value": "encode",
+            "label": [
+              "字符转实体",
+              "Encode characters"
+            ]
+          },
+          {
+            "value": "decode",
+            "label": [
+              "实体转字符",
+              "Decode entities"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "all",
+        "label": [
+          "把中文、重音字母等所有非 ASCII 字符也写成数字实体",
+          "Also write every non-ASCII character as a numeric entity"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      },
+      {
+        "key": "text",
+        "label": [
+          "文本或 HTML 片段",
+          "Text or HTML fragment"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "<b>Tom & Jerry</b>",
+          "<b>Tom & Jerry</b>"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "radix": {
+    "action": [
+      "开始转换",
+      "Convert"
+    ],
+    "fields": [
+      {
+        "key": "from",
+        "label": [
+          "原进制",
+          "Source base"
+        ],
+        "kind": "pick",
+        "value": [
+          "10",
+          "10"
+        ],
+        "demo": [
+          "10",
+          "10"
+        ],
+        "options": [
+          {
+            "value": "2",
+            "label": [
+              "2 进制",
+              "Base 2"
+            ]
+          },
+          {
+            "value": "3",
+            "label": [
+              "3 进制",
+              "Base 3"
+            ]
+          },
+          {
+            "value": "4",
+            "label": [
+              "4 进制",
+              "Base 4"
+            ]
+          },
+          {
+            "value": "5",
+            "label": [
+              "5 进制",
+              "Base 5"
+            ]
+          },
+          {
+            "value": "6",
+            "label": [
+              "6 进制",
+              "Base 6"
+            ]
+          },
+          {
+            "value": "7",
+            "label": [
+              "7 进制",
+              "Base 7"
+            ]
+          },
+          {
+            "value": "8",
+            "label": [
+              "8 进制",
+              "Base 8"
+            ]
+          },
+          {
+            "value": "9",
+            "label": [
+              "9 进制",
+              "Base 9"
+            ]
+          },
+          {
+            "value": "10",
+            "label": [
+              "10 进制",
+              "Base 10"
+            ]
+          },
+          {
+            "value": "11",
+            "label": [
+              "11 进制",
+              "Base 11"
+            ]
+          },
+          {
+            "value": "12",
+            "label": [
+              "12 进制",
+              "Base 12"
+            ]
+          },
+          {
+            "value": "13",
+            "label": [
+              "13 进制",
+              "Base 13"
+            ]
+          },
+          {
+            "value": "14",
+            "label": [
+              "14 进制",
+              "Base 14"
+            ]
+          },
+          {
+            "value": "15",
+            "label": [
+              "15 进制",
+              "Base 15"
+            ]
+          },
+          {
+            "value": "16",
+            "label": [
+              "16 进制",
+              "Base 16"
+            ]
+          },
+          {
+            "value": "17",
+            "label": [
+              "17 进制",
+              "Base 17"
+            ]
+          },
+          {
+            "value": "18",
+            "label": [
+              "18 进制",
+              "Base 18"
+            ]
+          },
+          {
+            "value": "19",
+            "label": [
+              "19 进制",
+              "Base 19"
+            ]
+          },
+          {
+            "value": "20",
+            "label": [
+              "20 进制",
+              "Base 20"
+            ]
+          },
+          {
+            "value": "21",
+            "label": [
+              "21 进制",
+              "Base 21"
+            ]
+          },
+          {
+            "value": "22",
+            "label": [
+              "22 进制",
+              "Base 22"
+            ]
+          },
+          {
+            "value": "23",
+            "label": [
+              "23 进制",
+              "Base 23"
+            ]
+          },
+          {
+            "value": "24",
+            "label": [
+              "24 进制",
+              "Base 24"
+            ]
+          },
+          {
+            "value": "25",
+            "label": [
+              "25 进制",
+              "Base 25"
+            ]
+          },
+          {
+            "value": "26",
+            "label": [
+              "26 进制",
+              "Base 26"
+            ]
+          },
+          {
+            "value": "27",
+            "label": [
+              "27 进制",
+              "Base 27"
+            ]
+          },
+          {
+            "value": "28",
+            "label": [
+              "28 进制",
+              "Base 28"
+            ]
+          },
+          {
+            "value": "29",
+            "label": [
+              "29 进制",
+              "Base 29"
+            ]
+          },
+          {
+            "value": "30",
+            "label": [
+              "30 进制",
+              "Base 30"
+            ]
+          },
+          {
+            "value": "31",
+            "label": [
+              "31 进制",
+              "Base 31"
+            ]
+          },
+          {
+            "value": "32",
+            "label": [
+              "32 进制",
+              "Base 32"
+            ]
+          },
+          {
+            "value": "33",
+            "label": [
+              "33 进制",
+              "Base 33"
+            ]
+          },
+          {
+            "value": "34",
+            "label": [
+              "34 进制",
+              "Base 34"
+            ]
+          },
+          {
+            "value": "35",
+            "label": [
+              "35 进制",
+              "Base 35"
+            ]
+          },
+          {
+            "value": "36",
+            "label": [
+              "36 进制",
+              "Base 36"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "number",
+        "label": [
+          "整数（字母不分大小写，可带负号，可带 0x、0b、0o 前缀）",
+          "Integer (letters in either case, with an optional sign and 0x, 0b or 0o prefix)"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "255",
+          "255"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "json-format": {
+    "action": [
+      "开始处理",
+      "Process"
+    ],
+    "fields": [
+      {
+        "key": "mode",
+        "label": [
+          "操作",
+          "Action"
+        ],
+        "kind": "pick",
+        "value": [
+          "format",
+          "format"
+        ],
+        "demo": [
+          "format",
+          "format"
+        ],
+        "options": [
+          {
+            "value": "format",
+            "label": [
+              "格式化",
+              "Format"
+            ]
+          },
+          {
+            "value": "minify",
+            "label": [
+              "压缩成一行",
+              "Minify"
+            ]
+          },
+          {
+            "value": "sort",
+            "label": [
+              "键按字母排序后格式化",
+              "Sort keys, then format"
+            ]
+          },
+          {
+            "value": "quote",
+            "label": [
+              "转为 JSON 字符串",
+              "Quote as a string value"
+            ]
+          },
+          {
+            "value": "unquote",
+            "label": [
+              "把字符串还原成 JSON",
+              "Unquote JSON string"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "indent",
+        "label": [
+          "缩进",
+          "Indentation"
+        ],
+        "kind": "pick",
+        "value": [
+          "2",
+          "2"
+        ],
+        "demo": [
+          "2",
+          "2"
+        ],
+        "options": [
+          {
+            "value": "2",
+            "label": [
+              "2 个空格",
+              "2 spaces"
+            ]
+          },
+          {
+            "value": "4",
+            "label": [
+              "4 个空格",
+              "4 spaces"
+            ]
+          },
+          {
+            "value": "t",
+            "label": [
+              "制表符",
+              "Tab"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "json",
+        "label": [
+          "JSON",
+          "JSON"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "{\"b\":1,\"a\":[true,null,\"x\"]}",
+          "{\"b\":1,\"a\":[true,null,\"x\"]}"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "jwt-decode": {
+    "action": [
+      "解码",
+      "Decode"
+    ],
+    "fields": [
+      {
+        "key": "token",
+        "label": [
+          "JWT（三段之间用点分隔）",
+          "JWT (three dot-separated parts)"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDAxIiwibmFtZSI6IkFsZXgiLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6MTcwMDAwMzYwMH0.c2lnbmF0dXJl",
+          "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDAxIiwibmFtZSI6IkFsZXgiLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6MTcwMDAwMzYwMH0.c2lnbmF0dXJl"
+        ],
+        "options": []
+      },
+      {
+        "key": "times",
+        "label": [
+          "解读 exp、iat、nbf 时间字段",
+          "Read the exp, iat and nbf time fields"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "random-id": {
+    "action": [
+      "生成",
+      "Generate"
+    ],
+    "fields": [
+      {
+        "key": "kind",
+        "label": [
+          "类型",
+          "Kind"
+        ],
+        "kind": "pick",
+        "value": [
+          "uuid",
+          "uuid"
+        ],
+        "demo": [
+          "uuid",
+          "uuid"
+        ],
+        "options": [
+          {
+            "value": "uuid",
+            "label": [
+              "UUID（第 4 版）",
+              "UUID (version 4)"
+            ]
+          },
+          {
+            "value": "short",
+            "label": [
+              "短 ID（62 个字母和数字）",
+              "Short ID (digits and letters)"
+            ]
+          },
+          {
+            "value": "hex",
+            "label": [
+              "十六进制令牌",
+              "Hex token"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "length",
+        "label": [
+          "长度（短 ID 和十六进制令牌使用）",
+          "Length (short IDs and hex tokens)"
+        ],
+        "kind": "text",
+        "value": [
+          "12",
+          "12"
+        ],
+        "demo": [
+          "12",
+          "12"
+        ],
+        "options": []
+      },
+      {
+        "key": "many",
+        "label": [
+          "数量",
+          "Count"
+        ],
+        "kind": "text",
+        "value": [
+          "5",
+          "5"
+        ],
+        "demo": [
+          "5",
+          "5"
+        ],
+        "options": []
+      },
+      {
+        "key": "upper",
+        "label": [
+          "使用大写字母",
+          "Upper case"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      },
+      {
+        "key": "plain",
+        "label": [
+          "去掉 UUID 里的连字符",
+          "Without hyphens in a UUID"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "csv-diff": {
+    "action": [
+      "比对两版",
+      "Compare"
+    ],
+    "fields": [
+      {
+        "key": "key",
+        "label": [
+          "唯一键列名",
+          "Key column"
+        ],
+        "kind": "text",
+        "value": [
+          "id",
+          "id"
+        ],
+        "demo": [
+          "id",
+          "id"
+        ],
+        "options": []
+      }
+    ],
+    "files": 2
+  },
+  "csv-merge": {
+    "action": [
+      "合并表格",
+      "Merge files"
+    ],
+    "fields": [],
+    "files": 2
+  },
+  "batch-rename": {
+    "action": [
+      "生成预览",
+      "Preview names"
+    ],
+    "fields": [
+      {
+        "key": "prefix",
+        "label": [
+          "前缀",
+          "Prefix"
+        ],
+        "kind": "text",
+        "value": [
+          "trip-",
+          "trip-"
+        ],
+        "demo": [
+          "trip-",
+          "trip-"
+        ],
+        "options": []
+      },
+      {
+        "key": "start",
+        "label": [
+          "起始编号",
+          "Start at"
+        ],
+        "kind": "text",
+        "value": [
+          "8",
+          "8"
+        ],
+        "demo": [
+          "8",
+          "8"
+        ],
+        "options": []
+      },
+      {
+        "key": "digits",
+        "label": [
+          "编号位数",
+          "Number of digits"
+        ],
+        "kind": "text",
+        "value": [
+          "3",
+          "3"
+        ],
+        "demo": [
+          "3",
+          "3"
+        ],
+        "options": []
+      }
+    ],
+    "files": 2
+  },
+  "json-csv": {
+    "action": [
+      "开始转换",
+      "Convert"
+    ],
+    "fields": [
+      {
+        "key": "mode",
+        "label": [
+          "方向",
+          "Direction"
+        ],
+        "kind": "pick",
+        "value": [
+          "toCsv",
+          "toCsv"
+        ],
+        "demo": [
+          "toCsv",
+          "toCsv"
+        ],
+        "options": [
+          {
+            "value": "toCsv",
+            "label": [
+              "JSON 转 CSV",
+              "JSON to CSV"
+            ]
+          },
+          {
+            "value": "toJson",
+            "label": [
+              "CSV 转 JSON",
+              "CSV to JSON"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "delim",
+        "label": [
+          "分隔符",
+          "Separator"
+        ],
+        "kind": "pick",
+        "value": [
+          "c",
+          "c"
+        ],
+        "demo": [
+          "c",
+          "c"
+        ],
+        "options": [
+          {
+            "value": "c",
+            "label": [
+              "逗号",
+              "Comma"
+            ]
+          },
+          {
+            "value": "s",
+            "label": [
+              "分号",
+              "Semicolon"
+            ]
+          },
+          {
+            "value": "t",
+            "label": [
+              "制表符",
+              "Tab"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "header",
+        "label": [
+          "CSV 的第一行是表头（输出对象数组，否则输出数组的数组）",
+          "The first CSV row is a header (objects; otherwise arrays of arrays)"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      },
+      {
+        "key": "data",
+        "label": [
+          "JSON 或 CSV",
+          "JSON or CSV"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "[{\"name\":\"Pen\",\"price\":8},{\"name\":\"Paper\",\"price\":12}]",
+          "[{\"name\":\"Pen\",\"price\":8},{\"name\":\"Paper\",\"price\":12}]"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "table-markdown": {
+    "action": [
+      "生成 Markdown 表格",
+      "Build Markdown table"
+    ],
+    "fields": [
+      {
+        "key": "source",
+        "label": [
+          "粘贴表格或 CSV",
+          "Paste spreadsheet cells or CSV"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "品名\t数量\n帆布袋\t12\n贴纸 | 蓝\t8",
+          "Item\tCount\nTote bag\t12\nSticker | Blue\t8"
+        ],
+        "options": []
+      },
+      {
+        "key": "delimiter",
+        "label": [
+          "分隔符",
+          "Delimiter"
+        ],
+        "kind": "pick",
+        "value": [
+          "tab",
+          "tab"
+        ],
+        "demo": [
+          "tab",
+          "tab"
+        ],
+        "options": [
+          {
+            "value": "tab",
+            "label": [
+              "制表符（Excel）",
+              "Tabs (spreadsheet)"
+            ]
+          },
+          {
+            "value": "comma",
+            "label": [
+              "逗号",
+              "Comma"
+            ]
+          },
+          {
+            "value": "semi",
+            "label": [
+              "分号",
+              "Semicolon"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "align",
+        "label": [
+          "列对齐",
+          "Alignment"
+        ],
+        "kind": "pick",
+        "value": [
+          "---",
+          "---"
+        ],
+        "demo": [
+          "---",
+          "---"
+        ],
+        "options": [
+          {
+            "value": "---",
+            "label": [
+              "默认",
+              "Default"
+            ]
+          },
+          {
+            "value": ":---",
+            "label": [
+              "居左",
+              "Left"
+            ]
+          },
+          {
+            "value": ":---:",
+            "label": [
+              "居中",
+              "Centre"
+            ]
+          },
+          {
+            "value": "---:",
+            "label": [
+              "居右",
+              "Right"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "headers",
+        "label": [
+          "首行作为表头",
+          "Use first row as headers"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "timestamp": {
+    "action": [
+      "开始转换",
+      "Convert"
+    ],
+    "fields": [
+      {
+        "key": "mode",
+        "label": [
+          "方向",
+          "Direction"
+        ],
+        "kind": "pick",
+        "value": [
+          "toDate",
+          "toDate"
+        ],
+        "demo": [
+          "toDate",
+          "toDate"
+        ],
+        "options": [
+          {
+            "value": "toDate",
+            "label": [
+              "时间戳转日期和时间",
+              "Timestamp to date"
+            ]
+          },
+          {
+            "value": "toStamp",
+            "label": [
+              "日期和时间转时间戳",
+              "Date to timestamp"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "text",
+        "label": [
+          "每行一个时间戳或日期",
+          "One timestamp or date per line"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "1700000000",
+          "1700000000"
+        ],
+        "options": []
+      },
+      {
+        "key": "zone",
+        "label": [
+          "显示时区",
+          "Time zone"
+        ],
+        "kind": "pick",
+        "value": [
+          "UTC",
+          "UTC"
+        ],
+        "demo": [
+          "UTC",
+          "UTC"
+        ],
+        "options": [
+          {
+            "value": "local",
+            "label": [
+              "本地时区",
+              "Local time"
+            ]
+          },
+          {
+            "value": "UTC",
+            "label": [
+              "UTC",
+              "UTC"
+            ]
+          },
+          {
+            "value": "Asia/Shanghai",
+            "label": [
+              "上海",
+              "Shanghai"
+            ]
+          },
+          {
+            "value": "America/New_York",
+            "label": [
+              "纽约",
+              "New York"
+            ]
+          },
+          {
+            "value": "Europe/London",
+            "label": [
+              "伦敦",
+              "London"
+            ]
+          },
+          {
+            "value": "Asia/Tokyo",
+            "label": [
+              "东京",
+              "Tokyo"
+            ]
+          },
+          {
+            "value": "Australia/Sydney",
+            "label": [
+              "悉尼",
+              "Sydney"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "unit",
+        "label": [
+          "日期转时间戳时的单位",
+          "Unit for date to timestamp"
+        ],
+        "kind": "pick",
+        "value": [
+          "s",
+          "s"
+        ],
+        "demo": [
+          "s",
+          "s"
+        ],
+        "options": [
+          {
+            "value": "s",
+            "label": [
+              "秒",
+              "Seconds"
+            ]
+          },
+          {
+            "value": "ms",
+            "label": [
+              "毫秒",
+              "Milliseconds"
+            ]
+          }
+        ]
+      }
+    ],
+    "files": 0
+  },
+  "unit-convert": {
+    "action": [
+      "开始换算",
+      "Convert"
+    ],
+    "fields": [
+      {
+        "key": "kind",
+        "label": [
+          "类别",
+          "Category"
+        ],
+        "kind": "pick",
+        "value": [
+          "length",
+          "length"
+        ],
+        "demo": [
+          "mass",
+          "mass"
+        ],
+        "options": [
+          {
+            "value": "length",
+            "label": [
+              "长度",
+              "Length"
+            ]
+          },
+          {
+            "value": "area",
+            "label": [
+              "面积",
+              "Area"
+            ]
+          },
+          {
+            "value": "volume",
+            "label": [
+              "体积",
+              "Volume"
+            ]
+          },
+          {
+            "value": "mass",
+            "label": [
+              "质量",
+              "Mass"
+            ]
+          },
+          {
+            "value": "temperature",
+            "label": [
+              "温度",
+              "Temperature"
+            ]
+          },
+          {
+            "value": "data",
+            "label": [
+              "数据量",
+              "Data"
+            ]
+          },
+          {
+            "value": "speed",
+            "label": [
+              "速度",
+              "Speed"
+            ]
+          },
+          {
+            "value": "time",
+            "label": [
+              "时间",
+              "Time"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "value",
+        "label": [
+          "数值",
+          "Value"
+        ],
+        "kind": "text",
+        "value": [
+          "1",
+          "1"
+        ],
+        "demo": [
+          "350",
+          "350"
+        ],
+        "options": []
+      },
+      {
+        "key": "from",
+        "label": [
+          "原始单位",
+          "From"
+        ],
+        "kind": "text",
+        "value": [
+          "m",
+          "m"
+        ],
+        "demo": [
+          "kg",
+          "kg"
+        ],
+        "options": []
+      },
+      {
+        "key": "to",
+        "label": [
+          "目标单位",
+          "To"
+        ],
+        "kind": "text",
+        "value": [
+          "ft",
+          "ft"
+        ],
+        "demo": [
+          "lb",
+          "lb"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "date-calc": {
+    "action": [
+      "计算日期",
+      "Calculate dates"
+    ],
+    "fields": [
+      {
+        "key": "startDate",
+        "label": [
+          "开始日期",
+          "Start date"
+        ],
+        "kind": "text",
+        "value": [
+          "2026-12-23",
+          "2026-12-23"
+        ],
+        "demo": [
+          "2024-02-28",
+          "2024-02-28"
+        ],
+        "options": []
+      },
+      {
+        "key": "endDate",
+        "label": [
+          "结束日期",
+          "End date"
+        ],
+        "kind": "text",
+        "value": [
+          "2027-01-22",
+          "2027-01-22"
+        ],
+        "demo": [
+          "2024-03-04",
+          "2024-03-04"
+        ],
+        "options": []
+      },
+      {
+        "key": "inclusive",
+        "label": [
+          "计入结束当天",
+          "Include the end date"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "color-contrast": {
+    "action": [
+      "检测对比度",
+      "Check contrast"
+    ],
+    "fields": [
+      {
+        "key": "fg",
+        "label": [
+          "文字颜色",
+          "Text"
+        ],
+        "kind": "text",
+        "value": [
+          "#173D38",
+          "#173D38"
+        ],
+        "demo": [
+          "#777777",
+          "#777777"
+        ],
+        "options": []
+      },
+      {
+        "key": "bg",
+        "label": [
+          "背景颜色",
+          "Background"
+        ],
+        "kind": "text",
+        "value": [
+          "#ECF4DF",
+          "#ECF4DF"
+        ],
+        "demo": [
+          "#FFFFFF",
+          "#FFFFFF"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "color-convert": {
+    "action": [
+      "开始转换",
+      "Convert"
+    ],
+    "fields": [
+      {
+        "key": "hex",
+        "label": [
+          "十六进制色值，或用取色器选一个颜色",
+          "Hex value, or pick a colour"
+        ],
+        "kind": "text",
+        "value": [
+          "#EE5A27",
+          "#EE5A27"
+        ],
+        "demo": [
+          "#EE5A27",
+          "#EE5A27"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "image-palette": {
+    "action": [
+      "提取配色",
+      "Extract palette"
+    ],
+    "fields": [
+      {
+        "key": "swatches",
+        "label": [
+          "主色数量",
+          "Number of colours"
+        ],
+        "kind": "text",
+        "value": [
+          "6",
+          "6"
+        ],
+        "demo": [
+          "6",
+          "6"
+        ],
+        "options": []
+      },
+      {
+        "key": "x",
+        "label": [
+          "取色坐标 X（可选）",
+          "Sample X (optional)"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "",
+          ""
+        ],
+        "options": []
+      },
+      {
+        "key": "y",
+        "label": [
+          "取色坐标 Y（可选）",
+          "Sample Y (optional)"
+        ],
+        "kind": "text",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "",
+          ""
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "hash": {
+    "action": [
+      "开始计算",
+      "Calculate"
+    ],
+    "fields": [
+      {
+        "key": "md5",
+        "label": [
+          "MD5",
+          "MD5"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      },
+      {
+        "key": "sha1",
+        "label": [
+          "SHA-1",
+          "SHA-1"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      },
+      {
+        "key": "sha256",
+        "label": [
+          "SHA-256",
+          "SHA-256"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      },
+      {
+        "key": "sha384",
+        "label": [
+          "SHA-384",
+          "SHA-384"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      },
+      {
+        "key": "sha512",
+        "label": [
+          "SHA-512",
+          "SHA-512"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      },
+      {
+        "key": "crc32",
+        "label": [
+          "CRC32",
+          "CRC32"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      },
+      {
+        "key": "text",
+        "label": [
+          "文字（按 UTF-8 编码计算）",
+          "Text (hashed as UTF-8)"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "小件工坊",
+          "Little Workshop"
+        ],
+        "options": []
+      }
+    ],
+    "files": 1
+  },
+  "password": {
+    "action": [
+      "生成密码",
+      "Generate passwords"
+    ],
+    "fields": [
+      {
+        "key": "length",
+        "label": [
+          "长度",
+          "Length"
+        ],
+        "kind": "text",
+        "value": [
+          "16",
+          "16"
+        ],
+        "demo": [
+          "20",
+          "20"
+        ],
+        "options": []
+      },
+      {
+        "key": "many",
+        "label": [
+          "数量",
+          "Count"
+        ],
+        "kind": "text",
+        "value": [
+          "5",
+          "5"
+        ],
+        "demo": [
+          "5",
+          "5"
+        ],
+        "options": []
+      },
+      {
+        "key": "lower",
+        "label": [
+          "小写字母 a 到 z",
+          "Lower-case letters a to z"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      },
+      {
+        "key": "upper",
+        "label": [
+          "大写字母 A 到 Z",
+          "Upper-case letters A to Z"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      },
+      {
+        "key": "digits",
+        "label": [
+          "数字 0 到 9",
+          "Digits 0 to 9"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      },
+      {
+        "key": "symbols",
+        "label": [
+          "符号，如 ! 和 #",
+          "Symbols such as ! and #"
+        ],
+        "kind": "switch",
+        "value": [
+          "true",
+          "true"
+        ],
+        "demo": [
+          "true",
+          "true"
+        ],
+        "options": []
+      },
+      {
+        "key": "alike",
+        "label": [
+          "排除 0、O、1、l、I 这类容易看混的字符",
+          "Leave out look-alikes such as 0, O, 1, l and I"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "court": {
+    "action": [
+      "生成对阵与账单",
+      "生成对阵与账单"
+    ],
+    "fields": [
+      {
+        "key": "courts",
+        "label": [
+          "场地数片",
+          "场地数片"
+        ],
+        "kind": "text",
+        "value": [
+          "1",
+          "1"
+        ],
+        "demo": [
+          "1",
+          "1"
+        ],
+        "options": []
+      },
+      {
+        "key": "count",
+        "label": [
+          "计划轮数轮",
+          "计划轮数轮"
+        ],
+        "kind": "text",
+        "value": [
+          "6",
+          "6"
+        ],
+        "demo": [
+          "6",
+          "6"
+        ],
+        "options": []
+      },
+      {
+        "key": "minutes",
+        "label": [
+          "每轮时长分钟",
+          "每轮时长分钟"
+        ],
+        "kind": "text",
+        "value": [
+          "15",
+          "15"
+        ],
+        "demo": [
+          "15",
+          "15"
+        ],
+        "options": []
+      },
+      {
+        "key": "hourly",
+        "label": [
+          "每片场地租金元 / 小时",
+          "每片场地租金元 / 小时"
+        ],
+        "kind": "text",
+        "value": [
+          "60",
+          "60"
+        ],
+        "demo": [
+          "60",
+          "60"
+        ],
+        "options": []
+      },
+      {
+        "key": "used",
+        "label": [
+          "用球数量只",
+          "用球数量只"
+        ],
+        "kind": "text",
+        "value": [
+          "3",
+          "3"
+        ],
+        "demo": [
+          "3",
+          "3"
+        ],
+        "options": []
+      },
+      {
+        "key": "unit",
+        "label": [
+          "单球价格元 / 只",
+          "单球价格元 / 只"
+        ],
+        "kind": "text",
+        "value": [
+          "8",
+          "8"
+        ],
+        "demo": [
+          "8",
+          "8"
+        ],
+        "options": []
+      },
+      {
+        "key": "players",
+        "label": [
+          "参赛人姓名（每行一位）",
+          "Players (one per line)"
+        ],
+        "kind": "area",
+        "value": [
+          "",
+          ""
+        ],
+        "demo": [
+          "小林\n小杨\n明明\n阿彬\n小陈\n安安",
+          "小林\n小杨\n明明\n阿彬\n小陈\n安安"
+        ],
+        "options": []
+      },
+      {
+        "key": "extra",
+        "label": [
+          "其他费用（元）",
+          "Other fees"
+        ],
+        "kind": "text",
+        "value": [
+          "0",
+          "0"
+        ],
+        "demo": [
+          "0",
+          "0"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "rmb-upper": {
+    "action": [
+      "转换",
+      "转换"
+    ],
+    "fields": [
+      {
+        "key": "amount",
+        "label": [
+          "金额（元）",
+          "金额（元）"
+        ],
+        "kind": "text",
+        "value": [
+          "1234.56",
+          "1234.56"
+        ],
+        "demo": [
+          "1234.56",
+          "1234.56"
+        ],
+        "options": []
+      },
+      {
+        "key": "prefix",
+        "label": [
+          "在前面加上「人民币」",
+          "在前面加上「人民币」"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      },
+      {
+        "key": "zheng",
+        "label": [
+          "结尾的「整」写成「正」",
+          "结尾的「整」写成「正」"
+        ],
+        "kind": "switch",
+        "value": [
+          "false",
+          "false"
+        ],
+        "demo": [
+          "false",
+          "false"
+        ],
+        "options": []
+      }
+    ],
+    "files": 0
+  },
+  "photocraft": {
+    "action": [
+      "启动 PhotoCraft",
+      "Open PhotoCraft"
+    ],
+    "fields": [],
+    "files": 1
+  }
+}

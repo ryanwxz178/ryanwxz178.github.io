@@ -3,3 +3,6 @@
 *.ico binary
 *.icns binary
 *.dmg binary
+*.webp binary
+*.jpg binary
+*.bin.gz binary

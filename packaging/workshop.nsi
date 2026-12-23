@@ -20,7 +20,6 @@ VIAddVersionKey "LegalCopyright" "© 2026 Little Workshop"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\little-workshop.exe"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\LittleWorkshop"
-!define WVKEY "Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -30,10 +29,6 @@ VIAddVersionKey "LegalCopyright" "© 2026 Little Workshop"
 !insertmacro MUI_LANGUAGE "SimpChinese"
 LangString WrongOS ${LANG_ENGLISH} "Requires 64-bit Windows 10 or later."
 LangString WrongOS ${LANG_SIMPCHINESE} "需要 64 位 Windows 10 或更高版本。"
-LangString RuntimeError ${LANG_ENGLISH} "Could not install Microsoft Edge WebView2. Check your network and run setup again."
-LangString RuntimeError ${LANG_SIMPCHINESE} "未能安装 Microsoft Edge WebView2，请检查网络后重新运行安装程序。"
-LangString RuntimeInstall ${LANG_ENGLISH} "Installing Microsoft Edge WebView2…"
-LangString RuntimeInstall ${LANG_SIMPCHINESE} "正在安装 Microsoft Edge WebView2…"
 
 !include "WinVer.nsh"
 Function .onInit
@@ -44,34 +39,14 @@ Function .onInit
   ${EndIf}
 FunctionEnd
 
-Function WebViewInstalled
-  SetRegView 32
-  ReadRegStr $0 HKLM "${WVKEY}" "pv"
-  ${If} $0 == ""
-  ${OrIf} $0 == "0.0.0.0"
-    ReadRegStr $0 HKCU "${WVKEY}" "pv"
-  ${EndIf}
-  SetRegView 64
-FunctionEnd
-
 Section
-  Call WebViewInstalled
-  ${If} $0 == ""
-  ${OrIf} $0 == "0.0.0.0"
-    InitPluginsDir
-    SetOutPath "$PLUGINSDIR"
-    File "..\build\MicrosoftEdgeWebview2Setup.exe"
-    DetailPrint "$(RuntimeInstall)"
-    ExecWait '"$PLUGINSDIR\MicrosoftEdgeWebview2Setup.exe" /silent /install' $1
-    Call WebViewInstalled
-    ${If} $0 == ""
-    ${OrIf} $0 == "0.0.0.0"
-      MessageBox MB_ICONSTOP "$(RuntimeError)" /SD IDOK
-      Abort
-    ${EndIf}
-  ${EndIf}
+  SetRegView 64
   SetOutPath "$INSTDIR"
   File "..\target\release\little-workshop.exe"
+  File "..\out\native-licenses.txt"
+  SetOutPath "$INSTDIR\PhotoCraft"
+  File "..\out\PhotoCraft\*"
+  SetOutPath "$INSTDIR"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\小件工坊.lnk" "$INSTDIR\little-workshop.exe"
   CreateShortcut "$DESKTOP\小件工坊.lnk" "$INSTDIR\little-workshop.exe"
@@ -91,6 +66,9 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\小件工坊.lnk"
   Delete "$DESKTOP\小件工坊.lnk"
   Delete "$INSTDIR\little-workshop.exe"
+  Delete "$INSTDIR\native-licenses.txt"
+  !include "..\out\photo-remove.nsh"
+  RMDir "$INSTDIR\PhotoCraft"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
   DeleteRegKey HKCU "${UNKEY}"

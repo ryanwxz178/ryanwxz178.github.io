@@ -1,0 +1,104 @@
+"""Little Workshop's standalone VideoLingo task. Downloaded as run.py with task.json."""
+from http.client import HTTPConnection, HTTPException
+import json
+from pathlib import Path
+import sys
+import time
+
+
+def api(path, data=None):
+    """Only contact the user's loopback API. No proxies, redirects or credentials."""
+    connection = HTTPConnection("127.0.0.1", 8000, timeout=15)
+    try:
+        if data is None:
+            connection.request("GET", path)
+        else:
+            connection.request("POST", path, json.dumps(data), {"Content-Type": "application/json"})
+        response = connection.getresponse()
+        if response.status == 409:
+            raise RuntimeError("VideoLingo is busy or output/ is not empty. Wait and save prior results first.")
+        if response.status not in (200, 202):
+            raise RuntimeError(f"VideoLingo {path} returned {response.status}. Check the API console.")
+        payload = json.loads(response.read(1_000_000))
+        if not isinstance(payload, dict) or (data is not None and payload.get("accepted") is not True):
+            raise RuntimeError("Unexpected VideoLingo response.")
+        return payload
+    finally:
+        connection.close()
+
+
+def wait():
+    last = None
+    while True:
+        status = api("/status")
+        state = status.get("state")
+        if state == "completed" and status.get("active") is False:
+            return status["files"]
+        current = (state, status.get("step"))
+        if state == "paused" and current != last:
+            print(status.get("pause_message") or "Check VideoLingo.")
+            print("Resume from the VideoLingo API docs at 127.0.0.1:8000/docs after review.")
+        elif state not in ("running", "completed", "paused"):
+            raise RuntimeError(status.get("error") or f"VideoLingo stopped ({state}). Check its console.")
+        if current != last and current[1]:
+            print(current[1], flush=True)
+        last = current
+        time.sleep(2)
+
+
+def process(video, task):
+    source = Path(video).expanduser().resolve(strict=True)
+    if not source.is_file() or source.suffix.lower() not in {".mp4", ".mov", ".avi", ".mkv", ".flv", ".wmv", ".webm"}:
+        raise ValueError("Choose a local video file, for example an MP4.")
+    languages = {"en", "zh", "es", "fr", "ja", "de", "it", "ru"}
+    if (task["target_language"] not in languages or task["source_language"] not in languages | {"auto"}
+            or task["source_language"] == task["target_language"] or type(task["dubbing"]) is not bool):
+        raise ValueError("Check task.json or download a new task.")
+    schema = api("/openapi.json")
+    if (schema.get("info", {}).get("title") != "VideoLingo"
+            or not {"/input", "/status", "/run"}.issubset(schema.get("paths", {}))):
+        raise RuntimeError("The local server is not the VideoLingo API.")
+    api("/input", {"source": str(source), "existing": "reject"})
+    wait()
+    api("/run", {"stage": "all", "dubbing": task["dubbing"], "source_language": task["source_language"],
+                 "target_language": task["target_language"]})
+    files = wait()
+    expected = {"src_trans.srt", "trans_src.srt"}
+    if task["dubbing"]:
+        expected.add("output_dub.mp4")
+    missing = expected.difference(files)
+    if missing:
+        raise RuntimeError("Check output/ for missing files: " + ", ".join(sorted(missing)))
+    for name in sorted(expected):
+        print("output/" + name)
+
+
+def choose_video():
+    if len(sys.argv) > 1:
+        return sys.argv[1]
+    try:
+        from tkinter import Tk, filedialog
+    except ImportError:
+        return input("Video path: ").strip().strip('"')
+    from tkinter import TclError
+    try:
+        window = Tk()
+    except TclError:
+        return input("Video path: ").strip().strip('"')
+    window.withdraw()
+    try:
+        return filedialog.askopenfilename(title="VideoLingo", parent=window)
+    finally:
+        window.destroy()
+
+
+if __name__ == "__main__":
+    try:
+        settings = json.loads(Path(__file__).with_name("task.json").read_text(encoding="utf-8"))
+        print("VideoLingo", settings["source_language"], "->", settings["target_language"],
+              "with dubbing" if settings["dubbing"] else "subtitles only")
+        video = choose_video()
+        if video:
+            process(video, settings)
+    except (OSError, HTTPException, RuntimeError, ValueError, KeyError, TypeError) as error:
+        sys.exit(f"{error}\nStart VideoLingo with uv run start.py --api and check its output/ folder.")

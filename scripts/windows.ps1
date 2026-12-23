@@ -1,13 +1,9 @@
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
-$version = (Get-Content -Raw package.json | ConvertFrom-Json).version
+$version = (Select-String -Path Cargo.toml -Pattern '^version = "([0-9.]+)"$').Matches[0].Groups[1].Value
 New-Item -ItemType Directory -Force -Path dist | Out-Null
-$bootstrap = Join-Path $PWD 'build\MicrosoftEdgeWebview2Setup.exe'
-Invoke-WebRequest -Uri 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $bootstrap
-$signature = Get-AuthenticodeSignature -FilePath $bootstrap
-if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'CN=Microsoft Corporation,') {
-    throw 'The WebView2 installer does not have a valid Microsoft signature.'
-}
+python scripts/companion.py windows out/PhotoCraft
+if ($LASTEXITCODE -ne 0) { throw 'Could not stage PhotoCraft' }
 $nsis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
 if (-not (Test-Path $nsis)) { $nsis = (Get-Command makensis.exe).Source }
 & $nsis /V3 /INPUTCHARSET UTF8 "/DVERSION=$version" packaging/workshop.nsi
@@ -22,5 +18,9 @@ if ($env:GITHUB_ACTIONS -eq 'true') {
         throw 'Installed EXE mismatch'
     }
     if (-not (Test-Path (Join-Path (Split-Path $installed) 'Uninstall.exe'))) { throw 'Missing uninstaller' }
+    $photo = Join-Path (Split-Path $installed) 'PhotoCraft\photocraft.exe'
+    if ((Get-FileHash $photo).Hash -ne (Get-FileHash 'out\PhotoCraft\photocraft.exe').Hash) {
+        throw 'Installed PhotoCraft mismatch'
+    }
     Write-Host 'Verified silent per-user installation.'
 }

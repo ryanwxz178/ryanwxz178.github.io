@@ -16,7 +16,6 @@
   <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
   <key>LSMinimumSystemVersion</key><string>15.0</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
   <key>NSDownloadsFolderUsageDescription</key><string>将你主动导出的文件保存到下载文件夹。</string>
   <key>NSHumanReadableCopyright</key><string>© 2026 Little Workshop</string>
 </dict>

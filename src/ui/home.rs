@@ -1,0 +1,779 @@
+use super::*;
+impl Workshop {
+    fn nav(
+        &self,
+        view: View,
+        name: &str,
+        glyph: &str,
+        n: Option<usize>,
+        mini: bool,
+        c: Skin,
+        cx: &Context<Self>,
+    ) -> Stateful<Div> {
+        let on = self.current.is_none() && self.query.trim().is_empty() && self.view == view;
+        let col = if on { c.action } else { c.sub };
+        let text = if on { c.action } else { c.ink };
+        h_flex()
+            .id(format!("nav-{view:?}"))
+            .h(px(34.))
+            .flex_shrink_0()
+            .px(px(10.))
+            .rounded(px(7.))
+            .cursor_pointer()
+            .gap(px(10.))
+            .items_center()
+            .when(mini, |d| d.justify_center())
+            .when(on, |d| d.bg(c.wash))
+            .when(!on, |d| d.hover(move |s| s.bg(c.hover)))
+            .child(icon(glyph, 17., col))
+            .when(!mini, |d| {
+                d.child(
+                    typeface(if self.lang() == 0 { 14. } else { 13. }, text)
+                        .flex_1()
+                        .min_w_0()
+                        .truncate()
+                        .when(on, |d| d.font_weight(FontWeight::SEMIBOLD))
+                        .child(name.to_owned()),
+                )
+                .when_some(n, |d, num| {
+                    d.child(
+                        typeface(11.5, if on { c.action } else { c.weak }).child(num.to_string()),
+                    )
+                })
+            })
+            .on_click(cx.listener(move |this, _, w, cx| this.go(view, w, cx)))
+    }
+    pub(super) fn sidebar(&self, width: f32, c: Skin, cx: &Context<Self>) -> Div {
+        let l = self.lang();
+        let mini = width < 100.;
+        let n = |group| {
+            CATALOG
+                .entries
+                .iter()
+                .filter(|e| e.group == group && !e.game() && e.available(l))
+                .count()
+        };
+        let count = |ids: &Vec<String>| {
+            ids.iter()
+                .filter(|id| catalog::find(id).is_some_and(|e| e.available(l)))
+                .count()
+        };
+        let rail = v_flex()
+            .px(px(10.))
+            .flex_1()
+            .min_h_0()
+            .py_2()
+            .gap(px(2.))
+            .child(self.nav(
+                View::Home,
+                self.t("工具首页", "Home"),
+                "layout-dashboard",
+                None,
+                mini,
+                c,
+                cx,
+            ))
+            .child(self.nav(
+                View::Favorites,
+                self.t("我的收藏", "Favourites"),
+                "star",
+                Some(count(&self.prefs.favorites)),
+                mini,
+                c,
+                cx,
+            ))
+            .when(self.prefs.track_recent, |d| {
+                d.child(self.nav(
+                    View::Recent,
+                    self.t("最近使用", "Recent"),
+                    "clock",
+                    Some(count(&self.prefs.recent)),
+                    mini,
+                    c,
+                    cx,
+                ))
+            })
+            .child(
+                self.nav(
+                    View::Arcade(0),
+                    self.t("游戏厅", "Arcade"),
+                    "controller",
+                    Some(
+                        CATALOG
+                            .entries
+                            .iter()
+                            .filter(|e| e.game() && e.available(l))
+                            .count(),
+                    ),
+                    mini,
+                    c,
+                    cx,
+                ),
+            )
+            .child(div().h(px(1.)).mx_2().my_2().flex_shrink_0().bg(c.line))
+            .when(!mini, |d| {
+                d.child(
+                    typeface(12., c.weak)
+                        .px(px(11.))
+                        .pt(px(4.))
+                        .pb(px(5.))
+                        .flex_shrink_0()
+                        .child(self.t("工具分类", "Collections")),
+                )
+            })
+            .children(CATALOG.groups.iter().filter(|g| n(g.id) > 0).map(|g| {
+                self.nav(
+                    View::Group(g.id),
+                    &g.label[l],
+                    &g.icon,
+                    Some(n(g.id)),
+                    mini,
+                    c,
+                    cx,
+                )
+            }));
+        v_flex()
+            .w(px(width))
+            .h_full()
+            .flex_shrink_0()
+            .bg(c.rail)
+            .border_r_1()
+            .border_color(c.line)
+            .child(
+                h_flex()
+                    .id("brand")
+                    .h(px(65.))
+                    .items_center()
+                    .gap(px(10.))
+                    .px(px(if mini { 14. } else { 18. }))
+                    .cursor_pointer()
+                    .flex_shrink_0()
+                    .child(img(self.brand.clone()).size(px(34.)).rounded(px(8.)))
+                    .when(!mini, |d| {
+                        d.child(
+                            medium(
+                                if l == 0 {
+                                    19.
+                                } else if width < 200. {
+                                    14.
+                                } else {
+                                    16.
+                                },
+                                c.ink,
+                            )
+                            .whitespace_nowrap()
+                            .child(self.t("小件工坊", "Little Workshop")),
+                        )
+                    })
+                    .on_click(cx.listener(|this, _, w, cx| this.go(View::Home, w, cx))),
+            )
+            .child(rail.overflow_y_scrollbar().id("nav-scroll"))
+            .child(
+                v_flex()
+                    .border_t_1()
+                    .border_color(c.line)
+                    .p(px(10.))
+                    .flex_shrink_0()
+                    .child(self.nav(
+                        View::Settings,
+                        self.t("设置与关于", "Settings & about"),
+                        "settings",
+                        None,
+                        mini,
+                        c,
+                        cx,
+                    )),
+            )
+    }
+    pub(super) fn header(&self, width: f32, c: Skin, cx: &Context<Self>) -> Div {
+        let l = self.lang();
+        let hint = if cfg!(target_os = "macos") {
+            "⌘ K"
+        } else {
+            "Ctrl K"
+        };
+        let search = Input::new(&self.search)
+            .cleanable(true)
+            .h(px(36.))
+            .prefix(icon("search", 16., c.sub))
+            .when(self.query.is_empty(), |i| {
+                i.suffix(
+                    typeface(11., c.weak)
+                        .px_1()
+                        .border_1()
+                        .border_color(c.line)
+                        .rounded(px(4.))
+                        .child(hint),
+                )
+            });
+        h_flex()
+            .h(px(62.))
+            .px(px(22.))
+            .flex_shrink_0()
+            .gap(px(12.))
+            .items_center()
+            .border_b_1()
+            .border_color(c.line)
+            .when(self.current.is_some(), |d| {
+                d.child(
+                    small_icon(
+                        "collapse",
+                        if self.prefs.compact {
+                            "panel-left-open"
+                        } else {
+                            "panel-left-close"
+                        },
+                        c,
+                    )
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.prefs.compact = !this.prefs.compact;
+                        this.persist(cx)
+                    })),
+                )
+            })
+            .child(div().w(px((width * 0.48).clamp(240., 485.))).child(search))
+            .child(div().flex_1())
+            .when_some(self.current, |d, i| {
+                let e = self.tabs[i].entry;
+                let on = self.starred(&e.id);
+                d.child(
+                    h_flex()
+                        .id("mark")
+                        .cursor_pointer()
+                        .gap_1()
+                        .px_2()
+                        .py_1()
+                        .rounded_md()
+                        .hover(move |s| s.bg(c.hover))
+                        .child(icon(
+                            if on { "star-fill" } else { "star" },
+                            16.,
+                            if on { c.brand } else { c.sub },
+                        ))
+                        .when(width > 715., |d| {
+                            d.child(typeface(13., c.sub).child(if on {
+                                tr(l, "已收藏", "Saved")
+                            } else {
+                                tr(l, "收藏", "Favourite")
+                            }))
+                        })
+                        .on_click(cx.listener(move |this, _, _, cx| this.favorite(&e.id, cx))),
+                )
+            })
+            .when(self.current.is_none() && self.view != View::Settings, |d| {
+                d.child(
+                    h_flex().gap(px(3.)).children(
+                        [("grid", "tiles"), ("list", "list")]
+                            .into_iter()
+                            .map(|(mode, glyph)| {
+                                let on = self.prefs.view == mode;
+                                h_flex()
+                                    .id(mode)
+                                    .size(px(31.))
+                                    .justify_center()
+                                    .items_center()
+                                    .cursor_pointer()
+                                    .rounded(px(7.))
+                                    .when(on, |d| d.bg(c.hover))
+                                    .hover(move |s| s.bg(c.hover))
+                                    .child(icon(glyph, 17., if on { c.ink } else { c.weak }))
+                                    .on_click(cx.listener(move |this, _, _, cx| {
+                                        this.prefs.view = mode.to_string();
+                                        this.persist(cx)
+                                    }))
+                            }),
+                    ),
+                )
+                .child(div().w(px(1.)).h(px(18.)).bg(c.line))
+            })
+            .child(
+                h_flex()
+                    .id("language")
+                    .h(px(32.))
+                    .px(px(8.))
+                    .gap(px(7.))
+                    .items_center()
+                    .cursor_pointer()
+                    .rounded_md()
+                    .hover(move |s| s.bg(c.hover))
+                    .child(icon("globe", 16., c.sub))
+                    .child(typeface(13., c.sub).child(self.t("English", "中文")))
+                    .on_click(cx.listener(|this, _, w, cx| this.toggle_language(w, cx))),
+            )
+    }
+    pub(super) fn tabbar(&self, c: Skin, cx: &Context<Self>) -> Div {
+        let l = self.lang();
+        let active = self.current;
+        h_flex()
+            .h(px(41.))
+            .flex_shrink_0()
+            .w_full()
+            .border_b_1()
+            .border_color(c.line)
+            .px(px(10.))
+            .gap_1()
+            .child(
+                small_icon("tab-home", "arrow-left", c).on_click(cx.listener(|this, _, w, cx| {
+                    if this.current.is_some() {
+                        this.activate(None, w, cx);
+                        w.focus(&this.focus, cx)
+                    } else {
+                        this.go(View::Home, w, cx)
+                    }
+                })),
+            )
+            .child(
+                h_flex()
+                    .id("tabs")
+                    .h_full()
+                    .min_w_0()
+                    .flex_1()
+                    .track_scroll(&self.tab_offset)
+                    .overflow_x_scroll()
+                    .gap(px(5.))
+                    .children(self.tabs.iter().enumerate().map(|(i, tab)| {
+                        let entry = tab.entry;
+                        let on = Some(i) == active;
+                        let color = if on { c.action } else { c.sub };
+                        h_flex()
+                            .id(format!("tab-{}", entry.id))
+                            .flex_shrink_0()
+                            .items_center()
+                            .gap(px(8.))
+                            .px(px(9.))
+                            .h(px(30.))
+                            .rounded(px(7.))
+                            .when(on, |d| d.bg(c.wash))
+                            .when(!on, |d| d.hover(move |s| s.bg(c.hover)))
+                            .cursor_pointer()
+                            .child(icon(
+                                if entry.game() {
+                                    "controller"
+                                } else {
+                                    &entry.icon
+                                },
+                                15.,
+                                color,
+                            ))
+                            .child(
+                                typeface(13., color)
+                                    .max_w(px(150.))
+                                    .truncate()
+                                    .child(entry.name(l).to_string()),
+                            )
+                            .child(
+                                h_flex()
+                                    .id(("tab-close", i))
+                                    .rounded_sm()
+                                    .size(px(17.))
+                                    .items_center()
+                                    .justify_center()
+                                    .hover(move |s| s.bg(c.weak.opacity(0.2)))
+                                    .child(icon("close", 13., color))
+                                    .on_click(cx.listener(move |this, _, w, cx| {
+                                        cx.stop_propagation();
+                                        this.close(i, w, cx)
+                                    })),
+                            )
+                            .on_click(
+                                cx.listener(move |this, _, w, cx| this.activate(Some(i), w, cx)),
+                            )
+                    })),
+            )
+    }
+    fn tile(
+        &self,
+        e: &'static Entry,
+        tag: &str,
+        list: bool,
+        c: Skin,
+        cx: &Context<Self>,
+    ) -> Stateful<Div> {
+        let on = self.starred(&e.id);
+        let l = self.lang();
+        let star = h_flex()
+            .id(format!("{tag}-star-{}", e.id))
+            .flex_shrink_0()
+            .size(px(25.))
+            .items_center()
+            .justify_center()
+            .rounded_md()
+            .hover(move |s| s.bg(c.wash))
+            .cursor_pointer()
+            .child(icon(
+                if on { "star-fill" } else { "star" },
+                15.,
+                if on { c.brand } else { c.weak.opacity(0.68) },
+            ))
+            .on_click(cx.listener(move |this, _, _, cx| {
+                cx.stop_propagation();
+                this.favorite(&e.id, cx)
+            }));
+        let mut cell = h_flex()
+            .id(format!("{tag}-{}", e.id))
+            .gap(px(12.))
+            .min_w_0()
+            .flex_1()
+            .items_center()
+            .bg(c.base)
+            .when(list, |d| {
+                d.h(px(54.))
+                    .px(px(10.))
+                    .border_b_1()
+                    .border_color(c.line)
+                    .hover(move |s| s.bg(c.rail))
+            })
+            .when(!list, |d| {
+                d.h(px(98.))
+                    .px(px(15.))
+                    .border_1()
+                    .border_color(c.line)
+                    .rounded(px(12.))
+                    .hover(move |s| {
+                        s.border_color(c.brand.opacity(0.64))
+                            .bg(c.wash.opacity(0.30))
+                    })
+            })
+            .cursor_pointer()
+            .on_click(cx.listener(move |this, _, w, cx| this.open(e, w, cx)))
+            .child(cat_icon(e, if list { 32. } else { 41. }, c));
+        if list {
+            cell = cell
+                .child(
+                    medium(14., c.ink)
+                        .w(px(if l == 0 { 180. } else { 205. }))
+                        .truncate()
+                        .child(e.name(l).to_string()),
+                )
+                .child(
+                    typeface(13., c.sub)
+                        .flex_1()
+                        .min_w_0()
+                        .truncate()
+                        .child(e.summary[l].clone()),
+                )
+                .child(star);
+        } else {
+            cell = cell.child(
+                v_flex()
+                    .min_w_0()
+                    .flex_1()
+                    .gap(px(3.))
+                    .child(
+                        h_flex()
+                            .gap(px(2.))
+                            .child(
+                                medium(15., c.ink)
+                                    .flex_1()
+                                    .min_w_0()
+                                    .truncate()
+                                    .child(e.name(l).to_string()),
+                            )
+                            .child(star),
+                    )
+                    .child(
+                        typeface(12.5, c.sub)
+                            .line_height(px(18.))
+                            .line_clamp(2)
+                            .child(e.summary[l].clone()),
+                    ),
+            );
+        }
+        cell
+    }
+    fn grid(
+        &self,
+        entries: &[&'static Entry],
+        tag: &str,
+        width: f32,
+        c: Skin,
+        cx: &Context<Self>,
+    ) -> Div {
+        let list = self.prefs.view == "list";
+        let cols = if list {
+            1
+        } else if width < 810. {
+            2
+        } else if width < 1340. {
+            3
+        } else {
+            4
+        };
+        let mut block = v_flex()
+            .gap(px(if list { 0. } else { 12. }))
+            .flex_shrink_0()
+            .w_full();
+        for row in entries.chunks(cols) {
+            let mut line = h_flex().gap(px(12.)).w_full().flex_shrink_0();
+            for e in row {
+                line = line.child(self.tile(e, tag, list, c, cx))
+            }
+            for _ in row.len()..cols {
+                line = line.child(div().flex_1())
+            }
+            block = block.child(line);
+        }
+        block
+    }
+
+    fn lead(&self, w: f32, c: Skin) -> Div {
+        let small = w < 800.;
+        let l = self.lang();
+        let text = if l == 1 {
+            if small { 25. } else { 31. }
+        } else if small {
+            29.
+        } else {
+            36.
+        };
+        h_flex().w_full().flex_shrink_0().gap_4().items_center().justify_between().pb_2()
+            .child(v_flex().flex_1().min_w_0().gap_2()
+                .child(h_flex().items_center()
+                    .child(medium(text,c.ink).child(self.t("手头小事，","Small tasks, ")))
+                    .child(medium(text,c.action).child(self.t("轻松搞定。","sorted."))))
+                .child(typeface(if small{13.}else{14.},c.sub).line_height(px(22.)).max_w(px(485.)).child(
+                    self.t("整理文档、处理图片，或是写一段代码。选个工具就能开始，原文件留在原处。","Work with files, images and text on your computer. Your originals stay untouched."))))
+            .child(img(self.art.clone()).w(px(if small{188.}else{264.})).h(px(if small{112.}else{156.}))
+                .object_fit(ObjectFit::Contain).when(c.dark,|i|i.bg(hex(0xfbf5ea)).rounded(px(13.))))
+    }
+    fn heading(&self, title: impl Into<SharedString>, count: usize, c: Skin) -> Div {
+        let title: SharedString = title.into();
+        h_flex()
+            .h(px(30.))
+            .flex_shrink_0()
+            .gap(px(9.))
+            .items_center()
+            .child(medium(18., c.ink).child(title))
+            .when(count > 0, |d| {
+                d.child(typeface(13., c.weak).child(count.to_string()))
+            })
+    }
+    fn results(&self) -> Vec<&'static Entry> {
+        let l = self.lang();
+        if !self.query.trim().is_empty() {
+            return catalog::search(&self.query, l);
+        }
+        let picked = |ids: &[String]| {
+            ids.iter()
+                .filter_map(|id| catalog::find(id))
+                .filter(|e| e.available(l))
+                .collect::<Vec<_>>()
+        };
+        match self.view {
+            View::Favorites => picked(&self.prefs.favorites),
+            View::Recent => picked(&self.prefs.recent),
+            View::Arcade(dim) => CATALOG
+                .entries
+                .iter()
+                .filter(|e| e.available(l) && e.game() && (dim == 0 || e.dimension == dim))
+                .collect(),
+            View::Group(g) => CATALOG
+                .entries
+                .iter()
+                .filter(|e| e.available(l) && !e.game() && e.group == g)
+                .collect(),
+            _ => picked(&CATALOG.picks),
+        }
+    }
+    fn settings(&self, c: Skin, cx: &Context<Self>) -> Div {
+        let p = &self.prefs;
+        let line = |title: &'static str, detail: &'static str| {
+            h_flex()
+                .items_center()
+                .gap_4()
+                .py_4()
+                .border_b_1()
+                .border_color(c.line)
+                .child(
+                    v_flex()
+                        .flex_1()
+                        .gap_1()
+                        .child(medium(15., c.ink).child(title))
+                        .child(typeface(13., c.sub).child(detail)),
+                )
+        };
+        let toggle = |id: &'static str, on| {
+            chip(
+                id,
+                if on {
+                    self.t("已开启", "On")
+                } else {
+                    self.t("已关闭", "Off")
+                },
+                on,
+                c,
+            )
+        };
+        let mut page=v_flex().max_w(px(760.)).w_full().flex_shrink_0()
+            .child(self.heading(self.t("设置与关于","Settings & about"),0,c))
+            .child(line(self.t("语言","Language"),self.t("切换中英文界面","Switch the interface language"))
+                .child(chip("settings-lang",self.t("English","简体中文"),false,c).on_click(cx.listener(|this,_,w,cx|this.toggle_language(w,cx)))))
+            .child(line(self.t("最近使用","Recent items"),self.t("只在本机记住最近打开的 20 项。关闭时清空记录。","Keep the last 20 item names on this device. Turning this off clears them."))
+                .child(chip("clear-history",self.t("清空记录","Clear history"),false,c).on_click(cx.listener(|this,_,_,cx|{this.prefs.recent.clear();this.persist(cx)})))
+                .child(toggle("history",p.track_recent).on_click(cx.listener(|this,_,_,cx|{
+                    this.prefs.track_recent=!this.prefs.track_recent;if !this.prefs.track_recent{this.prefs.recent.clear()}this.persist(cx)
+                }))))
+            .child(line(self.t("精简侧栏","Compact sidebar"),self.t("使用工具或玩游戏时只显示分类图标。","Show only the category icons in a workspace."))
+                .child(toggle("compact",p.compact).on_click(cx.listener(|this,_,_,cx|{this.prefs.compact=!this.prefs.compact;this.persist(cx)}))))
+            .child(line(self.t("快捷键","Shortcuts"),if cfg!(target_os="macos"){
+                self.t("⌘ K 搜索      ⌘ ↩ 运行      ⌘ S 另存      ⌘ W 关闭标签页","⌘ K Search      ⌘ ↩ Run      ⌘ S Save      ⌘ W Close tab")
+            }else{self.t("Ctrl K 搜索     Ctrl Enter 运行     Ctrl S 另存     Ctrl W 关闭标签页","Ctrl K Search     Ctrl Enter Run     Ctrl S Save     Ctrl W Close tab")}))
+            .child(line(self.t("数据与网络","Data & network"),self.t(
+                "偏好设置只保存显示选项、收藏和最近使用的项目名。处理结果需手动另存。在线试衣和读取 GitHub 项目只在你确认后联网。",
+                "Preferences store display choices, favourites and recent item IDs. Save outputs explicitly. Virtual try-on and GitHub requests require confirmation.")))
+            .child(h_flex().mt_6().gap_3().child(img(self.brand.clone()).size(px(42.)))
+                .child(v_flex().flex_1().child(medium(16.,c.ink).child(format!("{}   {}",self.t("小件工坊","Little Workshop"),env!("CARGO_PKG_VERSION"))))
+                    .child(typeface(12.,c.sub).child(format!("GPUI Kit   ·   PhotoCraft 0.24.6   ·   {}",std::env::consts::ARCH)))));
+        if let Some(file) = companion::notices() {
+            page = page.child(
+                h_flex().mt_3().child(
+                    chip(
+                        "licences",
+                        self.t("开源许可", "Open-source notices"),
+                        false,
+                        c,
+                    )
+                    .on_click(move |_, _, cx| cx.reveal_path(&file)),
+                ),
+            );
+        }
+        page
+    }
+    pub(super) fn contents(&self, width: f32, c: Skin, cx: &Context<Self>) -> AnyElement {
+        let l = self.lang();
+        let pad = if width < 800. { 22. } else { 32. };
+        let w = width - 2. * pad;
+        let hits = self.results();
+        let searching = !self.query.trim().is_empty();
+        let mut page = v_flex()
+            .w_full()
+            .px(px(pad))
+            .pt(px(22.))
+            .pb(px(36.))
+            .gap(px(15.))
+            .flex_shrink_0();
+        if self.view == View::Settings && !searching {
+            page = page.child(self.settings(c, cx));
+        } else if self.view == View::Home && !searching {
+            page = page
+                .child(self.lead(w, c))
+                .child(self.heading(self.t("常用工具", "Quick picks"), 0, c))
+                .child(self.grid(&hits, "picks", w, c, cx));
+            for group in &CATALOG.groups {
+                let group_entries = CATALOG
+                    .entries
+                    .iter()
+                    .filter(|e| !e.game() && e.group == group.id && e.available(l))
+                    .collect::<Vec<_>>();
+                if group_entries.is_empty() {
+                    continue;
+                }
+                let id = group.id;
+                let n = group_entries.len();
+                page = page
+                    .child(
+                        self.heading(group.label[l].clone(), n, c)
+                            .mt_3()
+                            .justify_between()
+                            .child(div().flex_1())
+                            .child(
+                                h_flex()
+                                    .id(format!("jump-{id}"))
+                                    .items_center()
+                                    .cursor_pointer()
+                                    .gap_1()
+                                    .child(
+                                        typeface(13., c.sub)
+                                            .child(self.t("进入分类", "View collection")),
+                                    )
+                                    .child(icon("chevron-right", 14., c.sub))
+                                    .on_click(cx.listener(move |this, _, w, cx| {
+                                        this.go(View::Group(id), w, cx)
+                                    })),
+                            ),
+                    )
+                    .child(self.grid(&group_entries, "all", w, c, cx));
+            }
+        } else {
+            let title = if searching {
+                self.t("搜索结果", "Search results")
+            } else {
+                match self.view {
+                    View::Favorites => self.t("我的收藏", "Favourites"),
+                    View::Recent => self.t("最近使用", "Recent"),
+                    View::Arcade(_) => self.t("游戏厅", "Arcade"),
+                    View::Group(id) => {
+                        &CATALOG.groups.iter().find(|g| g.id == id).unwrap().label[l]
+                    }
+                    _ => "",
+                }
+            };
+            let mut h = self.heading(title.to_string(), hits.len(), c);
+            if !searching && let View::Arcade(dim) = self.view {
+                h = h.child(div().flex_1()).children(
+                    [(0, self.t("全部", "All")), (2, "2D"), (3, "3D")]
+                        .into_iter()
+                        .map(|(k, s)| {
+                            chip(format!("arcade-{k}"), s, k == dim, c).on_click(
+                                cx.listener(move |this, _, w, cx| this.go(View::Arcade(k), w, cx)),
+                            )
+                        }),
+                );
+            }
+            if searching {
+                h = h.child(div().flex_1()).child(
+                    chip("clear-search", self.t("清除搜索", "Clear search"), false, c)
+                        .on_click(cx.listener(|this, _, w, cx| this.go(this.view, w, cx))),
+                )
+            }
+            page = page.child(h);
+            if hits.is_empty() {
+                let (glyph, msg) = if searching {
+                    (
+                        "search",
+                        self.t(
+                            "没有找到结果，试试更短的关键词。",
+                            "No matches. Try a shorter search.",
+                        ),
+                    )
+                } else if self.view == View::Favorites {
+                    (
+                        "star",
+                        self.t(
+                            "点击工具或游戏上的星标，在这里快速打开。",
+                            "Star a tool or game to keep it here.",
+                        ),
+                    )
+                } else {
+                    (
+                        "clock",
+                        self.t(
+                            "最近打开的工具和游戏会显示在这里。",
+                            "Recently used tools and games appear here.",
+                        ),
+                    )
+                };
+                page = page.child(
+                    v_flex()
+                        .items_center()
+                        .gap_4()
+                        .mt(px(90.))
+                        .child(icon(glyph, 36., c.weak))
+                        .child(typeface(15., c.sub).child(msg))
+                        .child(
+                            chip("back", self.t("回到首页", "Go home"), false, c)
+                                .on_click(cx.listener(|this, _, w, cx| this.go(View::Home, w, cx))),
+                        ),
+                );
+            } else {
+                page = page.child(self.grid(&hits, "hits", w, c, cx))
+            }
+        }
+        div()
+            .size_full()
+            .child(page)
+            .overflow_y_scrollbar()
+            .id(format!("catalog-{:?}-{searching}", self.view))
+            .into_any_element()
+    }
+}
