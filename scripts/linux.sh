@@ -18,6 +18,7 @@ mkdir -p "$tree/DEBIAN" "$root/debian"
 printf 'Source: little-workshop\nSection: utils\nPriority: optional\nMaintainer: Little Workshop <ryanwxz178@users.noreply.github.com>\n' > "$root/debian/control"
 deps=$(cd "$root" && dpkg-shlibdeps -O -e"$tree/usr/bin/little-workshop" | sed -n 's/^shlibs:Depends=//p')
 test -n "$deps"
+deps=$(printf '%s' "$deps" | sed -E 's/libwebkit2gtk-4.1-0 \(>= [^)]+\)/libwebkit2gtk-4.1-0 (>= 2.44)/')
 cat > "$tree/DEBIAN/control" <<EOF
 Package: little-workshop
 Version: $version
@@ -27,7 +28,7 @@ Section: utils
 Priority: optional
 Installed-Size: $(du -sk "$tree/usr" | cut -f1)
 Homepage: https://ryanwxz178.github.io/
-Depends: $deps, libvulkan1, libxkbcommon-x11-0, libwebkit2gtk-4.1-0 (>= 2.44), xwayland | xserver-xorg-core, xdg-utils
+Depends: $deps, libvulkan1, xwayland | xserver-xorg-core, xdg-utils
 Recommends: fonts-noto-cjk, mesa-vulkan-drivers, gstreamer1.0-plugins-good, gstreamer1.0-libav
 Description: Little Workshop - local document, media and text tools
  Bilingual utility desktop with a searchable library, favorites and arcade.

@@ -142,6 +142,7 @@ fn new_page(
         "window.workshopPlatform='{}';window.workshopPreferences={settings};",
         env::consts::OS
     );
+    #[cfg(not(target_os = "linux"))]
     let scoped = local.root.clone();
     let blob = format!("blob:{}/", local.origin);
     let downloads = test_dir.clone().or_else(state::downloads);
@@ -158,9 +159,6 @@ fn new_page(
     let builder = builder
         .with_initialization_script(init)
         .with_url(&desktop)
-        .with_navigation_handler(move |url| {
-            server::is_internal(&url, &scoped) || url == "about:blank"
-        })
         .with_new_window_req_handler(move |url, _| {
             if EXTERNAL.contains(&url.as_str()) && !test {
                 let _ = open::that_detached(url);
@@ -210,13 +208,53 @@ fn new_page(
                 "download-error"
             }));
         });
+    #[cfg(not(target_os = "linux"))]
+    let builder = builder.with_navigation_handler(move |url| {
+        server::is_internal(&url, &scoped) || url == "about:blank"
+    });
     let builder = if test {
         builder.with_initialization_script(include_str!("../tests/native-smoke.js"))
     } else {
         builder
     };
     let view = WebView::build(builder, window, cx)?;
+    #[cfg(target_os = "linux")]
+    linux_navigation(&view, local);
     Ok(cx.new(|_| view))
+}
+
+// WebKitGTK sends a download link through navigation policy first. Wry's
+// boolean handler can only show or ignore the document. Choose Download here
+// so a generated HTML file can never replace a tool or execute in our origin.
+#[cfg(target_os = "linux")]
+fn linux_navigation(view: &WebView, local: &LocalSite) {
+    use webkit2gtk::{
+        NavigationPolicyDecision, NavigationPolicyDecisionExt, PolicyDecisionExt,
+        PolicyDecisionType, URIRequestExt, WebViewExt, glib::Cast,
+    };
+    use wry::WebViewExtUnix;
+    let root = local.root.clone();
+    let blob = format!("blob:{}/", local.origin);
+    view.raw()
+        .webview()
+        .connect_decide_policy(move |_, decision, kind| {
+            if kind != PolicyDecisionType::NavigationAction {
+                return false;
+            }
+            let url = decision
+                .dynamic_cast_ref::<NavigationPolicyDecision>()
+                .and_then(|policy| policy.navigation_action())
+                .and_then(|action| action.request())
+                .and_then(|request| request.uri());
+            match url.as_deref() {
+                Some(url) if url.starts_with(&blob) => decision.download(),
+                Some(url) if server::is_internal(url, &root) || url == "about:blank" => {
+                    decision.use_()
+                }
+                _ => decision.ignore(),
+            }
+            true
+        });
 }
 
 fn main() -> Result<()> {

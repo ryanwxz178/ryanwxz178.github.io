@@ -23,6 +23,7 @@ with tempfile.TemporaryDirectory(prefix="workshop-smoke-", ignore_cleanup_errors
     assert report['name'] == 'formatted.json', report
     sample = json.loads((directory/'formatted.json').read_text(encoding='utf-8'))
     assert sample == {'a':[True,None,'x'], 'b':1}, sample
+    assert (directory/'工坊测试.txt').read_text(encoding='utf-8') == 'local output'
     preferences = json.loads((directory/'preferences.json').read_text(encoding='utf-8'))
     assert preferences['favorites'] == ['json-format']
     assert preferences['recent'] == ['json-format']

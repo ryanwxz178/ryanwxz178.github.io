@@ -80,7 +80,7 @@ try {
     const info = JSON.parse(readFileSync(join(folder, 'package.json')))
     notices.push([pkg + ' ' + info.version, info.license, doc && readFileSync(join(folder, doc), 'utf8')].filter(Boolean).join('\n'))
   }
-  const nativeNotices = join(root, 'packaging/native-licenses.txt')
+  const nativeNotices = join(root, 'out/native-licenses.txt')
   if (existsSync(nativeNotices)) notices.push(readFileSync(nativeNotices, 'utf8'))
   writeFileSync(join(temp, 'web', 'licenses.txt'), notices.join('\n\n----------------------------------\n\n'))
   const manifest = []

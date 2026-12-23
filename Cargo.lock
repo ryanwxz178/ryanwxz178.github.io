@@ -4216,6 +4216,7 @@ dependencies = [
  "serde_json",
  "tiny_http",
  "uuid",
+ "webkit2gtk",
  "winresource",
  "wry",
 ]

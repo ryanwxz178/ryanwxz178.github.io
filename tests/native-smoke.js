@@ -35,6 +35,13 @@
       link.click()
       await wait(() => events.includes('downloaded') || events.includes('download-error'), 'native download')
       if (!events.includes('downloaded')) throw Error('Native download failed')
+      // Exercise a detached, script-generated link too (e.g. diagram export).
+      const detached = tool.createElement('a')
+      detached.download = '工坊测试.txt'
+      detached.href = frame.contentWindow.URL.createObjectURL(new Blob(['local output'], {type:'text/plain'}))
+      detached.click()
+      await wait(() => events.filter(s => s === 'downloaded').length === 2, 'second download')
+      frame.contentWindow.URL.revokeObjectURL(detached.href)
       const env = { count, name:link.download, agent:navigator.userAgent, events, issues }
       reply({ok:!issues.length, ...env})
     } catch (e) {

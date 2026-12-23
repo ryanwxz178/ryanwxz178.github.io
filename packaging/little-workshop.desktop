@@ -8,6 +8,6 @@ Exec=/usr/bin/little-workshop
 TryExec=/usr/bin/little-workshop
 Icon=little-workshop
 Terminal=false
-Categories=Utility;Office;
+Categories=Utility;
 StartupNotify=true
 StartupWMClass=io.github.ryanwxz178.littleworkshop

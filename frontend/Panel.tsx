@@ -2,6 +2,34 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Button, Skeleton } from 'antd'
 import { byId, pageFile, targetOf, type Tab } from './model'
 
+// WebKit can silently suppress downloads from child frames, even same-origin
+// ones. Keep the blob in the WebView and let its top-level download delegate
+// handle the name, destination and completion. Never navigate to generated HTML.
+function attachDownloads(doc: Document) {
+  const win = doc.defaultView
+  if (!window.ipc || !win) return
+  function save(link: HTMLAnchorElement) {
+    if (!link.hasAttribute('download') || !link.href.startsWith('blob:' + location.origin + '/')) return false
+    const download = document.createElement('a')
+    download.href = link.href
+    download.download = link.download
+    download.hidden = true
+    document.body.append(download)
+    try { download.click() } finally { download.remove() }
+    return true
+  }
+  doc.addEventListener('click', event => {
+    const link = (event.target as Element)?.closest<HTMLAnchorElement>('a[download]')
+    if (link && !event.defaultPrevented && save(link)) event.preventDefault()
+  }, true)
+  // Detached links created by diagram and image exporters do not bubble to doc.
+  const proto = win.HTMLAnchorElement.prototype
+  const click = proto.click
+  proto.click = function () {
+    if (this.isConnected || !save(this)) click.call(this)
+  }
+}
+
 export function Panel({tab, active, navigate, onKey}: {
   tab: Tab
   active: boolean
@@ -41,6 +69,7 @@ export function Panel({tab, active, navigate, onKey}: {
       setStatus('error')
       return
     }
+    attachDownloads(doc)
     doc.addEventListener('click', event => {
       const link = (event.target as Element)?.closest<HTMLAnchorElement>('a[href]')
       if (!link || event.defaultPrevented || link.hasAttribute('download') || link.getAttribute('href')?.startsWith('#')) return

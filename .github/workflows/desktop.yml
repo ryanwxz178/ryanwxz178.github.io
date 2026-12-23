@@ -73,10 +73,11 @@ jobs:
             ~/.cargo/registry/index
             target/release
           key: native-v1-${{ matrix.platform }}-${{ hashFiles('Cargo.lock','Cargo.toml','rust-toolchain.toml') }}
+          restore-keys: native-v1-${{ matrix.platform }}-
       - name: Verify and embed the offline frontend
         run: |
           set -o pipefail
-          { npm ci --no-audit --no-fund && npm run typecheck && npm run frontend; } 2>&1 | tee frontend.log
+          { npm ci --no-audit --no-fund && npm run typecheck && python scripts/native-licenses.py && npm run frontend && npm test; } 2>&1 | tee frontend.log
       - name: Compile native application
         run: |
           set -o pipefail
