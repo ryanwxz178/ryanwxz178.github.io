@@ -3,6 +3,7 @@
 'use strict';
 const en=document.documentElement.lang==='en';
 const t=(zh,eng)=>en?eng:zh;
+const MAX_FILE=128*1024*1024;
 const example='https://github.com/tt-a1i/archify';
 const invalid=t('请粘贴公开 GitHub 仓库主页或分支目录链接，例如 ','Paste a public GitHub repository or branch directory URL, e.g. ')+example;
 const unavailable=t('未找到公开仓库或分支。请检查链接，私有仓库可选择本地文件夹。','Public repository or branch not found. Check the link or select a local folder for a private project.');
@@ -29,13 +30,14 @@ function parse(text) {
   return {project:owner+'/'+repo,ref,prefix};
 }
 
-async function read(url, limit, signal, timeout) {
+async function read(url, limit, signal, timeout, expected) {
   const controller=new AbortController();
   const abort=()=>controller.abort();
   const timer=setTimeout(abort,timeout);
   signal.addEventListener('abort',abort,{once:true});
   try {
     if (signal.aborted) throw Error();
+    if (expected>limit || expected<0) throw Error(tooLarge);
     const response=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
     if (!response.ok) {
       if ([403,429].includes(response.status)) throw Error(t('GitHub 暂时限制了请求，请稍后再试。','GitHub is limiting requests. Please try again later.'));
@@ -43,14 +45,18 @@ async function read(url, limit, signal, timeout) {
       if ([404,422].includes(response.status)) throw Error(unavailable);
       throw Error(t('GitHub 暂时不可用，请稍后重试。','GitHub is unavailable. Try again later.'));
     }
-    if (Number(response.headers.get('content-length'))>limit) throw Error(tooLarge);
+    // The compressed Content-Length can exceed a tiny blob's original size.
+    // Bound the bytes delivered by the decoded stream, including across origins.
     const reader=response.body.getReader(), decoder=new TextDecoder();
     let size=0, text='';
     for (;;) {
       const {done,value}=await reader.read();
-      if (done) return text+decoder.decode();
+      if (done) {
+        if (expected!==undefined && size!==expected) throw Error(t('源码长度不符。','Incomplete source file.'));
+        return text+decoder.decode();
+      }
       size+=value.byteLength;
-      if (size>limit) throw Error(tooLarge);
+      if (size>(expected??limit)) throw Error(tooLarge);
       text+=decoder.decode(value,{stream:true});
     }
   } catch(error) {
@@ -65,11 +71,11 @@ async function read(url, limit, signal, timeout) {
   }
 }
 
-async function load(text, eligible, {signal,progress}) {
+async function load(text, eligible, {signal,progress}, directory) {
   const {project,ref,prefix}=parse(text);
   const api='https://api.github.com/repos/'+project;
   async function json(path,limit) {
-    const text=await read(api+path,limit,signal,20000);
+    const text=await read(api+path,limit,signal,60000);
     try { return JSON.parse(text); }
     catch { throw Error(t('GitHub 返回的目录无法解析，请稍后重试。','Invalid GitHub response. Try again later.')); }
   }
@@ -78,73 +84,46 @@ async function load(text, eligible, {signal,progress}) {
   const heads=await json('/commits?per_page=1'+(ref?'&sha='+encodeURIComponent(ref):''),1024*1024);
   const head=heads?.[0], commit=head?.sha, tree=head?.commit?.tree?.sha;
   if (![commit,tree].every(id=>/^[a-f0-9]{40}$/.test(id))) throw Error(unavailable);
-  progress(t('正在读取目录…','Reading the repository tree…'));
-  const data=await json('/git/trees/'+tree+'?recursive=1',48*1024*1024);
-  if (!Array.isArray(data?.tree)) throw Error(unavailable);
-  const entries=[];
-  let partial=data.truncated;
-  for (const item of data.tree) {
-    if (item?.type!=='blob' || !['100644','100755'].includes(item.mode) ||
-        typeof item.path!=='string' || !item.path.startsWith(prefix)) continue;
-    const path=item.path.slice(prefix.length);
-    if (!eligible(path) || /[\x00-\x1f\x7f]/.test(path)) continue;
-    if (entries.length===10000) { partial=true; break; }
-    entries.push({path,size:item.size,original:item.path});
-  }
-  if (!entries.length) throw Error(partial?tooLarge:t('这个目录里没有可识别的源码，请检查链接或尝试仓库主页。','No supported source files here. Check the path or try the repository root.'));
-  const title=project+(prefix?' / '+prefix.slice(0,-1):'')+' · '+commit.slice(0,7);
   const raw='https://raw.githubusercontent.com/'+project+'/'+commit+'/';
-  // Give entry points a head start and spread the budget across modules.
-  function priority(file) {
-    const parts=file.path.split('/');
-    const name=parts.pop();
-    const entry=/^(?:main|app|index|cli|server|__init__|__main__)\./i.test(name) || name.split('.')[0]===project.split('/')[1];
-    const auxiliary=/(?:^|\/)(?:__tests__|tests?|spec|fixtures?|examples?|docs|benchmarks?)(?:\/|$)|\.(?:spec|test)\./i.test(file.path);
-    return {file,rank:parts.length*2-(entry?10:0)+(auxiliary?50:0)};
+  const title=project+(prefix?' / '+prefix.slice(0,-1):'')+' · '+commit.slice(0,7);
+  const entries=[];
+  function include(item, path) {
+    if (item.type!=='blob' || !['100644','100755'].includes(item.mode) || !path.startsWith(prefix)) return;
+    const name=path.slice(prefix.length);
+    if (!eligible(name)) return;
+    const size=item.size;
+    entries.push({path:name,size,async read(currentSignal) {
+      const url=raw+path.split('/').map(encodeURIComponent).join('/');
+      return read(url, MAX_FILE, currentSignal, 60000, Number.isSafeInteger(size)?size:undefined);
+    }});
   }
-  async function sample(candidates) {
-    const queue=[];
-    let remaining=3*1024*1024;
-    const counts=new Map(), byRank=(a,b)=>a.rank-b.rank;
-    const ranked=candidates.map(priority).sort(byRank);
-    for (const item of ranked) {
-      const group=item.file.group, count=counts.get(group)||0;
-      item.rank+=count*5;
-      counts.set(group,count+1);
+  // A truncated recursive response is not a page. Discard it and enumerate the
+  // directory's immediate children, then query each pinned subtree in turn.
+  const pending=[{id:tree,base:''}];
+  while (pending.length) {
+    const {id,base}=pending.pop();
+    if (!/^[a-f0-9]{40}$/.test(id)) throw Error(unavailable);
+    progress(t('正在读取目录 ','Reading tree ')+(base||project)+'…');
+    const path='/git/trees/'+id;
+    let data=await json(path+'?recursive=1',64*1024*1024);
+    if (!Array.isArray(data?.tree)) throw Error(unavailable);
+    const split=data.truncated;
+    if (split) {
+      data=await json(path,64*1024*1024);
+      if (!Array.isArray(data?.tree) || data.truncated) throw Error(tooLarge);
     }
-    for (const {file} of ranked.sort(byRank)) {
-      if (!Number.isSafeInteger(file.size) || file.size<=0 || file.size>Math.min(remaining,256*1024)) continue;
-      queue.push(file);
-      remaining-=file.size;
-      if (queue.length===32) break;
+    for (const item of data.tree) {
+      if (!item || typeof item.path!=='string') throw Error(unavailable);
+      const full=base+item.path;
+      if (split && item.type==='tree') {
+        const next=full+'/';
+        if ((prefix.startsWith(next) || next.startsWith(prefix)) && directory(full))
+          pending.push({id:item.sha,base:next});
+      } else include(item,full);
     }
-    let cursor=0, completed=0, failed=0;
-    const deadline=Date.now()+18000;
-    const status=()=>progress(t('正在分析源码 ','Analysing sources ')+completed+' / '+queue.length+'…');
-    async function worker() {
-      while (cursor<queue.length && Date.now()<deadline) {
-        const file=queue[cursor++];
-        try {
-          const url=raw+file.original.split('/').map(encodeURIComponent).join('/');
-          const code=await read(url,file.size,signal,Math.min(8000,deadline-Date.now()));
-          file.read=()=>code;
-        } catch (error) {
-          if (signal.aborted) throw error;
-          failed++;
-        }
-        completed++;
-        status();
-      }
-    }
-    if (queue.length) status();
-    await Promise.all(Array.from({length:Math.min(queue.length,6)},worker));
-    let note='';
-    if (partial) note+=t('目录不完整，仅分析已返回的部分。','Partial tree. ');
-    if (failed || completed<queue.length) note+=t('部分源码未能读取，已保留目录结构。','Some sources were unavailable. Directory structure retained. ');
-    if (queue.length<candidates.length) note+=t('已抽样分析各模块的入口等文件。','Source imports are sampled. ');
-    return note;
   }
-  return {entries,title,sample};
+  if (!entries.length) throw Error(t('这个目录里没有可识别的源码，请检查链接或尝试仓库主页。','No supported source files here. Check the path or try the repository root.'));
+  return {entries,title};
 }
 window.ArchitectureGitHub={example,looksLike,load};
 })();

@@ -16,8 +16,8 @@
   <meta property="og:description" content="一句话把想法、计划、代码仓库变成交互式架构图。也可直接粘贴 GitHub 链接。">
   <title>交互式架构图 · 小件工坊</title>
   <link rel="stylesheet" href="./tools.css?v=7ee2101b074a">
-  <link rel="stylesheet" href="./architecture.css?v=0043fd3194ce">
-  <script defer src="./architecture-github.js?v=8f7f426ea2cf"></script><script defer src="./architecture-model.js?v=1153ce633635"></script><script defer src="./architecture-view.js?v=d1ce872949f2"></script><script defer src="./architecture.js?v=1ec801152807"></script>
+  <link rel="stylesheet" href="./architecture.css?v=80dfa1031eb7">
+  <script defer src="./architecture-github.js?v=5f4f41eb3742"></script><script defer src="./architecture-model.js?v=1d88dc53402e"></script><script defer src="./architecture-view.js?v=5469bd0e96f5"></script><script defer src="./architecture.js?v=993b9ac4d59c"></script>
   <script defer src="./tools.js"></script>
   <link rel="canonical" href="https://ryanwxz178.github.io/architecture.html">
   <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/architecture.html">
@@ -54,7 +54,7 @@
           <div id="preview"></div>
         </section>
       </form>
-      <section class="guide"><details class="manual"><summary><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6Q8 3 3 5v14q5-2 9 1 4-3 9-1V5q-5-2-9 1v14"/></svg>使用指南<svg class="icon caret" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><div class="manual-body"><h2>使用步骤</h2><ol><li>描述一个想法、分行列出计划或粘贴 GitHub 公开仓库链接，也可以选择本地文件夹或 ZIP。</li><li>点「生成架构图」，选择节点查看关系。用「上游」或「下游」沿箭头追踪整条路径。</li><li>修改名称、连接节点或撤销编辑。下载 HTML 保留交互，下载 PNG 或 SVG 插入文档。</li></ol><h2>操作示例</h2><p>试试「网页和小程序调用订单服务，订单服务查询 Redis、写入 PostgreSQL，并通知仓库」。点选订单服务，分别查看上游的入口和下游的存储与通知。</p><h2>工作原理</h2><p>浏览器用动词、标点和箭头识别关系。只给一个主题时，图上会标出建议功能。计划按步骤排列。仓库按文件路径和可解析的静态导入生成，不执行仓库代码，也不调用云端模型。</p><h2>适用范围</h2><p>每次最多 1.6 万字符、36 个节点、72 条连线。ZIP 限 80 MB。大项目按目录合并，最多显示 24 个主要模块和 48 组导入关系。分享前请检查图中的名称和相对路径。</p></div></details><details class="manual"><summary><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.55 2.55 0 1 1 4.4 1.9Q12 12 12 13.5M12 16.5h.01"/></svg><h2>常见问题</h2><svg class="icon caret" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><dl><dt>怎样指定分支和方向？</dt><dd>每行写一条关系，例如「网页 → 订单服务」和「订单服务 --查询--&gt; 库存」。重复的节点名会合并。</dd><dt>能直接读取 GitHub 链接吗？</dt><dd>可以。粘贴公开仓库主页或分支目录链接，点「生成架构图」。浏览器直接从 GitHub 读取目录，优先分析入口文件，最多读 32 份源码、共 3 MB。私有仓库可选择本地文件夹。</dd><dt>哪些连线来自代码？</dt><dd>标为「导入」的线来自 JS、TS 的相对引用和 Python 的部分本地导入。单个文件最多 256 KB。本地项目最多读取 800 份或 12 MB。动态路径、别名和实际运行顺序需要人工核对。</dd><dt>可以离线编辑吗？</dt><dd>下载的 HTML 包含图、名称、路径和交互代码，不含原始源码。打开后可以继续编辑，再次保存。</dd></dl></details><h2>相关工具</h2><ul class="related"><li><a class="card" href="./context-pack.html" data-kind="14" data-search="ai 上下文打包 合并多份文档和代码，控制正文长度，标记被截断的文件。 合并文档和代码，控制上下文长度 ai context pack markdown code files context pack ai上下文打包 项目上下文 代码打包 大模型 文件合并" data-new><span class="card-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 7 9-5 9 5-9 5ZM3 12l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="card-text"><strong>AI 上下文打包</strong><small>整理项目资料</small></span><span class="go" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a></li><li><a class="card" href="./ai-mask.html" data-kind="14" data-search="ai 对话脱敏 替换邮箱、手机号和自定义词，同一内容沿用同一代号。 替换邮箱、手机号和指定词语 privacy mask redact ai pii email tokens local ai mask ai对话脱敏 隐私脱敏 敏感信息替换 匿名化" data-new><span class="card-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h6M7 16h9"/><path stroke-width="3" d="M7 12h11"/></svg></span><span class="card-text"><strong>AI 对话脱敏</strong><small>分享前检查敏感信息</small></span><span class="go" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a></li></ul></section>
+      <section class="guide"><details class="manual"><summary><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6Q8 3 3 5v14q5-2 9 1 4-3 9-1V5q-5-2-9 1v14"/></svg>使用指南<svg class="icon caret" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><div class="manual-body"><h2>使用步骤</h2><ol><li>描述一个想法、分行列出计划或粘贴 GitHub 公开仓库链接，也可以选择本地文件夹或 ZIP。</li><li>点「生成架构图」。查看仓库时，点击目录逐层展开，或输入路径定位文件。点实线或数字查看具体引用。</li><li>选择文件查看依赖和引用方。下载 HTML 可离线浏览所有层级，PNG 和 SVG 保存当前页。</li></ol><h2>操作示例</h2><p>试试「网页和小程序调用订单服务，订单服务查询 Redis、写入 PostgreSQL，并通知仓库」。点选订单服务，分别查看上游的入口和下游的存储与通知。</p><h2>工作原理</h2><p>浏览器用动词、标点和箭头识别关系。只给一个主题时，图上会标出建议功能。计划按步骤排列。仓库按文件路径和可解析的静态导入生成，不执行仓库代码，也不调用云端模型。</p><h2>适用范围</h2><p>文字最多 1.6 万字符、36 个节点、72 条连线。仓库逐份读取支持的源码，目录较大时画布分页。上方显示已读数量和未读路径。分享前请检查文件名和路径。</p></div></details><details class="manual"><summary><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.55 2.55 0 1 1 4.4 1.9Q12 12 12 13.5M12 16.5h.01"/></svg><h2>常见问题</h2><svg class="icon caret" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><dl><dt>怎样指定分支和方向？</dt><dd>每行写一条关系，例如「网页 → 订单服务」和「订单服务 --查询--&gt; 库存」。重复的节点名会合并。</dd><dt>大仓库会抽样吗？</dt><dd>浏览器会读取指定仓库或子目录内全部支持的源码，跳过隐藏目录、第三方依赖、构建产物和压缩脚本。大仓库会消耗较多流量。GitHub 读取失败时可重试未读文件，取消后再次提交同一链接可继续。私有项目请选择本地文件夹。</dd><dt>点开模块能看到什么？</dt><dd>画布每页显示当前目录下的 16 个条目。下方列出整个模块的内部依赖、对外依赖和外部引用，跨页路径也能直接跳转。数字按文件对去重统计。</dd><dt>哪些连线来自代码？</dt><dd>实线表示可解析的静态引用，包括 JS 和 TS 相对导入、部分 Python 本地导入和 C 头文件引用等。虚线表示目录归属。动态加载、路径别名和运行时调用仍需人工核对。</dd><dt>可以离线编辑吗？</dt><dd>下载的 HTML 包含目录索引、关系、相对路径和各页编辑，不含原始源码。重新打开可以继续展开和编辑。</dd></dl></details><h2>相关工具</h2><ul class="related"><li><a class="card" href="./context-pack.html" data-kind="14" data-search="ai 上下文打包 合并多份文档和代码，控制正文长度，标记被截断的文件。 合并文档和代码，控制上下文长度 ai context pack markdown code files context pack ai上下文打包 项目上下文 代码打包 大模型 文件合并" data-new><span class="card-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 7 9-5 9 5-9 5ZM3 12l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="card-text"><strong>AI 上下文打包</strong><small>整理项目资料</small></span><span class="go" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a></li><li><a class="card" href="./ai-mask.html" data-kind="14" data-search="ai 对话脱敏 替换邮箱、手机号和自定义词，同一内容沿用同一代号。 替换邮箱、手机号和指定词语 privacy mask redact ai pii email tokens local ai mask ai对话脱敏 隐私脱敏 敏感信息替换 匿名化" data-new><span class="card-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h6M7 16h9"/><path stroke-width="3" d="M7 12h11"/></svg></span><span class="card-text"><strong>AI 对话脱敏</strong><small>分享前检查敏感信息</small></span><span class="go" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a></li></ul></section>
     </main></div>
 <template id="mapStyles">
 .map-page { margin: 0; background: #f6f7f5; color: #233332; font: 15px/1.55 system-ui, sans-serif }
@@ -142,6 +142,77 @@ body:has(.map-expanded) { overflow: hidden }
 @media (forced-colors: active) {
   .map-view select:not([multiple]) { appearance: auto; background-image: none; padding-inline: 10px }
 }
+
+/* Repository navigation and evidence are included in the downloaded viewer. */
+.map-page [hidden], .map-view [hidden] { display: none !important }
+.map-coverage, .map-repo-nav, .map-crumbs, .map-pagination, .map-link-tabs {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px
+}
+.map-coverage { margin: 12px 0; color: var(--mv-dim); font-size: 13px; font-variant-numeric: tabular-nums }
+.map-coverage strong { color: var(--mv-ink) }
+.map-coverage strong::before { color: #128677; content: &#x27;✓&#x27;; margin-right: 5px }
+.map-coverage.incomplete strong { color: var(--bad,#b43218) }
+.map-coverage.incomplete strong::before { content: &#x27;!&#x27;; color: inherit }
+.map-missing { min-width: 0; max-width: 100%; cursor: pointer }
+.map-missing p { white-space: pre-wrap; max-height: 160px; overflow: auto }
+.map-view .map-retry { color: var(--mv-hot) }
+.map-repo-nav { margin-bottom: 12px; scroll-margin-top: 80px; justify-content: space-between }
+.map-crumbs { margin-right: auto; gap: 2px 5px; color: var(--mv-dim); min-width: 0 }
+.map-crumbs button, .map-link-tabs button { border: none; color: var(--mv-hot); padding-inline: 5px; overflow-wrap: anywhere; min-height: 32px }
+.map-crumbs .map-up { margin-right: 6px; padding-inline: 9px; border: 1px solid var(--mv-line); color: var(--mv-ink) }
+.map-crumbs [aria-current] { font-weight: 650; color: var(--mv-ink) }
+.map-view .map-repo-nav input.map-search { cursor: text; width: 220px; max-width: 100%; padding: 8px 12px }
+.map-hits { padding: 10px; border: 1px solid var(--mv-line); border-radius: 12px; margin-bottom: 12px; min-width: 0 }
+.map-hits strong { font-size: 13px; padding-inline: 8px }
+.map-repo-body { display: grid; grid-template-columns: minmax(158px,21%) minmax(0,1fr); gap: 14px }
+.map-sidebar, .map-diagram, .map-pair, .map-links { min-width: 0 }
+.map-sidebar { border: 1px solid var(--mv-line); border-radius: 12px; padding: 5px; align-self: start }
+.map-folder-title { padding: 9px 7px; font-size: 13px; font-weight: 600; color: var(--mv-dim) }
+.map-modules { overflow: auto; max-height: min(51vh,520px); scrollbar-width: thin }
+.map-view .map-item { display: flex; min-width: 0; width: 100%; gap: 7px; align-items: center; border: 0; padding: 7px; text-align: left; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere }
+.map-item span { min-width: 0; white-space: normal }
+.map-item small { margin-left: auto; font-size: 12px; white-space: nowrap; color: var(--mv-dim); font-variant-numeric: tabular-nums }
+.map-item::before { content: &#x27;&#x27;; width: 9px; height: 12px; border: 1.4px solid #287c83; border-radius: 2px; flex: none; box-sizing: border-box }
+.map-item.is-folder::before { width: 13px; height: 10px; color: #966415; border-color: currentColor; box-shadow: -2px -4px 0 -2px currentColor; background: #fdf0d5 }
+.map-view .map-item:is(:hover,[aria-pressed=true]), .map-link-tabs button[aria-pressed=true] { background: var(--tint,#f0f6f4); color: var(--mv-hot) }
+.map-item:focus-visible { outline-offset: -2px }
+.map-pagination { justify-content: center; font-size: 13px; padding-block: 5px }
+.map-pagination button { font-size: 19px; min-width: 34px; line-height: 1.1 }
+.map-view .map-see-links { font-size: 13px; color: var(--mv-hot) }
+.map-links { scroll-margin-top: 82px; border-block: 1px solid var(--mv-line); padding: 12px 0; margin-block: 12px }
+.map-links strong { overflow-wrap: anywhere; font-size: 14px }
+.map-link-tabs { gap: 6px; margin: 8px 0 5px }
+.map-link-tabs button { font-size: 13px; color: var(--mv-dim); padding-inline: 9px }
+.map-link-tabs button[aria-pressed=true] { font-weight: 650 }
+.map-pairs &gt; p { font-size: 13px; color: var(--mv-dim); padding: 10px 5px }
+.map-pair { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 10px; align-items: center }
+.map-pair + .map-pair { border-top: 1px solid var(--mv-line) }
+.map-pair &gt; span { color: var(--mv-dim) }
+.map-pair .map-item { font-family: ui-monospace,monospace; font-size: 12.5px }
+.map-diagram { container-type: inline-size }
+@container (max-width:760px) {
+  .map-repo-body { grid-template-columns: minmax(0,1fr); gap: 10px }
+  .map-modules { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); max-height: 124px }
+  .map-folder-title { padding-block: 4px }
+  .map-view .map-repo-nav input.map-search { flex: 1 1 190px; font-size: 16px; width: 100% }
+  .map-coverage { gap: 3px 9px }
+  .map-crumbs button { padding-inline: 2px; font-size: 13px }
+  .map-pair { gap: 4px }
+  .map-pair .map-item { padding: 7px 3px }
+  .map-pair .map-item::before { display: none }
+}
+@container (max-width:440px) {
+  .map-modules .map-item { padding: 6px 5px; gap: 5px }
+  .map-modules .map-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .map-link-tabs button { padding-inline: 6px; font-size: 12px }
+  .map-repo-nav { gap: 8px }
+  .map-crumbs { width: 100% }
+  .map-view .map-repo-nav input.map-search { flex-basis: 128px; min-width: 110px }
+  .map-view .map-see-links { padding-inline: 6px; font-size: 12px }
+}
+
+.map-stage g[data-edge][role=button]:is(:hover,:focus-visible) path { stroke: var(--mv-hot); stroke-width: 3 }
+.map-stage g[data-edge][role=button]:is(:hover,:focus-visible) text { fill: var(--mv-hot) }
 </template>
 <footer><div class="wrap foot">
   <p><span class="mark" aria-hidden="true"><i></i></span><strong>小件工坊</strong><span class="legal">© 2026</span></p>

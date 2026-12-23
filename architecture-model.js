@@ -188,10 +188,11 @@ function description(raw) {
 
 const skip = /^(?:\.|node_modules$|__pycache__$|vendor$|coverage$|dist$|build$|target$|out$|venv$|__MACOSX$|Pods$|DerivedData$)/i;
 const sourceExt = /\.(?:[cm]?[jt]sx?|vue|svelte|py|go|java|kt|rs|php|swift|cs|rb|c|cc|h|cpp|hpp|html?|css|dart|scala|sql)$/i;
-const readable = /\.(?:[cm]?[jt]sx?|vue|svelte|py)$/i;
+function directory(path) {
+  return path.length<=4096 && !/[\\\x00-\x1f\x7f]/.test(path) && path.split('/').every(p=>p && !skip.test(p));
+}
 function eligible(path) {
-  return path.length<=360 && !path.includes('\\') && !path.includes('\0') &&
-    path.split('/').every(p=>p && !skip.test(p)) && !/\.min\.[cm]?js$|\.d\.ts$/i.test(path) &&
+  return directory(path) && !/\.min\.[cm]?js$/i.test(path) &&
     (sourceExt.test(path) || /(?:^|\/)(?:package\.json|README(?:\.md)?|go\.mod|Cargo\.toml|pyproject\.toml|Dockerfile)$/i.test(path));
 }
 function outline(raw) {
@@ -209,22 +210,46 @@ function outline(raw) {
   }
   return files;
 }
+// Convert literal imports to paths immediately. No file contents are retained in the graph.
 function imports(path, code) {
-  const refs = [];
-  if (/\.py$/.test(path)) {
-    for (const m of code.matchAll(/^[ \t]*(?:from\s+([\w.]+)\s+import\s+([\w*]+)|import\s+([\w.]+))/gm)) {
-      const mod=m[1]||m[3], dots=mod.match(/^\.+/)?.[0].length||0;
-      const stem=(dots ? '../'.repeat(dots-1)+'./' : '/')+mod.slice(dots).replaceAll('.','/');
-      if (m[2]) refs.push(stem.replace(/\/?$/,'/')+m[2]);
-      refs.push(stem);
+  const refs=new Set();
+  const add=ref=>{if (ref && ref.length<=4096) refs.add(ref);};
+  if (/\.py$/i.test(path)) {
+    for (const m of code.matchAll(/^[ \t]*(?:from\s+([\w.]+)\s+import\s+(\([^)]*\)|[^\n;#]+)|import[ \t]+([^\n;#]+))/gm)) {
+      const list=(m[2]||m[3]).replace(/[()]/g,'').split(',').map(p=>p.trim().split(/\s/)[0]).filter(Boolean);
+      if (!m[1]) { for (const mod of list) add('/'+mod.replaceAll('.','/')); continue; }
+      const dots=m[1].match(/^\.+/)?.[0].length||0;
+      const stem=(dots?'../'.repeat(dots-1)+'./':'/')+m[1].slice(dots).replaceAll('.','/');
+      if (m[1].length>dots) add(stem);
+      for (const name of list) if (name!=='*') add(stem.replace(/\/?$/,'/')+name);
     }
-  } else {
-    const pattern=/(?:\b(?:import|export)\s+(?:[^'";]{1,380}?\s+from\s*)?|\b(?:require|import)\s*\(\s*)['"]([.][^'"\n]+)['"]/g;
-    for (const m of code.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm,'').matchAll(pattern)) refs.push(m[1]);
+  } else if (/\.(?:[cm]?[jt]sx?|vue|svelte)$/i.test(path)) {
+    const pattern=/(?:\b(?:import|export)\s+(?:[^'";]{1,8192}?\s+from\s*)?|\b(?:require|import)\s*\(\s*)['"]([./][^'"\n]+)['"]/g;
+    for (const m of code.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm,'').matchAll(pattern)) add(m[1].split(/[?#]/)[0]);
+  } else if (/\.(?:css|html?)$/i.test(path)) {
+    for (const m of code.matchAll(/(?:@import\s+(?:url\(\s*)?|<(?:script|link)\b[^>]*?\b(?:src|href)\s*=\s*)["']([^"']+)["']/gi))
+      if (!/^(?:\w+:|\/\/)/.test(m[1])) add(m[1].split(/[?#]/)[0]);
+  } else if (/\.(?:c|cc|h|cpp|hpp)$/i.test(path)) {
+    for (const m of code.matchAll(/^\s*#\s*include\s*"([^"\n]+)"/gm)) add(m[1]);
+  } else if (/\.(?:java|kt|scala)$/i.test(path)) {
+    for (const m of code.matchAll(/^\s*import\s+(?:static\s+)?([\w.]+)/gm))
+      add('/'+m[1].replaceAll('.','/'));
+  } else if (/\.rs$/i.test(path)) {
+    const folder=/^(?:main|lib|mod)\.rs$/.test(path.split('/').pop())?'':path.split('/').pop().slice(0,-3)+'/';
+    for (const m of code.matchAll(/^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;/gm)) add(folder+m[1]);
+  } else if (/\.(?:rb|php|dart)$/i.test(path)) {
+    for (const m of code.matchAll(/\b(?:require_relative|require(?:_once)?|include(?:_once)?|import|export|part)\s*\(?\s*['"]([^'"\n]+)['"]/g)) add(m[1]);
+  } else if (/\.go$/i.test(path)) {
+    for (const block of code.matchAll(/^\s*import\s+(\([^)]*\)|[^\n]+)/gm))
+      for (const m of block[1].matchAll(/"([^"]+)"/g)) add('go:'+m[1]);
   }
   return refs;
 }
 function resolve(path, ref, index) {
+  if (ref.startsWith('go:')) {
+    if (!index.module || !ref.startsWith('go:'+index.module+'/')) return;
+    return index.packages.get(ref.slice(4+index.module.length));
+  }
   const parts=ref.startsWith('/') ? [] : path.split('/').slice(0,-1);
   for (const p of ref.split('/')) {
     if (!p || p==='.') continue;
@@ -232,175 +257,198 @@ function resolve(path, ref, index) {
     else parts.push(p);
   }
   const stem=parts.join('/');
-  return index.get(stem) || index.get(stem.replace(/\.[cm]?js$/,'')) ||
-    index.get(stem+'/index') || index.get(stem+'/__init__') || (ref.startsWith('/') && index.get('src/'+stem));
-}
-async function repository(files, fallback, sample) {
-  requireValue(files.length,t('没找到可识别的代码文件。请选择源码目录、ZIP 或粘贴包含文件名的目录树。','Choose a source folder or ZIP, or paste a tree including source filenames.'));
-  requireValue(files.length<=10000,t('请选取不超过 1 万个源码文件的子目录。','Use a subfolder with at most 10,000 source files.'));
-  const paths=files.map(f=>clean(f.path));
-  requireValue(new Set(paths).size===files.length,t('文件路径重复，请检查内容。','Duplicate paths. Check your files.'));
-  let title=fallback;
-  while (files[0].path.includes('/')) {
-    const prefix=files[0].path.split('/')[0]+'/';
-    if (!files.every(f=>f.path.startsWith(prefix))) break;
-    if (!title) title=clean(prefix.slice(0,-1));
-    files.forEach(f=>f.path=f.path.slice(prefix.length));
+  function lookup(name) {
+    return index.paths.get(name) ?? index.stems.get(name) ?? index.stems.get(name.replace(/\.[cm]?js$/,'')) ??
+      index.stems.get(name+'/index') ?? index.stems.get(name+'/__init__') ?? index.stems.get(name+'/mod');
   }
-  const {g,node,connect}=graph(title||t('仓库结构','Repository'));
-  const index=new Map();
-  for (const f of files) {
-    index.set(f.path,f);
-    if (readable.test(f.path)) index.set(f.path.replace(/\.\w+$/,''),f);
-  }
-  // Group large trees by progressively deeper path prefixes, keeping small trees at file level.
-  const roots=new Map();
-  for (const f of files) {
-    const root=f.path.split('/')[0];
-    roots.set(root,(roots.get(root)||0)+1);
-  }
-  const groups = new Map();
-  for (const f of files) {
-    const path=f.path.split('/');
-    let key=f.path;
-    if (files.length>18) {
-      const main=roots.get(path[0])>=files.length/4 && roots.get(path[0])>24 && !/^(tests?|docs|examples?|benchmarks?)$/i.test(path[0]);
-      const depth=main || /^(src|lib|app|apps|packages|services|modules)$/i.test(path[0]) ? 2 : 1;
-      if (path.length>depth) key=path.slice(0,depth).join('/')+'/';
-    }
-    if (!groups.has(key)) groups.set(key,[]);
-    groups.get(key).push(f);
-    f.group=key;
-  }
-  const groupsBySize=[...groups].sort((a,b)=>b[1].length-a[1].length || a[0].localeCompare(b[0]));
-  const chosen=groupsBySize.slice(0,24);
-  const ids=new Map();
-  for (const [key,members] of chosen) {
-    const note=members.slice(0,5).map(f=>f.path).join('\n')+(members.length>5 ? '\n…' : '');
-    ids.set(key,node(key,key.endsWith('/')?'folder':'file',members.length+(en ? members.length===1?' file':' files':' 个文件')+'\n'+note));
-  }
-  const sources=files.filter(f=>ids.has(f.group) && readable.test(f.path));
-  const note=sample ? await sample(sources) : '';
-  const unique=new Map();
-  let bytes=0, scanned=0, skipped=0;
-  for (const f of sources) {
-    if (!f.read) continue;
-    if (f.size>256*1024 || bytes+f.size>12*1024*1024 || scanned>=800) { skipped++; continue; }
-    bytes+=f.size;
-    const code=await f.read();
-    scanned++;
-    for (const ref of imports(f.path,code)) {
-      const target=resolve(f.path,ref,index);
-      if (!target || f.group===target.group || !ids.has(target.group)) continue;
-      const a=ids.get(f.group), b=ids.get(target.group), key=a+'-'+b;
-      if (!unique.has(key)) unique.set(key,{a,b,count:0,paths:[]});
-      const item=unique.get(key);
-      item.count++;
-      if (item.paths.length<3) item.paths.push(f.path+' → '+target.path);
-    }
-  }
-  const links=[...unique.values()].sort((a,b)=>b.count-a.count).slice(0,48);
-  const joined=new Set();
-  for (const link of links) {
-    joined.add(link.a); joined.add(link.b);
-    connect(link.a,link.b,t('导入','imports')+(link.count>1?' ×'+link.count:''),link.paths.join('\n'));
-    g.edges.at(-1).imported=true;
-  }
-  // Never encode a directory relationship as an observed import.
-  const folders=new Map();
-  let root;
-  for (const [key,id] of ids) {
-    if (joined.has(id)) continue;
-    if (root===undefined) root=node(t('项目根目录','Project root'),'folder');
-    let parent=root;
-    // A pasted tree provides containment evidence even without any source text.
-    let prefix='';
-    for (const part of key.replace(/\/$/,'').split('/').slice(0,-1)) {
-      prefix+=part+'/';
-      if (ids.has(prefix)) break;
-      if (!folders.has(prefix)) {
-        if (g.nodes.length>=36 || g.edges.length>=72-ids.size+joined.size) break;
-        const folder=node(prefix,'folder');
-        connect(parent,folder,t('包含','contains'));
-        folders.set(prefix,folder);
-      }
-      parent=folders.get(prefix);
-    }
-    connect(parent,id,t('包含','contains'));
-  }
-  g.info=files.length+t(' 个文件，读取 ',' files, read ')+scanned+t(' 份源码，',' sources, ')+links.length+
-    t(' 组静态导入。',' import links. ')+
-    (groups.size>chosen.length||unique.size>links.length||skipped?t('仅显示主要模块，部分文件或关系已略过。','Showing main modules only. Some files or links omitted. '):'')+
-    note+t('「包含」仅表示目录归属。','“Contains” marks structure only.');
-  return g;
+  const found=lookup(stem);
+  if (found!==undefined) return found;
+  if (ref.startsWith('/')) return lookup('src/'+stem) ?? index.classes.get(stem);
 }
 
-// Read the central directory first. No files are extracted to disk. Limit decompressed
-// output while streaming, even when the ZIP entry supplies a misleading size.
+let unfinished;
+async function repository(files,title,{signal,progress},remote=false) {
+  requireValue(files.length,t('没有找到支持的源码文件。','No supported source files found.'));
+  const index={paths:new Map(),stems:new Map(),classes:new Map(),packages:new Map()};
+  const sources=[], missing=new Set();
+  for (const [id,f] of files.entries()) {
+    const path=f.path;
+    requireValue(!index.paths.has(path),t('文件路径重复，请检查内容。','Duplicate paths. Check your files.'));
+    index.paths.set(path,id);
+    if (sourceExt.test(path)) {
+      const stem=path.replace(/\.\w+$/,'');
+      index.stems.set(stem,id);
+      if (/\.(?:java|kt|scala)$/.test(path)) {
+        const name=stem.split(/(?:^|\/)src\/(?:main\/)?(?:java\/|kotlin\/|scala\/)?/).pop();
+        index.classes.set(name,id);
+      }
+      if (/\.go$/.test(path)) {
+        const dir=path.slice(0,path.lastIndexOf('/'));
+        if (!index.packages.has(dir)) index.packages.set(dir,[]);
+        index.packages.get(dir).push(id);
+      }
+    }
+    if (f.read && (sourceExt.test(path) || path==='go.mod')) sources.push(id);
+  }
+  const total=sources.length, links=[];
+  let completed=0, last=-Infinity;
+  const report=(force=false)=>{
+    if (!force && performance.now()-last<90) return;
+    last=performance.now();
+    progress(t('全量分析 · 已读取 ','Full scan · read ')+completed+' / '+total+
+      (missing.size?t(' · 待重试 ',' · pending retry ')+missing.size:''));
+  };
+  const check=()=>requireValue(!signal.aborted,t('分析已取消。','Analysis cancelled.'));
+  async function scan(id) {
+    check();
+    const f=files[id];
+    if (!f.refs) {
+      try {
+        const code=await f.read(signal);
+        check();
+        f.refs=f.path==='go.mod' ? [] : [...imports(f.path,code)];
+        if (f.path==='go.mod') f.module=code.match(/^\s*module\s+([^\s]+)/m)?.[1];
+      } catch (error) {
+        check();
+        if (!remote) throw error;
+        missing.add(id);
+        report();
+        return;
+      }
+    }
+    if (f.module) index.module=f.module;
+    missing.delete(id);
+    completed++;
+    report();
+  }
+  async function run(ids) {
+    let cursor=0, yielded=performance.now();
+    async function worker(){
+      while (cursor<ids.length) {
+        const id=ids[cursor++];
+        await scan(id);
+        if (performance.now()-yielded>35) {
+          yielded=performance.now();
+          await new Promise(resolve=>setTimeout(resolve,0));
+        }
+      }
+    }
+    await Promise.all(Array.from({length:Math.min(remote?8:3,ids.length)},worker));
+  }
+  if (total) report(true);
+  await run(sources);
+  // A second pass only revisits failed reads. Complete requests survive cancellation and manual retry.
+  if (missing.size && missing.size<total) await run([...missing]);
+  check();
+  for (const id of sources) {
+    const f=files[id];
+    const targets=new Set();
+    for (const ref of f.refs||[]) {
+      const target=resolve(f.path,ref,index);
+      if (Array.isArray(target)) { for (const x of target) targets.add(x); }
+      else if (target!==undefined) targets.add(target);
+    }
+    for (const target of targets) if (id!==target) links.push([id,target]);
+  }
+  const repo={paths:files.map(f=>f.path),links,total,missing:[...missing].sort((a,b)=>a-b)};
+  const info=!total?t('目录树只显示结构。','A file tree shows structure only.'):t('箭头从引用文件指向依赖。点击实线或数字，查看对应的文件路径。','Follow arrows from files to dependencies. Click a solid line or count to see the file pairs.');
+  return {repo,title:title||t('仓库结构','Repository'),info};
+}
+
+// Read the central directory separately, then inflate one entry at a time. Large
+// archives never need to be held in memory alongside their decompressed contents.
 async function zipFiles(file,crc32) {
   const bad=t('ZIP 损坏、加密或格式不支持，请解压后选择文件夹。','Invalid, encrypted or unsupported ZIP. Unzip and select the folder.');
   const check=ok=>requireValue(ok,bad);
-  requireValue(file.size<=80*1024*1024,t('ZIP 超过 80 MB，请改选源码子目录。','ZIP exceeds 80 MB. Select a source subfolder.'));
-  const data=new Uint8Array(await file.arrayBuffer()), view=new DataView(data.buffer);
+  const slice=async (offset,length)=>new Uint8Array(await file.slice(offset,offset+length).arrayBuffer());
+  const tail=Math.max(0,file.size-65557);
+  let view=new DataView((await slice(tail,file.size-tail)).buffer);
   const u16=i=>view.getUint16(i,true), u32=i=>view.getUint32(i,true);
-  let at=data.length-22;
-  while (at>=0 && data.length-at<=65557 && (u32(at)!==0x06054b50 || at+22+u16(at+20)!==data.length)) at--;
-  check(at>=0 && data.length-at<=65557 && !u16(at+4) && !u16(at+6));
-  const count=u16(at+10), end=at, list=[];
-  let pos=u32(at+16);
-  check(count<=50000 && pos+u32(at+12)===end);
+  let at=view.byteLength-22;
+  while (at>=0 && (u32(at)!==0x06054b50 || at+22+u16(at+20)!==view.byteLength)) at--;
+  check(at>=0 && !u16(at+4) && !u16(at+6));
+  const count=u16(at+10), end=u32(at+16), length=u32(at+12), list=[];
+  check(count!==65535 && end+length===tail+at && length<=128*1024*1024);
+  const data=await slice(end,length);
+  view=new DataView(data.buffer);
+  let pos=0;
   for (let i=0; i<count; i++) {
-    check(pos+46<=end && u32(pos)===0x02014b50);
-    const flags=u16(pos+8), method=u16(pos+10), crc=u32(pos+16), length=u32(pos+20), size=u32(pos+24);
+    check(pos+46<=data.length && u32(pos)===0x02014b50);
+    const flags=u16(pos+8), method=u16(pos+10), crc=u32(pos+16), compressed=u32(pos+20), size=u32(pos+24);
     const start=u32(pos+42), n=u16(pos+28);
     const path=new TextDecoder().decode(data.subarray(pos+46,pos+46+n));
     const symlink=(u32(pos+38)>>>28)===10;
     pos+=46+n+u16(pos+30)+u16(pos+32);
-    check(pos<=end);
+    check(pos<=data.length);
     if (!eligible(path) || symlink) continue;
-    check(!(flags&1) && (method===0 || method===8) && start+30<=end && u32(start)===0x04034b50);
-    const offset=start+30+u16(start+26)+u16(start+28);
-    check(offset+length<=end);
-    list.push({path,size,async read(){
-      let bytes=data.subarray(offset,offset+length);
+    check(!(flags&1) && (method===0 || method===8) && start+30<=end);
+    list.push({path,size,async read(signal){
+      const header=new DataView((await slice(start,30)).buffer);
+      check(header.getUint32(0,true)===0x04034b50);
+      const offset=start+30+header.getUint16(26,true)+header.getUint16(28,true);
+      check(offset+compressed<=end && (method===8 || compressed===size));
+      requireValue(size<=128*1024*1024,t('ZIP 中单份源码超过 128 MB，请改用本地文件夹。','A source exceeds 128 MB in this ZIP. Choose a folder instead.'));
+      const blob=file.slice(offset,offset+compressed);
+      let bytes;
       if (method===8) {
         let reader;
         try {
-          reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+          reader=blob.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
           bytes=new Uint8Array(size);
           let cursor=0;
           for (;;) {
             const {done,value}=await reader.read();
             if (done) break;
-            check(cursor+value.length<=size);
+            check(!signal.aborted && cursor+value.length<=size);
             bytes.set(value,cursor);
             cursor+=value.length;
           }
           check(cursor===size);
         } catch { throw Error(bad); }
         finally { if (reader) await reader.cancel().catch(()=>{}); }
-      }
+      } else bytes=new Uint8Array(await blob.arrayBuffer());
       check(bytes.length===size && parseInt(crc32(bytes),16)===crc);
       return new TextDecoder().decode(bytes);
     }});
   }
   return list;
 }
-async function build(mode,source,files,crc32,options) {
+
+function stripRoot(files) {
+  const first=files[0]?.path.split('/')[0];
+  if (!first || !files.every(f=>f.path.startsWith(first+'/'))) return '';
+  for (const file of files) file.path=file.path.slice(first.length+1);
+  return first;
+}
+async function build(mode,source,files,crc32,options={}) {
   const raw=source.trim();
+  const settings={signal:new AbortController().signal,progress:()=>{},...options};
   requireValue(raw.length<=16000,t('一次最多 16000 个字符。','Use up to 16,000 characters.'));
   if (mode==='repo' && files?.length) {
+    unfinished=null;
     const zip=files.length===1 && !files[0].webkitRelativePath && /\.zip$/i.test(files[0].name);
     const entries=zip ? await zipFiles(files[0],crc32) :
       Array.from(files,f=>({path:f.webkitRelativePath||f.name,size:f.size,read:()=>f.text()})).filter(f=>eligible(f.path));
-    return repository(entries, zip ? files[0].name.slice(0,-4) : '');
+    const root=stripRoot(entries);
+    return repository(entries,zip?files[0].name.slice(0,-4):root,settings);
   }
   requireValue(raw,t('请填写内容或试用样例。','Enter some text or try the example.'));
   if (window.ArchitectureGitHub.looksLike(raw)) {
-    const repo=await window.ArchitectureGitHub.load(raw,eligible,options);
-    return repository(repo.entries,repo.title,repo.sample);
+    const key=raw.split(/[?#]/,1)[0];
+    if (unfinished?.key!==key) {
+      unfinished=null;
+      const repo=await window.ArchitectureGitHub.load(raw,eligible,settings,directory);
+      unfinished={key,...repo};
+    }
+    const result=await repository(unfinished.entries,unfinished.title,settings,true);
+    if (!result.repo.missing.length) unfinished=null;
+    return result;
   }
-  if (mode==='repo' || (raw.includes('\n') && outline(raw).length>=2 && !/→|->/.test(raw))) return repository(outline(raw),'');
+  unfinished=null;
+  if (mode==='repo' || (raw.includes('\n') && outline(raw).length>=2 && !/→|->/.test(raw))) {
+    const entries=outline(raw);
+    return repository(entries,stripRoot(entries),settings);
+  }
   return mode==='plan' ? plan(raw) : description(raw);
 }
 window.ArchitectureModel={build};

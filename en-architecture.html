@@ -16,8 +16,8 @@
   <meta property="og:description" content="Map an idea, a plan or a code repository. Paste a GitHub URL to get started.">
   <title>Interactive architecture diagram · Little Workshop</title>
   <link rel="stylesheet" href="./tools.css?v=7ee2101b074a">
-  <link rel="stylesheet" href="./architecture.css?v=0043fd3194ce">
-  <script defer src="./architecture-github.js?v=8f7f426ea2cf"></script><script defer src="./architecture-model.js?v=1153ce633635"></script><script defer src="./architecture-view.js?v=d1ce872949f2"></script><script defer src="./architecture.js?v=1ec801152807"></script>
+  <link rel="stylesheet" href="./architecture.css?v=80dfa1031eb7">
+  <script defer src="./architecture-github.js?v=5f4f41eb3742"></script><script defer src="./architecture-model.js?v=1d88dc53402e"></script><script defer src="./architecture-view.js?v=5469bd0e96f5"></script><script defer src="./architecture.js?v=993b9ac4d59c"></script>
   <script defer src="./tools.js"></script>
   <link rel="canonical" href="https://ryanwxz178.github.io/en-architecture.html">
   <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/architecture.html">
@@ -54,7 +54,7 @@
           <div id="preview"></div>
         </section>
       </form>
-      <section class="guide"><details class="manual"><summary><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6Q8 3 3 5v14q5-2 9 1 4-3 9-1V5q-5-2-9 1v14"/></svg>How to use<svg class="icon caret" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><div class="manual-body"><h2>How to use</h2><ol><li>Describe an idea, list plan steps, paste a public GitHub URL or select a local folder or ZIP.</li><li>Generate the diagram and choose a node. Trace the full path upstream or downstream.</li><li>Rename, connect or undo. Save HTML to keep interactions or insert a PNG or SVG into your document.</li></ol><h2>Worked example</h2><p>Try “Web and Mobile call Orders. Orders checks Redis, writes to PostgreSQL and notifies Dispatch.” Select Orders, then trace its upstream clients and downstream services.</p><h2>How it works</h2><p>The browser reads verbs, punctuation and arrows. For a single topic it proposes features, and for a plan it follows the steps. Repository maps use file paths and resolvable static imports. No repository code is executed and no cloud model is called.</p><h2>Before you start</h2><p>Use up to 16,000 characters, 36 nodes and 72 links. ZIP files are limited to 80 MB. Large projects show up to 24 main modules and 48 import links. Check names and relative paths before sharing.</p></div></details><details class="manual"><summary><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.55 2.55 0 1 1 4.4 1.9Q12 12 12 13.5M12 16.5h.01"/></svg><h2>Questions</h2><svg class="icon caret" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><dl><dt>How do I specify branches?</dt><dd>Use one path per line, such as “Web → Orders” and “Orders --checks--&gt; Stock”. Identical names merge.</dd><dt>Can I paste a GitHub URL?</dt><dd>Yes. Paste a public repository or branch folder URL and click Generate diagram. Your browser reads the tree directly from GitHub and samples up to 32 files (3 MB), starting with entry points. For private repositories, choose a local folder.</dd><dt>Which links come from code?</dt><dd>Imports come from relative JS and TS paths and some local Python imports. Each file is limited to 256 KB. Local scans read up to 800 files or 12 MB. Verify dynamic paths, aliases and runtime order separately.</dd><dt>Can I edit offline?</dt><dd>The HTML includes the graph, names, paths and viewer, without the original source code. Open it, edit and save again.</dd></dl></details><h2>Related tools</h2><ul class="related"><li><a class="card" href="./en-context-pack.html" data-kind="14" data-search="ai context packer combine code and documents, budget the text and mark truncated files. bundle files within a text limit ai context pack markdown code files context pack" data-new><span class="card-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 7 9-5 9 5-9 5ZM3 12l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="card-text"><strong>AI context packer</strong><small>Organise project files</small></span><span class="go" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a></li><li><a class="card" href="./en-ai-mask.html" data-kind="14" data-search="mask private text replace emails, phone numbers and custom terms with consistent aliases. replace emails, phone numbers and custom terms privacy mask redact ai pii email tokens local ai mask" data-new><span class="card-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h6M7 16h9"/><path stroke-width="3" d="M7 12h11"/></svg></span><span class="card-text"><strong>Mask private text</strong><small>Check sensitive text before sharing</small></span><span class="go" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a></li></ul></section>
+      <section class="guide"><details class="manual"><summary><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6Q8 3 3 5v14q5-2 9 1 4-3 9-1V5q-5-2-9 1v14"/></svg>How to use<svg class="icon caret" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><div class="manual-body"><h2>How to use</h2><ol><li>Describe an idea, list plan steps, paste a public GitHub URL or select a local folder or ZIP.</li><li>Click Generate diagram. Open folders one level at a time or find a path. Select a solid arrow or its count to see the file pairs.</li><li>Select a file to inspect outgoing and incoming links. Save HTML for all levels offline, or PNG and SVG for the current page.</li></ol><h2>Worked example</h2><p>Try “Web and Mobile call Orders. Orders checks Redis, writes to PostgreSQL and notifies Dispatch.” Select Orders, then trace its upstream clients and downstream services.</p><h2>How it works</h2><p>The browser reads verbs, punctuation and arrows. For a single topic it proposes features, and for a plan it follows the steps. Repository maps use file paths and resolvable static imports. No repository code is executed and no cloud model is called.</p><h2>Before you start</h2><p>Text diagrams allow 16,000 characters, 36 nodes and 72 links. Repositories scan all supported sources, with larger folders paged on the canvas. Check the read count, unread paths and filenames before sharing.</p></div></details><details class="manual"><summary><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.55 2.55 0 1 1 4.4 1.9Q12 12 12 13.5M12 16.5h.01"/></svg><h2>Questions</h2><svg class="icon caret" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><dl><dt>How do I specify branches?</dt><dd>Use one path per line, such as “Web → Orders” and “Orders --checks--&gt; Stock”. Identical names merge.</dd><dt>Are large repositories sampled?</dt><dd>The browser reads every supported source in the selected repository or directory, excluding hidden folders, vendored dependencies, build output and minified scripts. Large scans can use significant data. Retry unread GitHub files or resubmit the same link to resume after cancelling. Choose a local folder for private projects.</dd><dt>What can I see inside a module?</dt><dd>The canvas shows 16 entries per page. The dependency list covers the entire module, including internal, outgoing and incoming links across pages. Follow any path. Each file pair counts once.</dd><dt>Which links come from code?</dt><dd>Solid arrows indicate resolved static references, including relative JS and TS imports, some local Python imports and C header paths. Dashed arrows show containment. Verify dynamic loading, aliases and runtime calls separately.</dd><dt>Can I edit offline?</dt><dd>The HTML contains the tree, dependencies, paths and edits for each page, without original source code. Reopen it to keep exploring and editing.</dd></dl></details><h2>Related tools</h2><ul class="related"><li><a class="card" href="./en-context-pack.html" data-kind="14" data-search="ai context packer combine code and documents, budget the text and mark truncated files. bundle files within a text limit ai context pack markdown code files context pack" data-new><span class="card-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 7 9-5 9 5-9 5ZM3 12l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="card-text"><strong>AI context packer</strong><small>Organise project files</small></span><span class="go" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a></li><li><a class="card" href="./en-ai-mask.html" data-kind="14" data-search="mask private text replace emails, phone numbers and custom terms with consistent aliases. replace emails, phone numbers and custom terms privacy mask redact ai pii email tokens local ai mask" data-new><span class="card-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h6M7 16h9"/><path stroke-width="3" d="M7 12h11"/></svg></span><span class="card-text"><strong>Mask private text</strong><small>Check sensitive text before sharing</small></span><span class="go" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a></li></ul></section>
     </main></div>
 <template id="mapStyles">
 .map-page { margin: 0; background: #f6f7f5; color: #233332; font: 15px/1.55 system-ui, sans-serif }
@@ -142,6 +142,77 @@ body:has(.map-expanded) { overflow: hidden }
 @media (forced-colors: active) {
   .map-view select:not([multiple]) { appearance: auto; background-image: none; padding-inline: 10px }
 }
+
+/* Repository navigation and evidence are included in the downloaded viewer. */
+.map-page [hidden], .map-view [hidden] { display: none !important }
+.map-coverage, .map-repo-nav, .map-crumbs, .map-pagination, .map-link-tabs {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px
+}
+.map-coverage { margin: 12px 0; color: var(--mv-dim); font-size: 13px; font-variant-numeric: tabular-nums }
+.map-coverage strong { color: var(--mv-ink) }
+.map-coverage strong::before { color: #128677; content: &#x27;✓&#x27;; margin-right: 5px }
+.map-coverage.incomplete strong { color: var(--bad,#b43218) }
+.map-coverage.incomplete strong::before { content: &#x27;!&#x27;; color: inherit }
+.map-missing { min-width: 0; max-width: 100%; cursor: pointer }
+.map-missing p { white-space: pre-wrap; max-height: 160px; overflow: auto }
+.map-view .map-retry { color: var(--mv-hot) }
+.map-repo-nav { margin-bottom: 12px; scroll-margin-top: 80px; justify-content: space-between }
+.map-crumbs { margin-right: auto; gap: 2px 5px; color: var(--mv-dim); min-width: 0 }
+.map-crumbs button, .map-link-tabs button { border: none; color: var(--mv-hot); padding-inline: 5px; overflow-wrap: anywhere; min-height: 32px }
+.map-crumbs .map-up { margin-right: 6px; padding-inline: 9px; border: 1px solid var(--mv-line); color: var(--mv-ink) }
+.map-crumbs [aria-current] { font-weight: 650; color: var(--mv-ink) }
+.map-view .map-repo-nav input.map-search { cursor: text; width: 220px; max-width: 100%; padding: 8px 12px }
+.map-hits { padding: 10px; border: 1px solid var(--mv-line); border-radius: 12px; margin-bottom: 12px; min-width: 0 }
+.map-hits strong { font-size: 13px; padding-inline: 8px }
+.map-repo-body { display: grid; grid-template-columns: minmax(158px,21%) minmax(0,1fr); gap: 14px }
+.map-sidebar, .map-diagram, .map-pair, .map-links { min-width: 0 }
+.map-sidebar { border: 1px solid var(--mv-line); border-radius: 12px; padding: 5px; align-self: start }
+.map-folder-title { padding: 9px 7px; font-size: 13px; font-weight: 600; color: var(--mv-dim) }
+.map-modules { overflow: auto; max-height: min(51vh,520px); scrollbar-width: thin }
+.map-view .map-item { display: flex; min-width: 0; width: 100%; gap: 7px; align-items: center; border: 0; padding: 7px; text-align: left; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere }
+.map-item span { min-width: 0; white-space: normal }
+.map-item small { margin-left: auto; font-size: 12px; white-space: nowrap; color: var(--mv-dim); font-variant-numeric: tabular-nums }
+.map-item::before { content: &#x27;&#x27;; width: 9px; height: 12px; border: 1.4px solid #287c83; border-radius: 2px; flex: none; box-sizing: border-box }
+.map-item.is-folder::before { width: 13px; height: 10px; color: #966415; border-color: currentColor; box-shadow: -2px -4px 0 -2px currentColor; background: #fdf0d5 }
+.map-view .map-item:is(:hover,[aria-pressed=true]), .map-link-tabs button[aria-pressed=true] { background: var(--tint,#f0f6f4); color: var(--mv-hot) }
+.map-item:focus-visible { outline-offset: -2px }
+.map-pagination { justify-content: center; font-size: 13px; padding-block: 5px }
+.map-pagination button { font-size: 19px; min-width: 34px; line-height: 1.1 }
+.map-view .map-see-links { font-size: 13px; color: var(--mv-hot) }
+.map-links { scroll-margin-top: 82px; border-block: 1px solid var(--mv-line); padding: 12px 0; margin-block: 12px }
+.map-links strong { overflow-wrap: anywhere; font-size: 14px }
+.map-link-tabs { gap: 6px; margin: 8px 0 5px }
+.map-link-tabs button { font-size: 13px; color: var(--mv-dim); padding-inline: 9px }
+.map-link-tabs button[aria-pressed=true] { font-weight: 650 }
+.map-pairs &gt; p { font-size: 13px; color: var(--mv-dim); padding: 10px 5px }
+.map-pair { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 10px; align-items: center }
+.map-pair + .map-pair { border-top: 1px solid var(--mv-line) }
+.map-pair &gt; span { color: var(--mv-dim) }
+.map-pair .map-item { font-family: ui-monospace,monospace; font-size: 12.5px }
+.map-diagram { container-type: inline-size }
+@container (max-width:760px) {
+  .map-repo-body { grid-template-columns: minmax(0,1fr); gap: 10px }
+  .map-modules { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); max-height: 124px }
+  .map-folder-title { padding-block: 4px }
+  .map-view .map-repo-nav input.map-search { flex: 1 1 190px; font-size: 16px; width: 100% }
+  .map-coverage { gap: 3px 9px }
+  .map-crumbs button { padding-inline: 2px; font-size: 13px }
+  .map-pair { gap: 4px }
+  .map-pair .map-item { padding: 7px 3px }
+  .map-pair .map-item::before { display: none }
+}
+@container (max-width:440px) {
+  .map-modules .map-item { padding: 6px 5px; gap: 5px }
+  .map-modules .map-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .map-link-tabs button { padding-inline: 6px; font-size: 12px }
+  .map-repo-nav { gap: 8px }
+  .map-crumbs { width: 100% }
+  .map-view .map-repo-nav input.map-search { flex-basis: 128px; min-width: 110px }
+  .map-view .map-see-links { padding-inline: 6px; font-size: 12px }
+}
+
+.map-stage g[data-edge][role=button]:is(:hover,:focus-visible) path { stroke: var(--mv-hot); stroke-width: 3 }
+.map-stage g[data-edge][role=button]:is(:hover,:focus-visible) text { fill: var(--mv-hot) }
 </template>
 <footer><div class="wrap foot">
   <p><span class="mark" aria-hidden="true"><i></i></span><strong>Little Workshop</strong><span class="legal">© 2026</span></p>

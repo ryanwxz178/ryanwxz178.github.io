@@ -21,7 +21,7 @@ window.ArchitectureTool = ({$,tr:t,crc32,message,complete}) => {
   const linked=()=>!source.hidden && github.looksLike(source.value);
   const helpText=()=>{
     hint.textContent=linked()
-      ? t('生成时只向 GitHub 请求公开目录和源码。','Generate to read the public tree and sources from GitHub.')
+      ? t('将读取 GitHub 上所有支持的源码。大仓库耗时、流量较多，可随时取消。','Reads all supported sources from GitHub. Large scans use more time and data. Cancel anytime.')
       : source.hidden ? t('本地文件只在浏览器里处理。','Local files stay in this browser.') : modes[mode][2];
   };
   let mode='idea', selection=[], dispose, busy=false, drafts={idea:modes.idea[1],plan:'',repo:''};
@@ -32,6 +32,8 @@ window.ArchitectureTool = ({$,tr:t,crc32,message,complete}) => {
   source.maxLength=16000;
   const dirty=()=>{
     helpText();
+    const retry=$('.map-retry');
+    if (retry) retry.hidden=!linked() || retry.forInput!==source.value;
     $('#notice').hidden=true;
     if (!$('#result').hidden) {
       $('#summary').textContent=t('上次生成的图 · 输入已变更','Previous diagram · input changed');
@@ -111,12 +113,18 @@ window.ArchitectureTool = ({$,tr:t,crc32,message,complete}) => {
   async function generate(example=false) {
     if (busy) return;
     busy=inputs.disabled=demo.disabled=true;
+    const retryButton=$('.map-retry');
+    if (retryButton) retryButton.disabled=true;
     const controller=new AbortController();
     const cancel=button(t('取消','Cancel'),()=>controller.abort());
     cancel.className='map-cancel';
+    const progressText=el('span');
     function progress(text) {
-      message(text);
-      $('#notice').append(cancel);
+      if (!cancel.isConnected) {
+        message('');
+        $('#notice').append(progressText,cancel);
+      }
+      progressText.textContent=text;
     }
     message(t('正在本机整理关系…','Mapping locally…'));
     try {
@@ -130,6 +138,12 @@ window.ArchitectureTool = ({$,tr:t,crc32,message,complete}) => {
       try { next=window.ArchitectureView(host,data,en,$('#mapStyles').content.textContent,save); }
       catch (error) { host.remove(); result.hidden=!old; throw error; }
       dispose?.(); old?.remove(); dispose=next;
+      if (data.repo?.missing.length && linked()) {
+        const retry=button(t('重试未读文件','Retry unread files'),()=>generate());
+        retry.className='map-retry';
+        host.querySelector('.map-coverage').append(retry);
+        retry.forInput=source.value;
+      }
       result.classList.remove('map-stale');
       $('#summary').textContent=(example?t('示例 · ','Example · '):'')+data.title;
       $('#notice').hidden=true;
@@ -139,7 +153,11 @@ window.ArchitectureTool = ({$,tr:t,crc32,message,complete}) => {
       }
     } catch (error) {
       message(error.message || t('无法解析，请检查输入。','Could not parse the input.'),!controller.signal.aborted);
-    } finally { cancel.remove(); busy=inputs.disabled=demo.disabled=false; }
+    } finally {
+      cancel.remove();
+      if (retryButton) retryButton.disabled=false;
+      busy=inputs.disabled=demo.disabled=false;
+    }
   }
   form.onsubmit=event=>{ event.preventDefault(); generate(); };
   demo.onclick=()=>{

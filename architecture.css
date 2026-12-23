@@ -126,3 +126,74 @@ body:has(.map-expanded) { overflow: hidden }
 @media (forced-colors: active) {
   .map-view select:not([multiple]) { appearance: auto; background-image: none; padding-inline: 10px }
 }
+
+/* Repository navigation and evidence are included in the downloaded viewer. */
+.map-page [hidden], .map-view [hidden] { display: none !important }
+.map-coverage, .map-repo-nav, .map-crumbs, .map-pagination, .map-link-tabs {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px
+}
+.map-coverage { margin: 12px 0; color: var(--mv-dim); font-size: 13px; font-variant-numeric: tabular-nums }
+.map-coverage strong { color: var(--mv-ink) }
+.map-coverage strong::before { color: #128677; content: '✓'; margin-right: 5px }
+.map-coverage.incomplete strong { color: var(--bad,#b43218) }
+.map-coverage.incomplete strong::before { content: '!'; color: inherit }
+.map-missing { min-width: 0; max-width: 100%; cursor: pointer }
+.map-missing p { white-space: pre-wrap; max-height: 160px; overflow: auto }
+.map-view .map-retry { color: var(--mv-hot) }
+.map-repo-nav { margin-bottom: 12px; scroll-margin-top: 80px; justify-content: space-between }
+.map-crumbs { margin-right: auto; gap: 2px 5px; color: var(--mv-dim); min-width: 0 }
+.map-crumbs button, .map-link-tabs button { border: none; color: var(--mv-hot); padding-inline: 5px; overflow-wrap: anywhere; min-height: 32px }
+.map-crumbs .map-up { margin-right: 6px; padding-inline: 9px; border: 1px solid var(--mv-line); color: var(--mv-ink) }
+.map-crumbs [aria-current] { font-weight: 650; color: var(--mv-ink) }
+.map-view .map-repo-nav input.map-search { cursor: text; width: 220px; max-width: 100%; padding: 8px 12px }
+.map-hits { padding: 10px; border: 1px solid var(--mv-line); border-radius: 12px; margin-bottom: 12px; min-width: 0 }
+.map-hits strong { font-size: 13px; padding-inline: 8px }
+.map-repo-body { display: grid; grid-template-columns: minmax(158px,21%) minmax(0,1fr); gap: 14px }
+.map-sidebar, .map-diagram, .map-pair, .map-links { min-width: 0 }
+.map-sidebar { border: 1px solid var(--mv-line); border-radius: 12px; padding: 5px; align-self: start }
+.map-folder-title { padding: 9px 7px; font-size: 13px; font-weight: 600; color: var(--mv-dim) }
+.map-modules { overflow: auto; max-height: min(51vh,520px); scrollbar-width: thin }
+.map-view .map-item { display: flex; min-width: 0; width: 100%; gap: 7px; align-items: center; border: 0; padding: 7px; text-align: left; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere }
+.map-item span { min-width: 0; white-space: normal }
+.map-item small { margin-left: auto; font-size: 12px; white-space: nowrap; color: var(--mv-dim); font-variant-numeric: tabular-nums }
+.map-item::before { content: ''; width: 9px; height: 12px; border: 1.4px solid #287c83; border-radius: 2px; flex: none; box-sizing: border-box }
+.map-item.is-folder::before { width: 13px; height: 10px; color: #966415; border-color: currentColor; box-shadow: -2px -4px 0 -2px currentColor; background: #fdf0d5 }
+.map-view .map-item:is(:hover,[aria-pressed=true]), .map-link-tabs button[aria-pressed=true] { background: var(--tint,#f0f6f4); color: var(--mv-hot) }
+.map-item:focus-visible { outline-offset: -2px }
+.map-pagination { justify-content: center; font-size: 13px; padding-block: 5px }
+.map-pagination button { font-size: 19px; min-width: 34px; line-height: 1.1 }
+.map-view .map-see-links { font-size: 13px; color: var(--mv-hot) }
+.map-links { scroll-margin-top: 82px; border-block: 1px solid var(--mv-line); padding: 12px 0; margin-block: 12px }
+.map-links strong { overflow-wrap: anywhere; font-size: 14px }
+.map-link-tabs { gap: 6px; margin: 8px 0 5px }
+.map-link-tabs button { font-size: 13px; color: var(--mv-dim); padding-inline: 9px }
+.map-link-tabs button[aria-pressed=true] { font-weight: 650 }
+.map-pairs > p { font-size: 13px; color: var(--mv-dim); padding: 10px 5px }
+.map-pair { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 10px; align-items: center }
+.map-pair + .map-pair { border-top: 1px solid var(--mv-line) }
+.map-pair > span { color: var(--mv-dim) }
+.map-pair .map-item { font-family: ui-monospace,monospace; font-size: 12.5px }
+.map-diagram { container-type: inline-size }
+@container (max-width:760px) {
+  .map-repo-body { grid-template-columns: minmax(0,1fr); gap: 10px }
+  .map-modules { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); max-height: 124px }
+  .map-folder-title { padding-block: 4px }
+  .map-view .map-repo-nav input.map-search { flex: 1 1 190px; font-size: 16px; width: 100% }
+  .map-coverage { gap: 3px 9px }
+  .map-crumbs button { padding-inline: 2px; font-size: 13px }
+  .map-pair { gap: 4px }
+  .map-pair .map-item { padding: 7px 3px }
+  .map-pair .map-item::before { display: none }
+}
+@container (max-width:440px) {
+  .map-modules .map-item { padding: 6px 5px; gap: 5px }
+  .map-modules .map-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .map-link-tabs button { padding-inline: 6px; font-size: 12px }
+  .map-repo-nav { gap: 8px }
+  .map-crumbs { width: 100% }
+  .map-view .map-repo-nav input.map-search { flex-basis: 128px; min-width: 110px }
+  .map-view .map-see-links { padding-inline: 6px; font-size: 12px }
+}
+
+.map-stage g[data-edge][role=button]:is(:hover,:focus-visible) path { stroke: var(--mv-hot); stroke-width: 3 }
+.map-stage g[data-edge][role=button]:is(:hover,:focus-visible) text { fill: var(--mv-hot) }
