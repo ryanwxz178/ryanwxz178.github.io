@@ -16,8 +16,8 @@
   <meta property="og:description" content="Drop matching fruit together and grow a watermelon. Keep playing for points after your first harvest.">
   <title>Melon Grove · Little Workshop</title>
   <link rel="stylesheet" href="./tools.css?v=7ee2101b074a">
-  <link rel="stylesheet" href="./arcade.css?v=627ec979f87b">
-  <script defer src="./arcade.js?v=e6c5edfbd0a5"></script><script defer src="./arcade-daxigua.js?v=86823b8082ac"></script>
+  <link rel="stylesheet" href="./arcade.css?v=b64d7d8c67a0">
+  <script defer src="./arcade.js?v=c94d65e46c88"></script><script defer src="./arcade-daxigua.js?v=a0cfa8646798"></script>
   <script defer src="./tools.js"></script>
   <link rel="canonical" href="https://ryanwxz178.github.io/en-daxigua.html">
   <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/daxigua.html">
@@ -47,13 +47,16 @@
             <button id="wide" aria-pressed="false" title="Expand view" aria-label="Expand view">⛶</button>
           </div>
         </div>
-        <dl class="meters"><div><dt>Score</dt><dd>–</dd></div><div><dt>Largest</dt><dd>–</dd></div><div><dt>Chain</dt><dd>–</dd></div></dl>
+        <div class="course-switch" role="group" aria-label="Modes" data-labels="Score,Best,Drops">
+            <button data-course="classic" aria-pressed="true">Classic</button>
+            <button data-course="challenge" aria-pressed="false">Orbit</button>
+            <button data-course="daily" aria-pressed="false">Daily</button></div><dl class="meters"><div><dt>Score</dt><dd>–</dd></div><div><dt>Largest</dt><dd>–</dd></div><div><dt>Chain</dt><dd>–</dd></div></dl>
         <div class="stage">
           <canvas width="960" height="540" id="screen" tabindex="0" aria-label="Melon Grove" aria-describedby="game-help"></canvas>
           <span id="game-msg" role="status" hidden></span>
           <div id="curtain">
             <div id="outcome" role="status" hidden><strong></strong><span></span></div>
-            <div class="curtain-actions">
+            <span id="course-brief" hidden>Release to drop. A direct match refunds a drop. Orders break locks.</span><div class="curtain-actions">
               <button id="start" class="primary">Start game</button>
               <button id="continue-play" class="ghost" hidden>Free play</button>
             </div>
@@ -63,11 +66,16 @@
         <p class="wide-guide"><span>Drop matching fruit together and grow a watermelon. Keep playing for points after your first harvest.</span><br>Drag to aim and release to drop. Or use left, right and Space. V swaps with the next fruit. Down shakes the basket. You can also tap the signs on screen.</p>
       </section>
       <aside class="guide-game" id="game-help">
-        <h2>Your goal</h2><p id="normal-goal">Drop matching fruit together and grow a watermelon. Keep playing for points after your first harvest.</p>
+        <div class="classic-help"><h2>Your goal</h2><p id="normal-goal">Drop matching fruit together and grow a watermelon. Keep playing for points after your first harvest.</p>
         <h2>How to play</h2><p>Drag to aim and release to drop. Or use left, right and Space. V swaps with the next fruit. Down shakes the basket. You can also tap the signs on screen.</p>
-        <p class="game-tip">Swap once per drop. Six merges charge a shake. Two seconds above the red line ends the round.</p>
-        <p>Press P to pause. Leaving or reloading resets progress.</p>
-        <h2>Play next</h2><a href="./en-yulegeyu.html">Tidepool Triples<span aria-hidden="true">↗</span></a><a href="./en-gomoku.html">Bamboo Five<span aria-hidden="true">↗</span></a>
+        <p class="game-tip">Swap once per drop. Six merges charge a shake. Two seconds above the red line ends the round.</p></div><div class="course-help" hidden>
+          <h2 id="course-name">Orbit</h2>
+          <p id="course-goal" data-tour="Start with 56 drops. Bounce off stars and fill orders to break locks on your way to a melon." data-daily="Start with two spinning stars. Grow a melon in 50 drops plus bonuses."></p>
+          <h2>Rules</h2><p id="course-rules">Drag, then release. Matching fruit merge. A green ring predicts a direct match, which refunds a drop. Each order earns six drops. The first two break locks.</p><p class="game-tip">Arrows aim, Space drops, V swaps. After six merges, ↓ shakes the basket and hides stars for four drops. Two seconds over the line ends play. Fill all three orders and grow a melon for three stars.</p>
+          <p id="daily-note">A new round after midnight in Beijing starts the next puzzle. Retries on the same day begin alike.</p>
+        </div>
+        <p>P pauses. Switching modes keeps your round. Leaving or reloading resets it.</p>
+        <h2>Original project</h2><a class="game-source" href="https://github.com/liyupi/daxigua" target="_blank" rel="noopener noreferrer external" referrerpolicy="no-referrer"><span>DaXiGua</span><small>GitHub <span aria-hidden="true">↗</span></small></a><h2>Play next</h2><a href="./en-yulegeyu.html">Tidepool Triples<span aria-hidden="true">↗</span></a><a href="./en-gomoku.html">Bamboo Five<span aria-hidden="true">↗</span></a>
       </aside>
     </div>
     <noscript>Enable JavaScript to play.</noscript>

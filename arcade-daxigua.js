@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 Arcade.add('daxigua',p=>{
-  const {c,at,box,line,dot,ring,text,tr,tau,clamp}=p;
+  const {c,at,box,line,poly,dot,ring,text,tr,tau,clamp}=p;
   const {abs,min,max,sin,cos,sqrt}=Math;
   const rad=[16,21,27,34,42,50,59,70,84],last=rad.length-1;
   const names=tr('蓝莓 樱桃 柠檬 奇异果 蜜橘 紫李 蜜桃 菠萝 西瓜',
@@ -14,7 +14,18 @@ Arcade.add('daxigua',p=>{
   ];
   const L=232,R=728,F=502,limit=119;
   const portrait={x:205,y:-94,w:550,h:715};
-  const rng=p.seed(5683+p.round*541);
+  const daily=p.course==='daily', orbit=daily||p.course==='challenge';
+  const seed=daily?7421+Math.imul(p.day,236123):5683+p.round*541;
+  // Card draws never depend on the number of physics contacts or particle effects.
+  const rng=p.seed(seed), drawRng=orbit?p.seed(seed+3191):rng;
+  const phase=orbit?rng()*tau:0;
+  const orders=orbit?[3+Math.floor(rng()*2),5+Math.floor(rng()*2),5+Math.floor(rng()*3)]:[];
+  if(orbit&&orders[1]===orders[2])orders[2]=6-(orders[1]-5);
+  const budget=daily?50:56;
+  let accurate=0;
+  let drops=budget,spent=0,fulfilled=0,safe=0,sleep=0,settle=0,flash=0;
+  let orbitStart=daily||p.cover?0:Infinity;
+  const locks=[{x:379,y:F-40,r:40},{x:578,y:F-45,r:45}];
   // Each sprite is rasterised just once. Rotations use the angular speed from contacts.
   const sprites=palette.map(([light,mid,dark],k)=>{
     const paper=document.createElement('canvas');paper.width=paper.height=264;
@@ -73,7 +84,86 @@ Arcade.add('daxigua',p=>{
   function fruit(k,x,y,r,a=0){
     at(x,y,a,r*.01,()=>c.drawImage(sprites[k],-132,-146));
   }
-  const backdrop=p.layer(q=>{
+  function dusk({box,dot,line,poly,at,shade,ring,glow,c}){
+    const rnd=p.seed(6321);
+    box(0,0,960,540,shade(0,435,'#152046','#513b7a','#ca5f7d','#ffb66b'));
+    box(0,396,960,144,'#16304a');
+    glow(866,89,145,'#f8c77c88');
+    dot(866,89,36,'#ffebaa');dot(880,78,32,'#533665');
+    for(let i=0;i<172;i++){
+      const x=rnd()*960,y=rnd()*300;
+      dot(x,y,rnd()+.4,'#ffedc8c9');
+      if(i%8===0){
+        const w=2+rnd()*3;
+        poly('#f7e5abcc',x,y-w*1.6,x+w*.23,y-.28*w,x+w,y,x+.2*w,y+.3*w,x,y+w*1.6,x-w*.2,y+w*.3,x-w,y,x-w*.2,y-.3*w);
+      }
+    }
+    for(let i=0;i<18;i++){
+      const x=rnd()*960,y=197+rnd()*143;
+      for(let j=0;j<6;j++)dot(x+rnd()*64,y-rnd()*9,rnd()*78,'#ffd69816',4+rnd()*5);
+    }
+    for(let j=0;j<3;j++){
+      const y=345+j*46;
+      for(let i=0;i<13;i++){
+        const x=i*86,h=54+rnd()*87;
+        poly(['#743c67','#493962','#293257'][j],x-140,y+70,x+9,y-h,x+75,y-40,x+94,y-59,x+186,y+68);
+        if(!j)poly('#e7a09696',x+9,y-h,x+25,y-h+25,x+13,y-h+17,x+2,y-h+31,x+6,y-h+16,x-19,y-h+33);
+      }
+      for(let i=0;i<68;i++)dot(rnd()*960,y+rnd()*24,14+rnd()*51,['#7a4166','#393050','#152c4c'][j],7+rnd()*12);
+    }
+    for(let i=0;i<38;i++){
+      const x=i*28+17,y=480+rnd()*60;
+      line('#141e3d',5,x,y,x+4,y-70);
+      for(let j=0;j<14;j++){
+        const u=x+rnd()*54-27,v=y-50-rnd()*49;
+        dot(u,v,15+rnd()*13,j<7?'#192647':'#11404e');
+        if(j%5===0){glow(u,v,18,'#ff936349');dot(u,v,3.5,'#ffae65');}
+      }
+    }
+    // A garland of brass orchard lights framing a luminous glass basket.
+    for(const side of [-1,1]){
+      const X=x=>480+(480-x)*side;
+      c.beginPath();c.moveTo(X(0),38);c.quadraticCurveTo(X(138),116,X(238),-12);
+      c.strokeStyle='#171f3c';c.lineWidth=3;c.stroke();
+      for(let j=0;j<9;j++){
+        const t=j/9,x=X(276*t-38*t*t),y=38*(1-t)**2+232*t*(1-t)-12*t*t;
+        line('#111c36',2,x,y,x,y+12);glow(x,y+14,21,'#ffca6a91');
+        dot(x,y+14,4.8,'#ffda70',7);dot(x-1,y+12,2.3,'#fffbc6');
+      }
+      for(let i=0;i<26;i++){
+        const x=X(i*9),y=4+13*sin(i*.23);
+        at(x,y,side*(.27+rnd()*1.84),1,()=>{
+          const l=13+rnd()*27;
+          poly(i%3?'#133454':'#226166',0,-10,-9,7,0,l,9,10);
+          line('#48b49772',1,0,-5,0,l*.79);
+        });
+      }
+      for(let i=0;i<53;i++){
+        const x=X(rnd()*213),y=546-rnd()*37;
+        at(x,y,rnd()*2.4-1.2,1,()=>{
+          dot(0,0,10+rnd()*9,i%3?'#131d39':'#24706a',36);
+          line('#35997f85',2,0,8,0,-31);
+        });
+      }
+    }
+    box(L-13,83,R-L+26,F-52,'#141637a9',24);
+    box(L-9,80,R-L+18,F-65,shade(80,F,'#c4ffed','#43b4bd','#3c89a2'),20);
+    box(L,86,R-L,F-82,shade(86,F,'#1f2d56','#20456c','#255d7c','#318988'),14);
+    glow(475,481,290,'#5affce42');
+    for(let i=0;i<8;i++){
+      const x=222+i*93;
+      if(x+100<=R)poly('#b5fffa0a',x,86,x+34,86,Math.max(x-117,L),F,L,F);
+    }
+    for(let i=0;i<89;i++){
+      const x=L+13+rnd()*466,y=134+rnd()*359;
+      if(i%8===0)ring(x,y,2+rnd()*6,'#91e7f830',1);else dot(x,y,.7+rnd(),'#c0ffff64');
+    }
+    for(const x of [L-2,R+2])box(x-2,92,4,392,'#e2fffb97',2);
+    box(L-17,F,R-L+34,18,'#a6593d',8);box(L-17,F-1,R-L+34,10,'#ffc569',6);
+    box(L-10,F-1,R-L+20,4,'#fff5cf',3);
+    box(L-13,78,R-L+26,7,'#befff7',4);
+  }
+  const backdrop=p.layer(orbit?dusk:q=>{
     const {box,dot,line,poly,at,text,shade,ring}=q;
     const sprout=p.seed(829);
     box(0,0,960,540,shade(0,440,'#4bbeca','#abebdd','#fff1b7'));
@@ -132,12 +222,12 @@ Arcade.add('daxigua',p=>{
     box(L-3,82,8,413,'#ffffff8a',4);box(R-3,82,6,413,'#ffffff8a',4);
   });
 
-  const pieces=[],bubbles=[],deck=[1,0,2,2,3,1,0,3];
+  const pieces=[],bubbles=[],deck=orbit?[]:[1,0,2,2,3,1,0,3];
   function drawCard(){
     if(!deck.length){
       deck.push(0,0,1,1,2,2,3,3);
       for(let i=deck.length-1;i>0;i--){
-        const j=Math.floor(rng()*(i+1));
+        const j=Math.floor(drawRng()*(i+1));
         [deck[i],deck[j]]=[deck[j],deck[i]];
       }
     }
@@ -151,17 +241,36 @@ Arcade.add('daxigua',p=>{
     pieces.push(f);
     return f;
   }
-  // A first matching pair to discover, plus room to experiment at either side.
-  for(const [k,x] of [[3,306],[0,392],[1,480],[2,580],[1,667]])body(k,x,F-rad[k]);
+  const initial=orbit?[[3,286],[0,445],[1,499],[2,670]]:[[3,306],[0,392],[1,480],[2,580],[1,667]];
+  for(const [k,x] of initial)body(k,x,F-rad[k]);
+  function order(k){
+    if(k!==orders[fulfilled])return;
+    const lock=locks[fulfilled++];
+    drops+=6;flash=1.4;settle=0;
+    if(lock){
+      p.burst(lock.x,lock.y,'#a0ffe6',27,207,350);
+      p.burst(lock.x,lock.y,'#ffdc6b',21,132,127);
+    }
+    if(!Number.isFinite(orbitStart))orbitStart=p.time;
+    p.note(1046.5,.48);
+  }
   function merge(a,b){
     const k=a.k+1;
     const x=(a.x+b.x)*.5,y=(a.y+b.y)*.5;
     a.gone=b.gone=true;
+    if(orbit&&(a.clean||b.clean)){
+      // The incoming fruit must match on its very first contact with the pile.
+      // Chains and basket shakes must never mint a second drop for that shot.
+      accurate++;drops++;settle=0;
+      bubbles.push({x:clamp(x,315,645),y:y-38,life:1.04,s:tr('精准 +1 投','Clean +1')});
+      p.note(783.99,.37);
+    }
     if(k<=last){
       const f=body(k,x,y,(a.vx+b.vx)*.38,min(-62,(a.vy+b.vy)*.14),.66);
       f.birth=.28;
       best=max(best,k);
       if(k===last)harvest=true;
+      if(orbit)order(k);
     }
     chain=chainTime>0?chain+1:1;chainTime=1.12;
     const points=(1<<k)*(chain+1);
@@ -171,11 +280,50 @@ Arcade.add('daxigua',p=>{
     p.burst(x,y,'#fff7bb',10,182,240);
     p.note(293.66*2**((k+chain*2)/12),.48);
   }
-  function step(dt){
+  // Wind stars impart one impulse on the way down. They never lift a
+  // settled stack. The aiming guide samples these same future positions.
+  function stars(t){
+    if(!orbit||safe>0||sleep>0)return [];
+    const pair=clamp((t-orbitStart)*1.3,0,1);
+    const a=phase+t*1.52,b=phase*1.43+t*1.93;
+    const w=157-pair*77;
+    const one={x:480-pair*115+sin(a)*w,y:182+cos(a)*19,r:24,v:cos(a)*w*1.52};
+    if(pair<1)return [one];
+    return [one,{x:595+sin(b)*80,y:183+cos(b)*21,r:23,v:cos(b)*154.4}];
+  }
+  function deflect(f,t,preview){
+    if(!f.incoming||f.y>245||f.vy<0)return;
+    for(const s of stars(t)){
+      const x=f.x-s.x,y=f.y-s.y,r=s.r+f.r,d=Math.hypot(x,y);
+      if(d>=r)continue;
+      const nx=x/(d||1),ny=y/(d||1);
+      const dir=abs(nx)<.2?Math.sign(s.v)||1:Math.sign(nx);
+      f.x=s.x+nx*(r+1);f.y=s.y+ny*(r+1);
+      f.vx=dir*(237+abs(nx)*153)+s.v*.29;f.vy=ny*148+53;
+      f.incoming=false;f.spin=dir*5;
+      if(!preview){
+        p.burst(f.x,f.y,'#ffdc72',11,106,135);p.tone(732,.14,'triangle');
+      }
+      return;
+    }
+  }
+  function lockContact(f,lock){
+    const dx=f.x-lock.x,dy=f.y-lock.y,r=f.r+lock.r;
+    if(abs(dx)>=r||abs(dy)>=r)return;
+    const d=Math.hypot(dx,dy);
+    if(d>=r)return;
+    f.clean=false;
+    const nx=d?dx/d:0,ny=d?dy/d:-1,v=f.vx*nx+f.vy*ny;
+    f.x+=nx*(r-d);f.y+=ny*(r-d);
+    if(v<0){f.vx-=nx*v*1.13;f.vy-=ny*v*1.13;}
+    f.spin=(f.vx*ny-f.vy*nx)/f.r;
+  }
+  function step(dt,t){
     for(const f of pieces){
       f.age+=dt;
       f.vy+=1280*dt;f.vx*=.998;
       f.x+=f.vx*dt;f.y+=f.vy*dt;f.a+=f.spin*dt;f.spin*=.96;
+      if(orbit)deflect(f,t,false);
       if(f.birth)f.birth=max(0,f.birth-dt);
     }
     for(let pass=0;pass<6;pass++){
@@ -183,10 +331,12 @@ Arcade.add('daxigua',p=>{
       for(let i=0;i<n;i++){
         const a=pieces[i];
         if(a.gone)continue;
+        if(orbit)for(let j=fulfilled;j<locks.length;j++)lockContact(a,locks[j]);
         if(a.x<L+a.r||a.x>R-a.r){
           a.x=clamp(a.x,L+a.r,R-a.r);a.vx*=-.27;
         }
         if(a.y>F-a.r){
+          if(orbit)a.clean=false;
           a.y=F-a.r;if(a.vy>0)a.vy=a.vy>53?-a.vy*.21:0;
           if(!pass){a.vx*=.95;a.spin=a.vx/a.r;}
         }
@@ -196,6 +346,7 @@ Arcade.add('daxigua',p=>{
           const dx=b.x-a.x,dy=b.y-a.y,r=a.r+b.r;
           if(abs(dx)>r||abs(dy)>r||dx*dx+dy*dy>=r*r)continue;
           if(a.k===b.k){merge(a,b);break;}
+          if(orbit){a.incoming=b.incoming=false;a.clean=b.clean=false;}
           const d=Math.hypot(dx,dy),nx=d?dx/d:1,ny=d?dy/d:0;
           const h=a.m/(a.m+b.m),push=(r-d)*.86;
           a.x-=nx*push*h;a.y-=ny*push*h;
@@ -219,6 +370,7 @@ Arcade.add('daxigua',p=>{
   function jostle(){
     if(charge<6)return;
     charge=0;shake=.53;
+    if(orbit)safe=4;
     for(const f of pieces){
       f.vy=-238-rng()*95;f.vx=(480-f.x)*.66+219*(rng()-.5);
     }
@@ -232,6 +384,7 @@ Arcade.add('daxigua',p=>{
   }
   function update(dt){
     rest=max(0,rest-dt);shake=max(0,shake-dt);chainTime=max(0,chainTime-dt);
+    sleep=max(0,sleep-dt);flash=max(0,flash-dt);
     for(let i=bubbles.length-1;i>=0;i--)if((bubbles[i].life-=dt)<0)bubbles.splice(i,1);
     if(p.pressed('V'))swap();
     if(p.pressed('D'))jostle();
@@ -240,22 +393,34 @@ Arcade.add('daxigua',p=>{
     let drop=false;
     for(const {from,to} of p.strokes){
       const action=zone(from);
-      if(action==='drop'){aim=to.x;drop=true;break;}
+      if(action==='drop'){aim=orbit?Math.round(to.x):to.x;drop=true;break;}
       if(zone(to)!==action)continue;
       if(action==='swap')swap();
       if(action==='shake')jostle();
     }
     aim=clamp(aim,L+rad[current],R-rad[current]);
-    if((drop||p.pressed('X'))&&!rest){
-      body(current,aim,49,0,98,0);p.tone(305,.079);
+    if((drop||p.pressed('X'))&&!rest&&drops>0){
+      const falling=body(current,aim,49,0,98,0);p.tone(305,.079);
+      if(orbit){
+        falling.clean=true;
+        falling.incoming=!safe;
+        if(safe>0&&--safe===0)sleep=.38;
+        if(++spent===18&&!Number.isFinite(orbitStart))orbitStart=p.time;
+        drops--;
+      }
       current=next;next=drawCard();swapped=false;rest=.38;
       aim=clamp(aim,L+rad[current],R-rad[current]);
     }
-    step(dt*.5);step(dt*.5);
+    step(dt*.5,p.time-dt*.5);step(dt*.5,p.time);
     const blocked=pieces.some(f=>f.age>.61&&f.y-f.r<limit);
     overflow=blocked&&!shake?overflow+dt:0;
-    if(harvest&&!p.free)p.done(true,tr('西瓜成熟了 · ','A ripe melon · ')+score+tr(' 分',' pts'));
+    if(orbit&&drops===0)settle+=dt;
+    if(harvest&&!p.free&&orbit){
+      const stars=fulfilled===3?'★★★':fulfilled>0?'★★':'★';
+      p.done(true,stars+' · '+score+tr(' 分 · 精准 ',' pts · clean ')+accurate);
+    }else if(harvest&&!p.free)p.done(true,tr('西瓜成熟了 · ','A ripe melon · ')+score+tr(' 分',' pts'));
     else if(overflow>=2)p.done(false,tr('果篮满了 · ','Basket full · ')+score+tr(' 分',' pts'));
+    else if(settle>=2.2&&chainTime===0)p.done(false,tr('投果用完 · ','Out of drops · ')+score+tr(' 分 · 精准 ',' pts · clean ')+accurate);
   }
   function compactSigns(){
     box(205,-94,550,94,'#824129');box(205,-92,550,89,'#db8945');
@@ -295,15 +460,135 @@ Arcade.add('daxigua',p=>{
     }
     text(tr('摇篮  ↓','Shake  ↓'),848,377,23,ready?'#fffbc3':'#82472d');
   }
+  function pin(s){
+    const {x,y,r}=s;
+    p.glow(x,y,r*2.7,'#ffd96854');
+    at(x,y,p.time*2.2+s.v*.005,1,()=>{
+      const edge=radius=>Array.from({length:10},(_,i)=>{
+        const a=tau*i/10,w=i%2?radius*.6:radius;
+        return [sin(a)*w,-cos(a)*w];
+      }).flat();
+      poly('#ce6631',...edge(r+6));poly('#ffef99',...edge(r+3));
+      poly('#ffb926',...edge(r-2));
+      for(let i=0;i<5;i++){
+        const a=tau*i/5,b=a+tau/10;
+        poly('#ffe36b',0,0,sin(a)*(r-2),-cos(a)*(r-2),sin(b)*13,-cos(b)*13);
+      }
+    });
+    dot(x,y,9,'#ec8b17');dot(x,y-1,7,'#fff6af');dot(x-1,y-2,4,'#fffef0');
+    ring(x,y,r+8,'#fff5ac65',1.1);
+  }
+  function seal({x,y,r},index){
+    dot(x,y+5,r,'#06274677');
+    const curve=scale=>Array.from({length:12},(_,i)=>{
+      const a=tau*i/12;
+      return [x+sin(a)*r*scale,y+cos(a)*r*scale];
+    }).flat();
+    poly('#122644',...curve(1));poly('#92ead5',...curve(.96));
+    const edge=curve(.9);
+    for(let i=0;i<12;i++){
+      const j=(i+1)%12;
+      poly(['#3c8e98','#225170','#377393','#5ac4c4','#245d70'][i%5],x,y,edge[i*2],edge[i*2+1],edge[j*2],edge[j*2+1]);
+    }
+    dot(x,y,r*.62,'#193459');ring(x,y,r*.62,fulfilled===index?'#ffdb87':'#86bdcf',2.5);
+    const ink=fulfilled===index?'#ffda75':'#85b9ce';
+    ring(x,y-7,8,ink,4);box(x-13,y-6,26,21,ink,5);
+    dot(x,y+2,3.2,'#233552');line('#233552',3,x,y+2,x,y+8);
+  }
+  function starSigns(){
+    const lit=charge===6, ivory='#fff7d0',sky='#bcfdf7';
+    for(let i=0;i<18;i++){
+      const x=480+(i%2?1:-1)*(280+176*sin(i*1.3)**2)+sin(p.time+i)*9;
+      dot(x,478-(p.time*10+51*i)%390,1.7+sin(i+p.time),'#ffefadcf');
+    }
+    if(p.compact){
+      box(205,-94,550,94,'#152046');
+      box(214,-84,264,75,swapped?'#304264':'#19676b',19);
+      dot(254,-47,28,ivory);fruit(next,254,-47,22+next);
+      text(tr('下一颗','Next'),304,-64,20,sky,'left');
+      text(swapped?tr('已换','Swapped'):tr('点击换果','Tap to swap'),304,-35,25,ivory,'left');
+      box(489,-84,257,75,lit?'#157763':'#313b66',19);
+      text(tr('摇篮','Shake'),545,-46,27,ivory);
+      for(let i=0;i<6;i++)dot(613+i*22,-46,8,i<charge?'#ffc65c':'#667195');
+      box(205,540,550,81,'#101d3a');
+      line('#78edd542',5,230,578,714,578);
+      for(const [k] of rad.entries()){
+        const x=239+60*k;
+        if(k===best)ring(x,579,27,'#84efcf',3.5);
+        fruit(k,x,579,k===8?28:16+k);
+      }
+    }else{
+      box(30,102,164,348,'#131d42df',26);
+      text(tr('生长图谱','Grow'),112,136,22,ivory);
+      const trail=rad.map((r,k)=>[112+(k%2?1:-1)*(k===8?2:37),k===8?400:173+k*24]);
+      line('#69cdc771',4,...trail.flat());
+      for(const [k,[x,y]] of trail.entries()){
+        const r=k===8?35:17+k*.86;
+        if(k===best)ring(x,y,r+5,'#84efcf',3);
+        fruit(k,x,y,r);
+      }
+      box(768,124,161,151,'#131d42df',23);
+      text(tr('下一颗','Next'),848,145,19,sky);
+      fruit(next,848,197,23+next,sin(p.time*2)*.1);
+      box(782,228,133,36,swapped?'#39466a':'#197069',13);
+      text(swapped?tr('已换','Swapped'):tr('换果  V','Swap  V'),848,247,20,ivory);
+      box(768,308,161,105,lit?'#16755e':'#131d42df',23);
+      for(let i=0;i<6;i++)dot(791+23*i,340,8.8,i<charge?'#ffc353':'#566186');
+      text(tr('摇篮  ↓','Shake  ↓'),848,378,22,ivory);
+    }
+    box(228,12,193,55,flash?'#117561':'#101938dc',18);
+    if(flash)text(tr('完成 · +6 投','Order · +6'),324,40,23,ivory);
+    else if(fulfilled===3)text(tr('订单全清','All orders ✓'),324,40,22,ivory);
+    else{
+      text(tr('订单','Order'),243,41,19,sky,'left');
+      fruit(orders[fulfilled],339,41,20);
+      text('+6',390,41,21,'#ffe080');
+    }
+    box(539,12,193,55,'#101938dc',18);
+    if(safe)text(tr('免星轮 ','Clear ')+safe+tr(' 投',' drops'),636,40,22,sky);
+    else if(chainTime>0&&chain>1)text(tr('连锁 ','Chain ')+'×'+chain,636,40,23,'#ffdf79');
+    else{
+      text(fulfilled+' / 3',597,41,22,ivory);
+      for(let i=0;i<3;i++)dot(658+23*i,40,8,i<fulfilled?'#ffcc51':'#51638c');
+    }
+  }
+  function forecast(){
+    // Trace just the uncoupled fall. A collision with other fruit ends the
+    // guide, as the subsequent bounces depend on the entire moving pile.
+    const r=rad[current],f={x:aim,y:49,r,vx:0,vy:98,incoming:!safe};
+    let length=0,clean=false;
+    for(let i=1;i<155;i++){
+      f.vy+=1280/120;f.vx*=.998;
+      f.x+=f.vx/120;f.y+=f.vy/120;
+      deflect(f,p.time+i/120,true);
+      if(f.x<L+r||f.x>R-r){f.x=clamp(f.x,L+r,R-r);f.vx*=-.27;}
+      if(f.y>F-r){f.y=F-r;break;}
+      const hit=a=>(f.x-a.x)**2+(f.y-a.y)**2<=(r+a.r)**2;
+      if(locks.some((l,k)=>k>=fulfilled&&hit(l)))break;
+      const target=pieces.find(hit);
+      if(target){clean=target.k===current;break;}
+      length+=Math.hypot(f.vx,f.vy)/120;
+      if(length>14){length-=14;dot(f.x,f.y,2.4,f.incoming||safe?'#c5fff5c0':'#ffdc76');}
+    }
+    if(clean){
+      ring(f.x,f.y,r+1,'#76ffb4',3.6);
+      text('+1',f.x,f.y,18,'#acffcf');
+    }else ring(f.x,f.y,r,f.incoming||safe?'#c7fff5a0':'#ffdb7acb',2.3);
+  }
   function draw(){
-    p.stats(score,names[best],'×'+(chainTime>0?chain:0));
+    p.stats(score,names[best],orbit?drops:'×'+(chainTime>0?chain:0));
     backdrop();
-    if(p.compact)compactSigns();else signs();
+    if(orbit)starSigns();else if(p.compact)compactSigns();else signs();
     const sway=shake*sin(55*p.time)*16;
     c.save();c.translate(sway,0);
     c.save();c.setLineDash([11,10]);line(overflow?'#e83b32':'#e46149a6',3,L,limit,R,limit);c.restore();
     for(const f of pieces)dot(f.x,F-3,f.r*.93,'#7c460c21',7*max(0,1-(F-f.r-f.y)/260)+.1);
     const preview=p.cover;
+    if(orbit){
+      if(!preview&&drops>0)forecast();
+      for(const s of stars(p.time))pin(s);
+      if(!preview)for(let j=fulfilled;j<locks.length;j++)seal(locks[j],j);
+    }
     if(preview){
       for(const [k,x,y] of [[8,351,413],[6,499,439],[7,627,430],[4,437,333],[5,548,332],[3,303,299],[1,597,274],[0,651,330],[2,498,278]])fruit(k,x,y,rad[k],sin(x)*.34);
     }else for(const f of pieces){
@@ -315,16 +600,16 @@ Arcade.add('daxigua',p=>{
       const d=aim-f.x;
       if(abs(d)<f.r+r)end=min(end,f.y-sqrt((f.r+r)**2-d*d));
     }
-    if(!preview){
+    if(!preview&&!orbit){
       for(let y=58+r;y<end-r;y+=14)dot(aim,y,2.4,'#94432b8a');
       ring(aim,max(49,end),r,'#9e644bab',2);
     }
-    c.globalAlpha=rest?.47:1;
+    c.globalAlpha=!drops?0:rest?.47:1;
     dot(aim,49,r+7,'#fffccd');fruit(current,aim,48,r,sin(p.time*3)*.071);
     c.restore();
     for(const b of bubbles){
       c.globalAlpha=min(1,b.life*3);const y=b.y-72*(1-b.life);
-      text(b.s,b.x,y+2,26,'#fff9c1');text(b.s,b.x,y,26,'#853b21');
+      text(b.s,b.x,y+2,26,orbit?'#102346':'#fff9c1');text(b.s,b.x,y,26,orbit?'#fff2ac':'#853b21');
     }
     c.globalAlpha=1;
     if(overflow){

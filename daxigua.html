@@ -16,8 +16,8 @@
   <meta property="og:description" content="把相同的水果碰在一起，沿果谱合出一颗大西瓜。通关后可以继续冲分。">
   <title>西瓜合成屋 · 小件工坊</title>
   <link rel="stylesheet" href="./tools.css?v=7ee2101b074a">
-  <link rel="stylesheet" href="./arcade.css?v=627ec979f87b">
-  <script defer src="./arcade.js?v=e6c5edfbd0a5"></script><script defer src="./arcade-daxigua.js?v=86823b8082ac"></script>
+  <link rel="stylesheet" href="./arcade.css?v=b64d7d8c67a0">
+  <script defer src="./arcade.js?v=c94d65e46c88"></script><script defer src="./arcade-daxigua.js?v=a0cfa8646798"></script>
   <script defer src="./tools.js"></script>
   <link rel="canonical" href="https://ryanwxz178.github.io/daxigua.html">
   <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/daxigua.html">
@@ -47,13 +47,16 @@
             <button id="wide" aria-pressed="false" title="放大画面" aria-label="放大画面">⛶</button>
           </div>
         </div>
-        <dl class="meters"><div><dt>得分</dt><dd>–</dd></div><div><dt>最大</dt><dd>–</dd></div><div><dt>连锁</dt><dd>–</dd></div></dl>
+        <div class="course-switch" role="group" aria-label="玩法" data-labels="得分,最大,余投">
+            <button data-course="classic" aria-pressed="true">经典</button>
+            <button data-course="challenge" aria-pressed="false">星轨果园</button>
+            <button data-course="daily" aria-pressed="false">每日挑战</button></div><dl class="meters"><div><dt>得分</dt><dd>–</dd></div><div><dt>最大</dt><dd>–</dd></div><div><dt>连锁</dt><dd>–</dd></div></dl>
         <div class="stage">
           <canvas width="960" height="540" id="screen" tabindex="0" aria-label="西瓜合成屋" aria-describedby="game-help"></canvas>
           <span id="game-msg" role="status" hidden></span>
           <div id="curtain">
             <div id="outcome" role="status" hidden><strong></strong><span></span></div>
-            <div class="curtain-actions">
+            <span id="course-brief" hidden>松手投果，直击同类可多投一次。完成订单解开石锁。</span><div class="curtain-actions">
               <button id="start" class="primary">开始游戏</button>
               <button id="continue-play" class="ghost" hidden>自由游玩</button>
             </div>
@@ -63,11 +66,16 @@
         <p class="wide-guide"><span>把相同的水果碰在一起，沿果谱合出一颗大西瓜。通关后可以继续冲分。</span><br>拖动瞄准，松手投果，或左右移动、空格投果。V 换下一颗，下键摇篮。也能点画面上的果牌操作。</p>
       </section>
       <aside class="guide-game" id="game-help">
-        <h2>本局目标</h2><p id="normal-goal">把相同的水果碰在一起，沿果谱合出一颗大西瓜。通关后可以继续冲分。</p>
+        <div class="classic-help"><h2>本局目标</h2><p id="normal-goal">把相同的水果碰在一起，沿果谱合出一颗大西瓜。通关后可以继续冲分。</p>
         <h2>怎么玩</h2><p>拖动瞄准，松手投果，或左右移动、空格投果。V 换下一颗，下键摇篮。也能点画面上的果牌操作。</p>
-        <p class="game-tip">每次投果前可换一次。每合成 6 次能摇一次篮子。水果堆高出红线 2 秒会结束本局。</p>
-        <p>按 P 暂停。离开或刷新会重置进度。</p>
-        <h2>再玩一款</h2><a href="./yulegeyu.html">潮汐鱼阵<span aria-hidden="true">↗</span></a><a href="./gomoku.html">竹影五子棋<span aria-hidden="true">↗</span></a>
+        <p class="game-tip">每次投果前可换一次。每合成 6 次能摇一次篮子。水果堆高出红线 2 秒会结束本局。</p></div><div class="course-help" hidden>
+          <h2 id="course-name">星轨果园</h2>
+          <p id="course-goal" data-tour="从 56 投开始，合出一颗西瓜。借星轮改变落点，完成订单解开石锁。" data-daily="双星轮从第一投开始转动。用 50 次投果和额外奖励合出西瓜。"></p>
+          <h2>玩法</h2><p id="course-rules">拖动瞄准，松手投果。两颗相同的水果碰撞就能合成。绿圈预示精准落点，第一下碰到同类可返还 1 投。每单奖励 6 投，前两单各解开一座石锁。</p><p class="game-tip">左右键瞄准，空格投果，V 换果。合成 6 次后按 ↓ 摇篮，让星轮退场 4 投。越线两秒会失败。完成三单并合出西瓜得三星。</p>
+          <p id="daily-note">北京时间零点后重新开局即可挑战新题。当天重试的初始布局相同。</p>
+        </div>
+        <p>按 P 暂停。切换玩法会保留本局，离开或刷新会重置进度。</p>
+        <h2>原作项目</h2><a class="game-source" href="https://github.com/liyupi/daxigua" target="_blank" rel="noopener noreferrer external" referrerpolicy="no-referrer"><span>合成大西瓜</span><small>GitHub <span aria-hidden="true">↗</span></small></a><h2>再玩一款</h2><a href="./yulegeyu.html">潮汐鱼阵<span aria-hidden="true">↗</span></a><a href="./gomoku.html">竹影五子棋<span aria-hidden="true">↗</span></a>
       </aside>
     </div>
     <noscript>请打开 JavaScript 后再玩。</noscript>

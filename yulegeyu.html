@@ -16,8 +16,8 @@
   <meta property="og:description" content="收集没有被遮住的海洋牌，三张相同就能消掉。默认连闯四片海域，也可自选一局。">
   <title>潮汐鱼阵 · 小件工坊</title>
   <link rel="stylesheet" href="./tools.css?v=7ee2101b074a">
-  <link rel="stylesheet" href="./arcade.css?v=627ec979f87b">
-  <script defer src="./arcade.js?v=e6c5edfbd0a5"></script><script defer src="./arcade-yulegeyu.js?v=de40ae3e5595"></script>
+  <link rel="stylesheet" href="./arcade.css?v=b64d7d8c67a0">
+  <script defer src="./arcade.js?v=c94d65e46c88"></script><script defer src="./arcade-yulegeyu.js?v=c452fcc1de58"></script>
   <script defer src="./tools.js"></script>
   <link rel="canonical" href="https://ryanwxz178.github.io/yulegeyu.html">
   <link rel="alternate" hreflang="zh-CN" href="https://ryanwxz178.github.io/yulegeyu.html">
@@ -47,13 +47,16 @@
             <button id="wide" aria-pressed="false" title="放大画面" aria-label="放大画面">⛶</button>
           </div>
         </div>
-        <dl class="meters"><div><dt>海域</dt><dd>–</dd></div><div><dt>剩牌</dt><dd>–</dd></div><div><dt>卡槽</dt><dd>–</dd></div></dl>
+        <div class="course-switch" role="group" aria-label="玩法" data-labels="海域,剩牌,卡槽">
+            <button data-course="classic" aria-pressed="true">经典</button>
+            <button data-course="challenge" aria-pressed="false">遗珠远征</button>
+            <button data-course="daily" aria-pressed="false">每日挑战</button></div><dl class="meters"><div><dt>海域</dt><dd>–</dd></div><div><dt>剩牌</dt><dd>–</dd></div><div><dt>卡槽</dt><dd>–</dd></div></dl>
         <div class="stage">
           <canvas width="960" height="540" id="screen" tabindex="0" aria-label="潮汐鱼阵" aria-describedby="game-help"></canvas>
           <span id="game-msg" role="status" hidden></span>
           <div id="curtain">
             <div id="outcome" role="status" hidden><strong></strong><span></span></div>
-            <div class="curtain-actions">
+            <span id="course-brief" hidden>消掉三张同类，留意两侧暗流。金标牌能补充珍珠。</span><div class="curtain-actions">
               <button id="start" class="primary">开始游戏</button>
               <button id="continue-play" class="ghost" hidden>自由游玩</button>
             </div>
@@ -63,7 +66,7 @@
         <p class="wide-guide"><span>收集没有被遮住的海洋牌，三张相同就能消掉。默认连闯四片海域，也可自选一局。</span><br>点亮牌入槽，或用方向键选牌、空格收取。V 撤销，H 提示，E 发动潮汐洗牌。</p>
       </section>
       <aside class="guide-game" id="game-help">
-        <section class="reef-setup">
+        <div class="classic-help"><section class="reef-setup">
         <label>选择海域<select id="reef-mode"><option value="0">四海连闯</option><option value="1">浅滩</option><option value="2">暖礁</option><option value="3">沉船</option><option value="4">深沟</option><option value="5">自选规则</option></select></label>
         <div id="reef-options" hidden>
           <label>层数<select id="reef-depth"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
@@ -73,9 +76,14 @@
         <button type="button" class="ghost" id="reef-apply">按所选规则新开一局</button>
       </section><h2>本局目标</h2><p id="normal-goal">收集没有被遮住的海洋牌，三张相同就能消掉。默认连闯四片海域，也可自选一局。</p>
         <h2>怎么玩</h2><p>点亮牌入槽，或用方向键选牌、空格收取。V 撤销，H 提示，E 发动潮汐洗牌。</p>
-        <p class="game-tip">先看槽里已有的图案，满槽没消掉就会失败。洗牌会把槽中余牌送回海里，保留已消掉的牌组。</p>
-        <p>按 P 暂停。离开或刷新会重置进度。</p>
-        <h2>再玩一款</h2><a href="./daxigua.html">西瓜合成屋<span aria-hidden="true">↗</span></a><a href="./gomoku.html">竹影五子棋<span aria-hidden="true">↗</span></a>
+        <p class="game-tip">先看槽里已有的图案，满槽没消掉就会失败。洗牌会把槽中余牌送回海里，保留已消掉的牌组。</p></div><div class="course-help" hidden>
+          <h2 id="course-name">遗珠远征</h2>
+          <p id="course-goal" data-tour="两股暗流、三座沉城。用有限的珍珠穿过越叠越深的海底牌阵。" data-daily="每天一座深海遗迹。只有 5 个卡槽，开局有 2 颗珍珠。"></p>
+          <h2>玩法</h2><p id="course-rules">点亮牌，三张相同就能消除。底部两股暗流只能取头牌。消除金标牌可得一颗珍珠。提示和撤销各花一颗，洗牌花三颗。珍珠随你过关。</p><p class="game-tip">满槽即失败。方向键选牌，空格收取。整局不花珍珠可得三星。</p>
+          <p id="daily-note">北京时间零点后重新开局即可挑战新题。当天重试的初始布局相同。</p>
+        </div>
+        <p>按 P 暂停。切换玩法会保留本局，离开或刷新会重置进度。</p>
+        <h2>原作项目</h2><a class="game-source" href="https://github.com/liyupi/yulegeyu" target="_blank" rel="noopener noreferrer external" referrerpolicy="no-referrer"><span>鱼了个鱼</span><small>GitHub <span aria-hidden="true">↗</span></small></a><h2>再玩一款</h2><a href="./daxigua.html">西瓜合成屋<span aria-hidden="true">↗</span></a><a href="./gomoku.html">竹影五子棋<span aria-hidden="true">↗</span></a>
       </aside>
     </div>
     <noscript>请打开 JavaScript 后再玩。</noscript>

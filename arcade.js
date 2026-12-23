@@ -108,11 +108,17 @@ function simulation(canvas,key,cover,ui) {
 function shelf() {
   const cards=all('.game-card'), feature=$('#showreel'), genres=all('.genre button');
   const search=$('#find-game'), random=$('#shuffle'), context=feature.getContext('2d');
-  const covers=new Map(), terms=new Map();
+  const covers=new Map(), terms=new Map(), links=new Map();
+  const origins=$('.game-origins');
+  document.addEventListener('click',e=>{if(!origins.contains(e.target))origins.open=false;});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&origins.open){origins.open=false;origins.querySelector('summary').focus();}
+  });
   let chosen,kind='0',results=[],index=0;
   for(const card of cards){
     const canvas=card.querySelector('canvas'),id=card.dataset.id;
-    terms.set(card,(card.textContent+' '+card.dataset.tags+' '+card.dataset.summary).toLowerCase());
+    links.set(card,card.getAttribute('href'));
+    terms.set(card,[card.textContent,card.dataset.tags,card.dataset.summary,card.dataset.expert].join(' ').toLowerCase());
     if(!card.querySelector('.depth-tag')){
       simulation(canvas,id,true).draw();
       continue;
@@ -130,7 +136,7 @@ function shelf() {
     const id=card.dataset.id,img=covers.get(id);
     context.resetTransform();
     context.clearRect(0,0,feature.width,feature.height);
-    if(!img)simulation(feature,id,true).draw();
+    if(!img)simulation(feature,id,true,{course:kind}).draw();
     else if(img.naturalWidth)context.drawImage(img,0,0,feature.width,feature.height);
   }
   function select(i) {
@@ -140,10 +146,10 @@ function shelf() {
     if(card!==chosen){
       chosen=card;preview(card);
       const dimension=covers.has(card.dataset.id)?'3D':'2D';
-      $('.lead-game small span').textContent=dimension+'  ·  '+
-        (card.hasAttribute('data-new')?tr('新上线','NEW'):card.querySelector('span').textContent);
+      $('.lead-game small span').textContent=dimension+'  ·  '+(kind==='challenge'?tr('高手挑战','EXPERT'):
+        card.hasAttribute('data-new')?tr('新上线','NEW'):card.querySelector('span').textContent);
       $('.lead-game h2').textContent=card.querySelector('h2').textContent;
-      $('.lead-game p').textContent=card.dataset.summary;
+      $('.lead-game p').textContent=kind==='challenge'?card.dataset.expert:card.dataset.summary;
       $('#play-now').href=card.href;
     }
     $('.turn span').textContent=String(index+1).padStart(2,'0')+' / '+String(results.length).padStart(2,'0');
@@ -153,12 +159,28 @@ function shelf() {
     history.replaceState({q:search.value,at:index},'',location.href.split('#')[0]+hash);
   }
   function filter(group,i=0){
+    const challenge=group.dataset.cat==='challenge';
+    if(challenge!==(kind==='challenge')){
+      chosen=null;
+      for(const card of cards){
+        if(!card.dataset.expert)continue;
+        card.setAttribute('href',links.get(card)+(challenge?'#challenge':''));
+        if(!covers.has(card.dataset.id)){
+          simulation(card.querySelector('canvas'),card.dataset.id,true,{course:group.dataset.cat}).draw();
+        }
+      }
+      // Keep keyboard order, carousel order and visible grid in sync.
+      const order=challenge?[...cards].sort((a,b)=>Number(covers.has(a.dataset.id))-Number(covers.has(b.dataset.id))):cards;
+      $('#game-list').append(...order);
+    }
     kind=group.dataset.cat;
+    const language=$('a.language');
+    if(language)language.hash=kind==='0'?'':kind;
     const words=search.value.trim().toLowerCase().split(/\s+/);
     genres.forEach(g=>g.setAttribute('aria-pressed',g===group));
-    results=cards.filter(a=>{
+    results=all('.game-card').filter(a=>{
       const match=kind==='0'||kind===a.dataset.genre||kind===(covers.has(a.dataset.id)?'3d':'2d')
-        ||kind==='new'&&a.hasAttribute('data-new');
+        ||kind==='new'&&a.hasAttribute('data-new')||challenge&&a.dataset.expert;
       a.hidden=!(match&&words.every(word=>terms.get(a).includes(word)));
       return !a.hidden;
     });
@@ -191,6 +213,17 @@ function play() {
   const msg=$('#game-msg'), outcome=$('#outcome'), meters=all('.meters dd'), sandbox=$('#continue-play');
   const pointers=new Map(), codes=new Map(), sound=$('#sound'), wide=$('#wide');
   const world=$('#world'), levels=all('[data-level]');
+  const courses=all('[data-course]'), sessions=new Map();
+  let course='classic';
+  const today=()=>Math.floor((Date.now()+8*3600000)/86400000);
+  function route(hash){
+    const suffix=hash?'#'+hash:'';
+    if(location.hash!==suffix)history.replaceState(null,'',location.href.split('#')[0]+suffix);
+    const link=$('.crumb a');
+    link.hash=hash?'challenge':'';
+    const language=$('a.language');
+    if(language)language.hash=hash;
+  }
   let hard=false,master,ambience,round=0,dive=null;
   let game, state='ready', elapsed=0, prev=0, raf=0, toneContext, on=false, timeout=0, touching=null;
   const keys={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D',KeyA:'L',KeyD:'R',KeyW:'U',KeyS:'D',Space:'X',KeyE:'E',KeyH:'H',KeyV:'V'};
@@ -238,7 +271,8 @@ function play() {
     ambience?.active(on&&state==='playing');
     cancelAnimationFrame(raf); clear(); elapsed=0; prev=0;
     curtain.hidden=next==='playing'; outcome.hidden=!label;
-    sandbox.hidden=!(next==='won' && (key==='town'||key==='reef'||root.dataset.roam));
+    if(courses.length)$('#course-brief').hidden=next!=='ready'||course==='classic';
+    sandbox.hidden=!(next==='won' && course==='classic' && (key==='town'||key==='reef'||root.dataset.roam));
     for(const level of levels)level.disabled=next==='playing'||next==='paused';
     outcome.querySelector('strong').textContent=label;
     outcome.querySelector('span').textContent=info;
@@ -253,7 +287,7 @@ function play() {
   function fresh() {
     try {
       game=simulation(screen,key,false,{
-      tone,note,world,hard,round,dive,
+      tone,note,world,hard,round,dive,course,day:today(),
       stats(...values){ values.forEach((value,i)=>{ if(meters[i].textContent!==String(value)) meters[i].textContent=value; }); },
       say(s,sec=1.5){ msg.hidden=false; msg.textContent=s; timeout=sec; },
       done(ok,summary) {
@@ -379,9 +413,56 @@ function play() {
   window.addEventListener('blur',stop); window.addEventListener('pagehide',stop);
   $('#privacy').addEventListener('click',stop);
   wide.onclick=expand; curtain.onclick=run;
+  if(courses.length){
+    const labels=all('.meters dt'), normal=labels.map(l=>l.textContent);
+    const extra=$('.course-switch').dataset.labels.split(',');
+    const goal=$('#course-goal'), guide=$('.wide-guide'), help=guide.lastChild.textContent;
+    const name=$('#course-name').textContent;
+    function choose(button){
+      const id=button.dataset.course;
+      if(game&&id===course)return;
+      if(game){
+        stop();
+        sessions.set(course,{game,state,round,label:outcome.querySelector('strong').textContent,
+          info:outcome.querySelector('span').textContent});
+      }
+      course=id;
+      const classic=id==='classic', daily=id==='daily';
+      route(classic?'':id);
+      for(const b of courses)b.setAttribute('aria-pressed',String(b===button));
+      labels.forEach((node,i)=>node.textContent=(classic?normal:extra)[i]);
+      $('.classic-help').hidden=!classic;
+      $('.course-help').hidden=classic;
+      $('#course-name').textContent=daily?button.textContent:name;
+      goal.textContent=daily?goal.dataset.daily:goal.dataset.tour;
+      $('#daily-note').hidden=!daily;
+      if(key==='yulegeyu')for(const pad of pads){
+        if(!'HVE'.includes(pad.dataset.key))continue;
+        const cost=pad.dataset.key==='E'?3:1;
+        pad.dataset.action??=pad.getAttribute('aria-label');
+        pad.textContent=pad.dataset.action+(classic?'':' −'+cost);
+        pad.setAttribute('aria-label',pad.dataset.action+(classic?'':tr('，消耗 '+cost+' 颗珍珠',', costs '+cost+(cost===1?' pearl':' pearls'))));
+      }
+      guide.querySelector('span').textContent=(classic?$('#normal-goal'):goal).textContent;
+      guide.lastChild.textContent=classic?help:$('#course-rules').textContent;
+      const saved=sessions.get(id);
+      if(saved){
+        sessions.delete(id);
+        ({game,round}=saved);
+        game.p.view=null;
+        mode(saved.state,saved.label,saved.info);
+        game.draw();
+      }else{round=0;fresh();}
+    }
+    const loadCourse=()=>choose(courses.find(b=>'#'+b.dataset.course===location.hash)||courses[0]);
+    for(const button of courses)button.onclick=()=>choose(button);
+    window.addEventListener('hashchange',loadCourse);
+    loadCourse();
+  }
   for(const level of levels)level.onclick=()=>{
     if(level.disabled||hard===(level.dataset.level==='1'))return;
     hard=!hard;
+    route(hard?'challenge':'');
     levels.forEach(b=>b.setAttribute('aria-pressed',String(b===level)));
     $('#expert-goal').hidden=!hard;
     $('#normal-goal').hidden=hard;
@@ -421,7 +502,8 @@ function play() {
   };
   pause.onclick=()=>state==='playing'?stop():run();
   $('#reset').onclick=()=>{round++;fresh();run();};
-  fresh();
+  if(levels.length&&location.hash==='#challenge')levels[1].click();
+  else if(!game)fresh();
 }
 document.addEventListener('DOMContentLoaded',()=>$('#showreel')?shelf():play());
 })();

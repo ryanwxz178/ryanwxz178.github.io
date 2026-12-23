@@ -6,10 +6,27 @@ const {abs,min,sin,cos,floor}=Math;
 const outlines=['#b75018','#006e96','#c3334e','#5b3791','#247750','#c04976','#b17a1d','#2657a4','#197f85'];
 const tints=['#ff9037','#31c9e8','#f24e4b','#9464da','#53af62','#f37fb7','#ffcc32','#4777cd','#23b595'];
 const counts=[[18,9],[24,13,8],[35,14,9,5],[35,19,13,9,5]];
+// Four-row reefs interleaved with half-offset three-row terraces. Each
+// silhouette is read from the sea floor up, then flanked by two currents.
+const ruins=[
+  ['.##.##./#######/#######/##...##','##..##/.####./##..##',
+   '.#...#./.##.##./.##.##./.......','....../.#..#./......'],
+  ['###.###/#######/#######/###.###','##..##/######/##..##',
+   '.##.##./##...##/##...##/.##.##.','.#..#./#....#/.#..#.',
+   '......./.#...#./.#...#./.......'],
+  ['#######/#######/#######/#######','######/######/######',
+   '#.###.#/#######/#######/#.###.#','##..##/######/##..##',
+   '.#...#./.#####./.#####./.#...#.','.#..#./..##../.#..#.']
+];
 Arcade.add('yulegeyu',p=>{
   const {c,text,box,dot,poly,line,at,shade,ring,tr}=p;
-  const random=p.seed(932503+p.round*4139),mode=p.dive?.mode||0;
-  const title=tr(['浅滩','暖礁','沉船','深沟','自在潜水'],['Shallows','Corals','Shipwreck','Trench','Custom']);
+  const daily=p.course==='daily', tour=daily||p.course==='challenge';
+  const random=p.seed(daily?329101+Math.imul(p.day,618071):(tour?936101:932503)+p.round*4139);
+  const mode=tour?0:p.dive?.mode||0;
+  const title=tour?tr(['双帆门','镜珊港','沉星殿'],['Twin Sails','Mirror Bay','Star Hall']):
+    tr(['浅滩','暖礁','沉船','深沟','自在潜水'],['Shallows','Corals','Shipwreck','Trench','Custom']);
+  const ruin=daily?1+Math.floor(random()*2):0;
+  let pearls=daily?2:3,used=0,shine=0;
   const shuffled=items=>{
     const a=items.slice();
     for(let i=a.length-1;i>0;i--){
@@ -25,6 +42,28 @@ Arcade.add('yulegeyu',p=>{
   const overlaps=(a,b)=>abs(a.x-b.x)<60&&abs(a.y-b.y)<60;
   const toSlot=i=>[480+(i-(slots-1)*.5)*58,469];
   const complete=()=>cards.filter(t=>t.state===2).length/3;
+  // Interleave schools all the way across the ruin. A pair must be ready
+  // to clear before using the penultimate slot. This supplies a legal
+  // witness for every deal without making the visible tops into triplets.
+  function mixSchools(pool){
+    const remaining=Array(kinds).fill(0),inRack=Array(kinds).fill(0);
+    const species=[...remaining.keys()];
+    for(const k of pool.slice(0,solution.length/3))remaining[k]+=3;
+    let n=0;
+    for(const id of solution){
+      const choices=species.filter(k=>{
+        if(!remaining[k])return false;
+        if(inRack[k]===2)return true;
+        if(n>=slots-1)return false;
+        return n<slots-2||inRack[k]===1||inRack.includes(2);
+      });
+      const fresh=choices.filter(k=>inRack[k]<2);
+      const group=fresh.length&&random()<.54?fresh:choices;
+      const k=group[floor(random()*group.length)];
+      cards[id].k=k;remaining[k]--;n++;
+      if(++inRack[k]===3){inRack[k]=0;n-=3;}
+    }
+  }
   function deal(reuse=false){
     rack=[];hint=-1;solution=[];flights=[];foam=[];
     // Remove legal tops from a shadow of the pile. Emptying each batch
@@ -47,6 +86,18 @@ Arcade.add('yulegeyu',p=>{
       }
       pool=shuffled(pool);
     }else while(pool.length<solution.length/3)pool.push(...shuffled([...Array(kinds).keys()]));
+    if(tour){
+      mixSchools(pool);
+      if(!reuse){
+        // One earnable pearl per sector. Rewinds never replenish it twice.
+        for(let j=0;j<3;j++){
+          const pick=floor((j+.17+random()*.56)*solution.length/3);
+          cards[solution[pick]].gold=true;
+        }
+      }
+      cursor=solution[0];
+      return;
+    }
     let i=0;
     while(i<solution.length){
       const band=min(floor((slots-1)/2),depth===2?2:3,(solution.length-i)/3);
@@ -55,12 +106,33 @@ Arcade.add('yulegeyu',p=>{
     }
     cursor=solution[0];
   }
+  function temple(){
+    const plan=ruins[daily?ruin:level];
+    depth=plan.length;kinds=daily?9:7+level;slots=daily?5:[7,6,6][level];
+    function add(x,y,z,side=0){
+      const t={id:cards.length,x,y,z,above:[],state:0,side};
+      for(const q of cards)if(q.z<z&&overlaps(q,t))q.above.push(t.id);
+      cards.push(t);
+    }
+    plan.forEach((layer,z)=>layer.split('/').forEach((row,y)=>{
+      for(let x=0;x<row.length;x++)if(row[x]==='#')
+        add(480+(x-(row.length-1)*.5)*63,99+(y+z%2*.5)*63-z*2,z);
+    }));
+    let drift=14+(daily?7:level*3);
+    while((cards.length+drift)%3)drift++;
+    for(const side of [-1,1]){
+      const n=floor((drift+(side===1?1:0))/2);
+      for(let j=0;j<n;j++)add(480+side*(188-129*j/(n-1)),369,depth+j,side);
+    }
+    deal();
+  }
   function build(){
+    cards=[];history=[];delay=0;invalid=-1;
+    if(tour)return temple();
     depth=mode===5?p.dive.depth:level+2;
     kinds=mode===5?p.dive.kinds:[4,6,7,9][level];
     slots=mode===5?p.dive.slots:[8,7,7,6][level];
     const W=depth<4?6:7,H=depth===2?3:depth===3?4:5;
-    cards=[];history=[];delay=0;invalid=-1;
     // Offset odd layers by half a tile. Every raised tile has real support.
     for(let z=0;z<depth;z++){
       const candidates=[],cols=W-z%2,rows=H-z%2;
@@ -84,19 +156,30 @@ Arcade.add('yulegeyu',p=>{
                   solution:solution.slice(),cursor});
     if(history.length>120)history.shift();
   }
+  function pay(n){
+    if(!tour)return true;
+    if(pearls<n){
+      p.tone(142);p.say(tr('珍珠不足 · 需要 ','Need ')+n+tr(' 颗',' pearls'),.9);
+      return false;
+    }
+    pearls-=n;used+=n;
+    return true;
+  }
   function undo(){
+    if(!history.length){p.say(tr('还没有拿牌','No moves yet'),.7);return;}
+    if(!pay(1))return;
     const prev=history.pop();
-    if(!prev){p.say(tr('还没有拿牌','No moves yet'),.7);return;}
     for(const t of cards){t.state=prev.states[t.id];t.k=prev.faces[t.id];}
     ({rack,solution,cursor}=prev);flights=[];foam=[];hint=-1;invalid=-1;p.tone(296);
   }
   function tide(){
+    if(!pay(3))return;
     save();deal(true);dives++;p.say(tr('潮汐洗牌 · 已消组保留','Tide · cleared sets kept'),.88);
     p.note(294,.44);p.note(440,.69);
   }
   function suggest(){
     const available=cards.filter(selectable),freq=k=>rack.filter(i=>cards[i].k===k).length;
-    if(!available.length)return;
+    if(!available.length||tour&&hint!==-1||!pay(1))return;
     const same=k=>available.filter(t=>t.k===k).length;
     const target=solution.length?cards[solution[0]]:available.slice().sort((a,b)=>freq(b.k)-freq(a.k)||
       same(b.k)-same(a.k))[0];
@@ -117,7 +200,13 @@ Arcade.add('yulegeyu',p=>{
     flights.push({t,index,age:0});
     const triple=rack.filter(i=>cards[i].k===t.k);
     if(triple.length===3){
-      for(const i of triple)cards[i].state=2;
+      for(const i of triple){
+        cards[i].state=2;
+        if(cards[i].gold){
+          cards[i].gold=false;pearls++;shine=.95;
+          p.burst(653,32,'#fff3aa',13,80,116);p.note(987,.58);
+        }
+      }
       rack=rack.filter(i=>cards[i].state===1);
       const [x,y]=toSlot(index-1);
       foam.push({x,y,k:t.k,life:.57});
@@ -128,7 +217,10 @@ Arcade.add('yulegeyu',p=>{
     cursor=tops.sort((a,b)=>p.dist(a,t)-p.dist(b,t))[0]?.id??-1;
     if(!tops.length){
       cleared+=complete();
-      if(mode||level===3)p.done(true,cleared+tr(' 组 · 洗牌 ',' sets · tides ')+dives);
+      if(tour&&(daily||level===2)){
+        const stars=used===0?'★★★':used<=3?'★★':'★';
+        p.done(true,stars+' · '+cleared+tr(' 组 · 余珠 ',' sets · pearls ')+pearls);
+      }else if(mode||level===3)p.done(true,cleared+tr(' 组 · 洗牌 ',' sets · tides ')+dives);
       else{delay=.68;p.say(title[level]+tr(' · 清空',' · clear'),.63);p.tone(880,.31);}
     }else if(rack.length===slots){
       p.done(false,tr('槽位已满 · 消掉 ','Rack full · ')+(cleared+complete())+tr(' 组',' sets cleared'));
@@ -146,6 +238,7 @@ Arcade.add('yulegeyu',p=>{
     cursor=id;hint=-1;
   }
   function update(dt){
+    shine-=dt;
     if(delay>0){
       if((delay-=dt)<=0){level++;build();}
       return;
@@ -169,7 +262,63 @@ Arcade.add('yulegeyu',p=>{
   }
 
   // The dive window uses the same coordinates on the wall cabinet and on a phone.
-  const lagoon=p.layer(({box,dot,line,poly,ring,shade,at})=>{
+  function moonlit({box,dot,poly,line,ring,shade,glow,at,c}){
+    const rnd=p.seed(1024);
+    box(0,0,960,540,shade(0,540,'#176987','#0c425e','#132552','#211a48'));
+    glow(480,-40,456,'#4ffdd995');
+    for(let i=0;i<18;i++){
+      const x=i*71-79,b=x-225+rnd()*48;
+      poly(shade(0,384,'#d4fff72a','#caffef00'),x,0,x+4+rnd()*61,0,b+72,416,b,416);
+    }
+    for(let i=0;i<150;i++){
+      const x=rnd()*960,y=rnd()**2*38-10;
+      dot(x,y,3+rnd()*39,'#88fff232',rnd()*4);
+    }
+    // Broken submerged colonnades, with shafts and fan coral in silhouette.
+    for(let i=0;i<10;i++){
+      const x=i*110-20,y=70+rnd()*179;
+      at(x,y,(rnd()-.5)*.22,.8+rnd()*.52,()=>{
+        box(-24,0,48,407,'#021d4082',3);
+        for(let j=-16;j<22;j+=10)box(j,2,4,383,'#75ded21e');
+        for(let j=0;j<3;j++)box(-30-j*4,-7-j*10,60+j*8,10,j===2?'#286482':'#0e395c',3);
+        for(let j=0;j<4;j++){
+          const x=rnd()*60-30;
+          line('#103049',4,x,-25,x-2,-36,x+2,-40-rnd()*20);
+        }
+      });
+    }
+    for(let i=0;i<50;i++){
+      const x=rnd()*980-10,y=393+68*sin(i*4.1)+rnd()*45;
+      poly('#0d2044',x-56,540,x-28,y+19,x,y,x+28,y+11,x+74,540);
+    }
+    for(let i=0;i<34;i++){
+      const x=i%2?rnd()*256:960-rnd()*256,col=['#ef5b83','#9e63bc','#0da298','#327ba0'][i%4];
+      at(x,555,(rnd()-.5)*.64,.4+rnd(),()=>{
+        function fork(x,y,length,a){
+          const u=x+sin(a)*length,v=y-cos(a)*length;
+          line(col,length*.14,x,y,u,v);
+          if(length<16){dot(u,v,2.1,'#ffc59a');return;}
+          fork(u,v,length*.61,a-.25-rnd()*.34);
+          fork(u,v,length*.71,a+.21+rnd()*.39);
+        }
+        fork(0,0,39+rnd()*36,0);
+      });
+    }
+    for(let i=0;i<62;i++){
+      const x=rnd()*960,y=515+rnd()*32;
+      dot(x,y,36,'#101b3b',20);
+      dot(x,y-18,20,'#263363',5);
+    }
+    for(let i=0;i<220;i++){
+      const x=rnd()*960,y=rnd()*540;
+      if(i%7===0)glow(x,y,9,'#62fded82');
+      dot(x,y,.3+rnd()*1.7,'#cbfff0a1');
+    }
+    box(243,61,474,346,'#021c3852',35);
+    c.setLineDash([23,6,3,7]);c.strokeStyle='#99e4de46';c.lineWidth=1.5;
+    c.beginPath();c.roundRect(248,66,464,337,32);c.stroke();
+  }
+  const lagoon=p.layer(tour?moonlit:({box,dot,line,poly,ring,shade,at})=>{
     const rnd=p.seed(52);
     box(0,0,960,540,shade(0,540,'#3ad8ce','#169dba','#0d5c8a','#0a2859'));
     for(let j=0;j<13;j++){
@@ -271,7 +420,11 @@ Arcade.add('yulegeyu',p=>{
       box(-16,13,32,7,d,3);dot(0,-12,5,'#ffae44');
     }
   }
-  function tile(k,x,y,scale=1,shadow=false,marked=false){
+  function pearl(x,y,r){
+    dot(x,y+1,r+2,'#885022');dot(x,y,r+1,'#ffb52e');
+    dot(x,y,r*.8,'#ffe57c');dot(x-r*.23,y-r*.29,r*.48,'#fffef7');
+  }
+  function tile(k,x,y,scale=1,shadow=false,marked=false,gold=false){
     at(x,y,0,scale,()=>{
       box(-30,-26,60,62,'#0d2549af',12);
       box(-30,-29,60,61,shadow?'#113b65':'#c28650',12);
@@ -280,7 +433,74 @@ Arcade.add('yulegeyu',p=>{
       if(shadow)c.globalAlpha*=.54;
       creature(k);
       if(shadow)box(-30,-32,60,61,'#10356655',12);
+      if(gold){
+        c.globalAlpha=shadow?.65:1;
+        poly('#f49218',-30,-10,-30,-27,-24,-32,-8,-32);
+        pearl(-21,-23,7);
+      }
     });
+  }
+  function bell(x,y,phase){
+    const wave=p.time*1.7+phase;
+    at(x+sin(wave*.91)*12,y+cos(wave)*9,sin(wave*.72)*.23,.76,()=>{
+      p.glow(0,-2,86,'#8efff64a');
+      for(let i=-2;i<=2;i++){
+        c.beginPath();c.moveTo(i*10,0);
+        for(let j=1;j<=17;j++)c.lineTo(i*10+sin(j*.38+wave*2+i)*j*.78,j*(5-abs(i)));
+        c.strokeStyle=i%2?'#ffc8f6b5':'#7ff7ffa1';c.lineWidth=i%2?3.5:2.2;c.stroke();
+      }
+      const w=38+4*sin(wave*2);
+      c.fillStyle=shade(-32,8,'#d5ffffea','#aa8df8c2','#eb8bff8a');
+      c.beginPath();c.ellipse(0,0,w,35,0,Math.PI,2*Math.PI);
+      c.quadraticCurveTo(0,20,-w,0);c.fill();
+      dot(0,2,w,7,'#ffc4ffee');dot(0,3,w-4,4,'#975bc4c7');
+      dot(-12,-22,9,'#ffffffb3',4);dot(5,-27,3,'#ffffffb3');
+    });
+  }
+  const mapDate=daily?new Date(p.day*86400000).toISOString().slice(5,10).replace('-',' / '):'';
+  function instruments(){
+    const stage=daily?ruin:level;
+    if(!p.compact){
+      bell(137,63,-1.2);bell(825,47,1.3);
+      box(32,146,158,242,'#061a40d6',28);
+      text(daily?mapDate:tr('遗珠远征','Expedition'),111,179,20,'#ffe393');
+      for(let i=0;i<3;i++){
+        const y=221+i*49,active=i===stage;
+        if(active)box(40,y-19,141,38,'#99f7e0',12);
+        text(!daily&&i<stage?'✓':i+1,61,y,18,active?'#19334a':'#ffde7b');
+        text(title[i],128,y,17,active?'#123552':'#b1c4e5');
+      }
+      text(used===0?'★ ★ ★':used<=3?'★ ★':'★',111,362,21,'#ffdb7f');
+      for(let i=0;i<3;i++){
+        const y=207+i*79;
+        const cost=i===2?3:1,possible=pearls>=cost&&(i!==1||history.length);
+        box(767,y-32,177,65,'#09193ee5',18);
+        box(776,y-22,38,44,possible?'#9cf4dc':'#637391',10);
+        text('HVE'[i],795,y+1,19,'#112847');
+        text([tr('提示','Hint'),tr('撤销','Undo'),tr('洗牌','Shuffle')][i],852,y+1,17,possible?'#fffef5':'#b1bdce');
+        pearl(902,y,8);text(cost,923,y+1,18,'#ffe392');
+      }
+    }
+    box(262,9,436,44,'#08193bd6',22);
+    text(daily?tr('每日 · ','Daily · ')+mapDate:title[stage],283,31,20,'#e8fffc','left');
+    text((cleared+complete())+tr(' 组',' sets'),504,31,20,'#92efeb');
+    pearl(608,30,shine>0?14+3*sin(shine*13):12);
+    text('× '+pearls,657,31,23,'#ffdf87');
+    const drift=cards.filter(t=>!t.state&&t.side);
+    for(const side of [-1,1]){
+      const x=480+side*184,y=369;
+      box(x-(side>0?161:29),y-32,190,64,'#021532c2',14);
+      const n=drift.filter(t=>t.side===side).length;
+      if(n){
+        box(480+side*229-13,y-15,26,30,'#071b3eec',9);
+        text(n,480+side*229,y,17,'#e7feff');
+      }
+      else text('✓',480+side*116,y,26,'#74edce');
+      for(let i=-1;i<=1;i+=2){
+        const s=side*16;
+        line('#79eadb',2.9,480+s,y+7*i,480+side*8,y);
+      }
+    }
   }
   function cabinet(){
     box(34,122,158,269,'#092d4fcb',26);
@@ -306,14 +526,17 @@ Arcade.add('yulegeyu',p=>{
       const y=551-(p.time*(15+j%5*5)+j*82)%573,x=480+462*sin(j*2.08)+sin(p.time*.8+j)*9;
       ring(x,y,3+j%8,'#b2f9ff66',1.46);dot(x-1,y-2,1.25,'#daffffab');
     }
-    if(!p.compact)cabinet();
-    box(311,10,338,44,'#0b3556cd',18);
-    text(title[mode===5?4:level]+'   ·   '+depth+tr(' 层',' layers')+'   ·   '+kinds+tr(' 种',' kinds'),480,32,21);
+    if(tour)instruments();
+    else{
+      if(!p.compact)cabinet();
+      box(311,10,338,44,'#0b3556cd',18);
+      text(title[mode===5?4:level]+'   ·   '+depth+tr(' 层',' layers')+'   ·   '+kinds+tr(' 种',' kinds'),480,32,21);
+    }
     const hover=p.hover&&cards.findLast(t=>!t.state&&abs(t.x-p.hover.x)<30&&abs(t.y-p.hover.y)<31);
     for(const t of cards)if(!t.state){
       const up=selectable(t),chosen=up&&!p.cover&&p.time&&(t.id===cursor||t===hover);
       const shake=t.id===invalid&&flash>0?sin(flash*69)*4:0;
-      tile(t.k,t.x+shake,t.y,1,!up,chosen);
+      tile(t.k,t.x+shake,t.y,1,!up,chosen,t.gold);
       if(hint===t.id){
         ring(t.x,t.y-2,27+2*sin(p.time*11),'#ff9523',4);
         dot(t.x+19,t.y-21,9,'#fc771d');
@@ -325,18 +548,18 @@ Arcade.add('yulegeyu',p=>{
       const [x,y]=toSlot(i);
       box(x-26,y-30,52,62,urgent?'#7c2d45':'#174870',10);
       const id=rack[i];
-      if(id!=null&&!flights.some(f=>f.t.id===id))tile(cards[id].k,x,y,.856);
+      if(id!=null&&!flights.some(f=>f.t.id===id))tile(cards[id].k,x,y,.856,false,false,cards[id].gold);
       else if(id==null&&i%3===2)dot(x,y,4,urgent?'#febfa0':'#72cac3');
     }
     for(const f of flights){
       const [x,y]=toSlot(f.index),u=1-(1-f.age/.177)**2;
-      tile(f.t.k,p.mix(f.t.x,x,u),p.mix(f.t.y,y,u)-58*sin(u*Math.PI),1-u*.14);
+      tile(f.t.k,p.mix(f.t.x,x,u),p.mix(f.t.y,y,u)-58*sin(u*Math.PI),1-u*.14,false,false,f.t.gold);
     }
     for(const a of foam){
       c.globalAlpha=min(1,a.life*2.56);
       ring(a.x,a.y,4+(1-a.life/.57)*42,tints[a.k],5);c.globalAlpha=1;
     }
-    p.stats(mode===5?tr('自选','Custom'):(level+1)+' / 4',left(),rack.length+' / '+slots);
+    p.stats(daily?'1 / 1':tour?(level+1)+' / 3':mode===5?tr('自选','Custom'):(level+1)+' / 4',left(),rack.length+' / '+slots);
   }
   return {draw,update,portrait:{x:223,y:0,w:514,h:540}};
 });
