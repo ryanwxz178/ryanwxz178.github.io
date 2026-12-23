@@ -12,6 +12,9 @@ concurrency:
 jobs:
   publish:
     if: github.repository == 'ryanwxz178/ryanwxz178.github.io' && github.actor == 'ryanwxz178'
+    permissions:
+      actions: read
+      contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
