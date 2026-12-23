@@ -143,7 +143,7 @@ const menu = $('.side-menu');
 if (menu) {
   // On phones the directory starts folded, so the tool comes first and the list stays one tap away.
   const narrow = matchMedia('(max-width: 900px)');
-  const fold = () => { menu.open = !narrow.matches; };
+  const fold = () => { menu.open = !narrow.matches && page !== 'try-on'; };
   narrow.addEventListener('change', fold);
   menu.addEventListener('click', event => { if (narrow.matches && event.target.closest('a')) menu.open = false; });
   fold();
@@ -202,8 +202,10 @@ if ($('#copyLink')) {
     const state = $('#copyState');
     clearTimeout(timer);
     try {
-      await navigator.clipboard.writeText(location.origin + location.pathname);
-      state.textContent = tr('链接已复制', 'Link copied');
+      const sample = page === 'try-on' && $('#copyLink').dataset.sample;
+      const hash = /^(?:[0-9]|1[0-9]|2[0-6])$/.test(sample) ? '#look=' + sample : '';
+      await navigator.clipboard.writeText(location.origin + location.pathname + hash);
+      state.textContent = hash ? tr('已复制这套样片的链接','Sample link copied') : tr('链接已复制', 'Link copied');
     } catch { state.textContent = tr('请复制地址栏中的链接', 'Copy the URL from your address bar'); }
     timer = setTimeout(() => state.textContent = '', 3200);
   };
@@ -2315,6 +2317,18 @@ simple['mojibake'] = {
       title: tr(`已按 ${name} 还原 ${best.fixed} 行`, `Restored ${tally(best.fixed, 'line', 'lines')} from ${name}`), view: excerpt(best.out)};
   }
 };
+
+if (page === 'try-on') {
+  if (!window.TryOnLooks || !window.TryOnView || !window.TryOnTool || !window.TryOnPreview) {
+    const retry = text('button',tr('试衣间加载中断，点此重新加载','Loading interrupted. Reload the fitting room'));
+    retry.type = 'button';
+    retry.onclick = () => location.reload();
+    $('#fit-loading').replaceChildren(retry);
+    return;
+  }
+  window.TryOnTool({$,tr,canvas,encode,decode,complete});
+  return;
+}
 
 // The diagram editor keeps the last good graph while its source is being edited.
 if (page === 'architecture') {
