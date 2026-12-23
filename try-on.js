@@ -42,18 +42,15 @@ window.TryOnTool = helpers => {
     b.onclick = click;
     return b;
   };
-  const names = [
-    t('番茄红开衫','Red cardigan'), t('海魂条纹衫','Breton knit'), t('雾蓝衬衫','Blue shirt'),
-    t('橄榄绿工装裤','Olive cargos'), t('驼色百褶裙','Pleated skirt'), t('靛蓝牛仔裤','Indigo jeans'),
-    t('松绿衬衫裙','Green shirt dress'), t('小雏菊连衣裙','Daisy dress'), t('炭灰连体裤','Utility jumpsuit')
-  ];
-  const basePeople = data.people.map((src,i)=>({src,sample:true,index:i,name:t('模特 ','Model ')+(i+1)}));
-  const baseItems = data.garments.map((src,i)=>({
-    src,sample:true,index:i,name:names[i],type:'flat-lay',category:Object.keys(categories)[Math.floor(i/3)]
-  }));
-  const samples = data.looks.map((src,i)=>({src,sample:true,fashn:i===6 || i===11}));
+  const wardrobe=window.TryOnWardrobe({...helpers,data,view,icon,make,img,title,pressed,ready,
+    chooseSet,toggle,inspect,openLook:restore,favourite,favourites});
+  const {people:basePeople,items:baseItems,samples,selection,styles}=wardrobe;
+  const manyRun=$('#fit-batch-run'), workbench=$('#workbench');
+  const maxItems=baseItems.length+12;
+  const phone=matchMedia('(max-width:810px)');
+  let many=true, setIndex=0;
   let people = [...basePeople], items = [...baseItems];
-  let person = people[0], item = items[6], look, mode, filter = 'all', liked = false;
+  let person = people[0], item = selection[0], look, mode, filter = 'all', liked = false;
   let pending, upload, approved, active, reading = false, draw = 0, saveUrl, demoIndex = 0;
   let personNumber = 0, itemNumber = 0, settings;
   const defaults = () => ({steps:30,guidance:1.5,seed:42,free:false});
@@ -64,20 +61,52 @@ window.TryOnTool = helpers => {
     info.classList.toggle('fit-error',error);
     info.textContent = text;
   };
-  const hint = () => {
+  function hint() {
+    const consent=$('#fit-consent');
+    consent.hidden=true;
+    consent.textContent='';
+    if (many) {
+      const missing=toGenerate().length, count=selection.length;
+      const disclose=$('#fit-disclosure');
+      disclose.hidden=false;
+      if (!count) {
+        caption(manyRun,t('试试精选搭配','Try our picks'),'hanger');
+        disclose.textContent=t('选 1 至 4 件，直接同屏对比。','Select 1–4 items for a side-by-side comparison.');
+      } else if (!online) {
+        caption(manyRun,t('换一组样片','More samples'),'grid');
+        disclose.textContent=t('离线预览 · 可换样片、对比或下载搭配板。','Offline preview · browse samples, compare and save boards.');
+      } else if (!missing) {
+        const sample=person.sample && selection.every(a=>a.sample);
+        caption(manyRun,sample ? t(`上传照片试 ${count} 套`,`Try ${count} with my photo`) :
+          t('换一组衣服','Pick another set'),sample?'upload':'hanger');
+        disclose.textContent=sample ? t('选图先在本机预览，确认后再发送。','Preview locally before you send.') :
+          t('本页保留最近 12 张结果，点图可单独查看。','Open a look for details. The last 12 results stay in this tab.');
+      } else {
+        const partial=missing<count;
+        caption(manyRun,partial ? t(`确认补试 ${missing} 套`,`Send ${missing} remaining`) :
+          t(`确认试穿 ${missing} 套`,`Send and try ${missing}`),'spark');
+        consent.hidden=false;
+        consent.textContent=t(`确认后将 1 张人物照、${missing} 张${partial?'待试穿的':''}服装图和设置发送到 Hugging Face 上的 FASHN 公共服务。图片可能暂存，持有临时链接的人可能查看。仅限获授权的成年人照片。`,
+          `Confirm to send 1 photo, ${missing} ${partial?'remaining ':''}garment image${missing>1?'s':''} and settings to the public FASHN Space on Hugging Face. It may cache images accessible via temporary links. Consenting adults only.`);
+        disclose.hidden=true;
+        disclose.textContent='';
+      }
+      return;
+    }
+    $('#fit-disclosure').hidden=false;
     $('#fit-disclosure').textContent = online ?
       t('确认后才向 Hugging Face 的 FASHN 服务发送两张图。','Only confirmation sends both images to FASHN on Hugging Face.') :
       t('离线预览 · 可换样片、对比或下载搭配板。','Offline preview · browse samples, compare and save boards.');
-  };
-  hint();
+  }
   function lock() {
     const busy = !!active || reading;
     for (const control of [demo,$('#fit-tune'),$('#fit-edit'),$('#fit-reuse'),$('#fit-clear'),$('#fit-prev'),$('#fit-next'),
-      $('#fit-liked'),$('#fit-heart'),$('#fit-inspect'),...values('filter'),
+      $('#fit-liked'),$('#fit-heart'),$('#fit-inspect'),$('#fit-browse'),$('#fit-unpick'),...values('filter'),...values('layout'),
       $('#fit-person-file'),$('#fit-garment-file'),$('#fit-person'),$('#fit-garment'),
-      ...document.querySelectorAll('#fit-people button,#fit-items button,#fit-history button')]) control.disabled = busy;
-    run.disabled = busy;
-    run.hidden = !!active;
+      ...document.querySelectorAll('#fit-people button,#fit-items button,#fit-history button,#fit-sets button,#fit-picks button,#fit-batch button')]) control.disabled = busy;
+    run.disabled = manyRun.disabled = busy;
+    run.hidden = many || !!active;
+    manyRun.hidden = !many || !!active;
     $('#fit-cancel').hidden = !active;
     $('#fit-tune').hidden = !online;
     $('#fit-progress').hidden = !active;
@@ -85,13 +114,35 @@ window.TryOnTool = helpers => {
     $('#fit-tune').classList.toggle('fit-modified',JSON.stringify(settings)!==JSON.stringify(defaults()));
     if (!online) caption(run,t('本机搭配板','Reference board'),'grid');
   }
-  function fitting() {
-    const cached = history.find(entry=>entry.person===person && entry.item===item);
+  function fitting(a=item) {
+    const cached = history.find(entry=>entry.person===person && entry.item===a &&
+      (!many || Object.keys(settings).every(k=>settings[k]===entry.settings[k])));
     if (cached) return cached.look;
-    if (person.sample && item.sample) return samples[person.index*9+item.index];
+    if (person.sample && a.sample) return samples[wardrobe.number(person,a)];
   }
+  function entries() {
+    return selection.map(a=>({person,item:a,look:fitting(a),settings:{...settings}}));
+  }
+  function toGenerate() {
+    return selection.filter(a=>!fitting(a));
+  }
+  // On narrow screens keep the consent action next to the photo, even if
+  // the wardrobe and controls would otherwise be another screen below it.
+  function placeSubmit() {
+    const inPreview=phone.matches && many && online && (!!active || toGenerate().length>0);
+    const target=$(inPreview?'.fit-proof':'.fit-inspector'), bar=$('#fit-submit');
+    if (bar.parentElement!==target) target.append(bar);
+    $('#fit-review').hidden=!inPreview || !!active;
+  }
+  phone.addEventListener('change',placeSubmit);
+  function review() {
+    if (phone.matches) $('.fit-proof').scrollIntoView({block:'start'});
+    else if (!onScreen(manyRun)) manyRun.scrollIntoView({block:'nearest'});
+  }
+  $('#fit-review').onclick=review;
   function visible() {
-    return items.filter(a=>(filter==='all' || a.category===filter) && (!liked || favourites.has(a)));
+    const list=many ? [...items.filter(a=>!a.sample),...wardrobe.order] : items;
+    return list.filter(a=>(filter==='all' || a.category===filter) && (!liked || favourites.has(a)));
   }
   function reveal(container) {
     const node=container.querySelector('[aria-pressed=true]');
@@ -103,7 +154,9 @@ window.TryOnTool = helpers => {
     else if (card.bottom>box.bottom-3) container.scrollTop+=card.bottom-box.bottom+5;
   }
   // Recover the current thumbnails when the three-column grid becomes a swipe strip.
-  const resize=new ResizeObserver(entries=>entries.forEach(entry=>reveal(entry.target)));
+  const resize=new ResizeObserver(entries=>entries.forEach(entry=>{
+    if (!many || entry.target!==grid) reveal(entry.target);
+  }));
   resize.observe(grid);
   resize.observe($('#fit-people'));
   function showPeople() {
@@ -124,13 +177,17 @@ window.TryOnTool = helpers => {
   }
   function showItems() {
     const choices = visible();
+    $('#fit-total').textContent=choices.length;
+    const scroll=[grid.scrollLeft,grid.scrollTop];
     const nodes = choices.map(a=>{
-      const b = thumb(a,a.name,()=>setPair(person,a));
-      pressed(b,a===item);
+      const b = thumb(a,a.name,()=>many ? toggle(a) : setPair(person,a));
+      const index=selection.indexOf(a);
+      pressed(b,many ? index>=0 : a===item);
       b.dataset.item = a.sample ? a.index : 'custom';
       b.classList.toggle('fit-product',!!a.sample);
       if (favourites.has(a)) b.insertAdjacentHTML('beforeend',icon('heart'));
-      if (a===item) b.insertAdjacentHTML('beforeend',`<i>${icon('check')}</i>`);
+      if (many && index>=0) b.append(make('i','',String(index+1)));
+      else if (!many && a===item) b.insertAdjacentHTML('beforeend',`<i>${icon('check')}</i>`);
       return b;
     });
     if (!nodes.length) {
@@ -141,9 +198,12 @@ window.TryOnTool = helpers => {
       nodes.push(empty);
     }
     grid.replaceChildren(...nodes);
-    reveal(grid);
+    if (many) {
+      grid.scrollTo(...scroll);
+      wardrobe.showSelection();
+    } else reveal(grid);
     const detail=$('#fit-detail');
-    detail.hidden=choices.length>3 || !choices.includes(item);
+    detail.hidden=many || choices.length>3 || !choices.includes(item);
     if (detail.hidden) {
       $('#fit-inspect img').removeAttribute('src');
       $('#fit-swatches').replaceChildren();
@@ -175,6 +235,57 @@ window.TryOnTool = helpers => {
     save.removeAttribute('href');
     save.hidden=true;
   }
+  function link(blob,label,name) {
+    saveUrl=URL.createObjectURL(blob);
+    caption(save,label,'download');
+    save.download=name+'.png';
+    save.href=saveUrl;
+    save.hidden=false;
+  }
+  function layout(batch) {
+    many=batch;
+    workbench.classList.toggle('fit-many',many);
+    select('layout',many?'batch':'single');
+    $('.fit-studio').hidden=$('#fit-single-actions').hidden=$('.fit-selection').hidden=many;
+    $('#fit-collection').hidden=$('#fit-sets').hidden=$('#fit-bag').hidden=!many;
+    $('#fit-collection-label').hidden=!many;
+    if (!many) $('#fit-expand').hidden=true;
+    $(many?'#fit-batch-actions':'#fit-single-actions').append(save);
+    $(many?'#fit-submit':'#fit-stage').append($('#fit-progress'));
+    placeSubmit();
+    if (many) view.clear(); else wardrobe.clear();
+  }
+  function share(sample='',outfits='') {
+    // A link can refer only to built-in images, never to a user's photo or remote results.
+    const copy=$('#copyLink');
+    copy.dataset.sample=sample;
+    copy.dataset.outfits=outfits;
+    title(copy,sample || outfits ? t('复制样片链接','Copy sample link') : t('复制工具链接','Copy tool link'));
+  }
+  async function showBatch() {
+    const id=++draw;
+    revoke();
+    const group=entries(), done=group.filter(e=>e.look);
+    const demo=group.length && group.every(e=>e.look?.sample);
+    share('',demo ? [person.index,...selection.map(a=>a.index)].join('.') : '');
+    wardrobe.show(person,group,active);
+    if (!active) hint();
+    placeSubmit();
+    lock();
+    if (!group.length) return;
+    const output=done.length ? lineup(done) : [{image:person,label:t('人物照','Photo')},
+      ...selection.map(a=>({image:a,label:a.name}))];
+    try {
+      await Promise.all(output.map(e=>ready(e.image)));
+      if (id!==draw) return;
+      const blob=await view.sheet(output);
+      if (id!==draw) return;
+      if (done.length) link(blob,t('下载拼图','Save sheet'),'looks');
+      else link(blob,t('下载搭配板','Save board'),'outfit-board');
+    } catch {
+      if (id===draw) alert(t('拼图暂时无法导出，点开单套可单独下载。','Cannot save this sheet. Open a single look to save it separately.'),true);
+    }
+  }
   async function update(next) {
     const id = ++draw;
     mode = next;
@@ -199,11 +310,7 @@ window.TryOnTool = helpers => {
         label=t('下载试穿图','Save look'); name='try-on';
       } else return;
       if (draw !== id) return;
-      saveUrl=URL.createObjectURL(blob);
-      caption(save,label,'download');
-      save.download=name+'.png';
-      save.href=saveUrl;
-      save.hidden=false;
+      link(blob,label,name);
     } catch {
       if (draw===id) alert(t('无法读取图片，请重新选择。','The image could not be loaded. Choose another.'),true);
     }
@@ -212,22 +319,67 @@ window.TryOnTool = helpers => {
     if (active || reading) return;
     const old = document.activeElement;
     const focus = old.closest('#fit-people,#fit-items')?.id;
+    const focused=old.closest('#fit-items button');
+    const index=focused ? [...grid.children].indexOf(focused) : -1;
     person=p; item=a;
-    look=chosen || fitting();
-    // A public link may identify a built-in look, never a user's photo or remote result.
-    const sample=look?.sample;
-    $('#copyLink').dataset.sample=sample ? String(person.index*9+item.index) : '';
-    title($('#copyLink'),sample ? t('复制样片链接','Copy sample link') : t('复制工具链接','Copy tool link'));
-    if (!visible().includes(item)) {
+    look=many ? null : chosen || fitting();
+    if (!many && !visible().includes(item)) {
       if (filter!==item.category) filter='all';
       if (!favourites.has(item)) liked=false;
     }
     alert();
     showPeople(); showItems(); showTray();
-    if (focus) $('#'+focus+' [aria-pressed="true"]')?.focus({preventScroll:true});
+    if (many && index>=0) grid.children[index]?.focus({preventScroll:true});
+    else if (focus) $('#'+focus+' [aria-pressed="true"]')?.focus({preventScroll:true});
+    if (many) return showBatch();
+    share(look?.sample ? String(look.index) : '');
+    hint();
     update(look ? (mode==='split' ? 'split' : 'result') : 'board');
   }
+  function toggle(a) {
+    if (active || reading) return;
+    wardrobe.change(a);
+    setPair(person,selection.includes(a) ? a : selection[0] || a);
+  }
+  function chooseSet(index,p=person) {
+    if (active || reading) return;
+    setIndex=(index+styles.length)%styles.length;
+    wardrobe.set(styles[setIndex].items);
+    filter='all'; liked=false;
+    grid.scrollTo(0,0);
+    setPair(p,selection[0]);
+    const bar=$('#fit-sets'), b=bar.children[setIndex];
+    if (b.offsetLeft<bar.scrollLeft || b.offsetLeft+b.offsetWidth>bar.scrollLeft+bar.clientWidth)
+      bar.scrollLeft=b.offsetLeft-(bar.clientWidth-b.offsetWidth)/2;
+  }
+  function nextSet(step=1) {
+    chooseSet(setIndex+step);
+  }
+  $('#fit-unpick').onclick=()=>{
+    wardrobe.set([]);
+    setPair(person,item);
+  };
+  $('#fit-browse').onclick=()=>{
+    const list=[...items.filter(a=>!a.sample),...wardrobe.order];
+    wardrobe.browse(list,many,item,first=>{
+      filter='all'; liked=false;
+      setPair(person,first);
+      if (many && toGenerate().length && online) review();
+      else $('.fit-proof').scrollIntoView({block:'nearest'});
+    });
+  };
+  choose('layout',key=>{
+    if (many===(key==='batch')) return;
+    layout(!many);
+    setPair(person,item);
+  });
+  function crop(key) {
+    select('crop',key);
+    $('#fit-batch').dataset.region=key;
+  }
+  choose('crop',crop);
   function advance(step) {
+    if (many) return nextSet(step);
     const list=visible();
     if (!list.length || active || reading) return;
     const index=list.indexOf(item);
@@ -239,35 +391,48 @@ window.TryOnTool = helpers => {
   choose('mode',update);
   function applyFilter() {
     const list=visible();
-    if (list.length && !list.includes(item)) setPair(person,list[0]);
+    if (many) grid.scrollTo(0,0);
+    if (!many && list.length && !list.includes(item)) setPair(person,list[0]);
     else showItems();
   }
   choose('filter',key=>{ filter=key; applyFilter(); });
   $('#fit-liked').onclick=()=>{ liked=!liked; applyFilter(); };
-  $('#fit-heart').onclick=()=>{
-    if (favourites.has(item)) favourites.delete(item); else favourites.add(item);
+  function favourite(a) {
+    if (favourites.has(a)) favourites.delete(a); else favourites.add(a);
     applyFilter();
-  };
+    if (many) {
+      const b=$('#fit-batch').children[selection.indexOf(a)]?.querySelector('.fit-favourite');
+      if (b) pressed(b,favourites.has(a));
+    }
+  }
+  $('#fit-heart').onclick=()=>favourite(item);
   function example(index) {
     filter='all'; liked=false; mode='result';
     view.reset();
-    setPair(basePeople[Math.floor(index/9)],baseItems[index%9],samples[index]);
+    layout(false);
+    setPair(...wardrobe.pair(index));
   }
   demo.onclick=()=>{
-    const sequence=[0,2,7,12,22,6,10,26,4,3,25,11,5,18,8,1,19,15,14,21,23,9,17,13,16,20,24];
-    let next;
-    do { next=sequence[demoIndex++%sequence.length]; } while (look===samples[next]);
-    example(next);
+    if (many) {
+      const next=(wardrobe.currentStyle()+1)%styles.length;
+      const p=person.sample ? (person.index+Number(next===0))%basePeople.length : 0;
+      chooseSet(next,basePeople[p]);
+    } else {
+      let next;
+      do { next=(demoIndex++*17)%samples.length; } while (look===samples[next]);
+      example(next);
+    }
     complete('try-on');
-    if ($('#fit-stage').getBoundingClientRect().top < 0) $('#fit-stage').scrollIntoView({block:'nearest'});
+    const stage=$('.fit-proof');
+    if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({block:'nearest'});
   };
   document.addEventListener('keydown',e=>{
     if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || $('dialog[open]') ||
         e.target.closest('input,select,textarea,[contenteditable],nav')) return;
     if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
       e.preventDefault(); advance(e.key==='ArrowRight' ? 1:-1);
-    } else if (e.key.toLowerCase()==='z') $('#fit-enlarge').click();
-    else if (e.key.toLowerCase()==='h') $('#fit-mirror').click();
+    } else if (e.key.toLowerCase()==='z') $(many?'#fit-expand':'#fit-enlarge').click();
+    else if (!many && e.key.toLowerCase()==='h') $('#fit-mirror').click();
     else if (e.key.toLowerCase()==='v' && look) update(mode==='split'?'result':'split');
   });
 
@@ -345,11 +510,11 @@ window.TryOnTool = helpers => {
     $('#fit-product').removeAttribute('src');
     $('#fit-palette').replaceChildren();
   };
-  $('#fit-inspect').onclick=$('#fit-edit').onclick=async()=>{
-    const selected=item;
+  async function inspect(selected) {
     await ready(selected);
-    if (selected===item && !$('dialog[open]')) showProduct(selected);
-  };
+    if (items.includes(selected) && !active && !reading && !$('dialog[open]')) showProduct(selected);
+  }
+  $('#fit-inspect').onclick=$('#fit-edit').onclick=()=>inspect(item);
   $('#fit-choose').onclick=()=>{
     const a=pending;
     panel.close();
@@ -359,24 +524,30 @@ window.TryOnTool = helpers => {
     const updated={...a,category,type};
     if (items.includes(a)) {
       items[items.indexOf(a)]=updated;
+      wardrobe.replace(a,updated);
       if (favourites.delete(a)) favourites.add(updated);
-    } else items.unshift(updated);
+    } else {
+      items.unshift(updated);
+      if (many) wardrobe.change(updated);
+    }
     filter='all'; liked=false;
     setPair(person,updated);
-    grid.scrollTop=0;
+    grid.scrollTo(0,0);
   };
   $('#fit-remove').onclick=()=>{
     const a=pending;
     panel.close();
     favourites.delete(a);
     items=items.filter(v=>v!==a);
-    setPair(person,items[0]);
+    if (selection.includes(a)) wardrobe.change(a);
+    setPair(person,selection[0] || items[0]);
   };
   function addPerson(asset) {
     const photo={...asset, sample:false, name:t('我的照片 ','Photo ')+(++personNumber)};
     people=[photo,...people.filter(p=>!p.sample).slice(0,3),...basePeople];
     setPair(photo,item);
     $('#fit-people').scrollLeft=0;
+    if (many && selection.length && online) review();
   }
   async function input(file,role) {
     if (reading || active || !file) return;
@@ -385,8 +556,8 @@ window.TryOnTool = helpers => {
       $('#fit-upload-choice').showModal();
       return;
     }
-    if (role==='garment' && items.length>=21) {
-      alert(t('衣橱最多可添加 12 件衣服。点击铅笔图标移除一件再试。','You can add up to 12 items. Edit an item to remove it first.'),true);
+    if (role==='garment' && items.length>=maxItems) {
+      alert(t('衣橱最多可添加 12 件衣服。请先在服装详情中移除一件。','You can add up to 12 items. Edit an item to remove it first.'),true);
       return;
     }
     reading=true; lock(); alert();
@@ -467,11 +638,13 @@ window.TryOnTool = helpers => {
       const same=items.findIndex(i=>i.src===entry.item.src);
       if (same>=0) {
         if (favourites.delete(items[same])) favourites.add(entry.item);
+        wardrobe.replace(items[same],entry.item);
         items[same]=entry.item;
-      } else if (items.length<21) items.unshift(entry.item);
+      } else if (items.length<maxItems) items.unshift(entry.item);
       else return alert(t('衣橱已满，请先移除一件服装。','Your wardrobe is full. Remove an item first.'),true);
     }
     if (entry.settings) settings={...entry.settings};
+    layout(false);
     mode='result';
     setPair(entry.person,entry.item,entry.look);
     $('#fit-stage').scrollIntoView({block:'nearest'});
@@ -490,9 +663,9 @@ window.TryOnTool = helpers => {
     alert();
     showTray();
   };
-  function lineup() {
-    if (pinned.length===1) return [{image:pinned[0].person,label:t('原图','Before')},{image:pinned[0].look,label:pinned[0].item.name}];
-    return pinned.map(p=>({image:p.look,label:p.item.name}));
+  function lineup(group) {
+    if (group.length===1) return [{image:group[0].person,label:t('原图','Before')},{image:group[0].look,label:group[0].item.name}];
+    return group.map(p=>({image:p.look,label:p.item.name}));
   }
   const area=$('#fit-lineup');
   function region(key) {
@@ -500,11 +673,13 @@ window.TryOnTool = helpers => {
     area.dataset.region=key;
   }
   choose('region',region);
-  $('#fit-peek').onclick=$('#fit-show-compare').onclick=()=>{
-    const entries=lineup();
-    region('all');
-    area.dataset.count=entries.length;
-    area.replaceChildren(...entries.map(({image,label})=>{
+  let comparison=[];
+  function compare(group,focus='all') {
+    if (!group.length) return;
+    comparison=lineup(group);
+    region(focus);
+    area.dataset.count=comparison.length;
+    area.replaceChildren(...comparison.map(({image,label})=>{
       const figure=make('figure');
       const frame=make('div','fit-frame');
       frame.append(img(image,label));
@@ -512,13 +687,15 @@ window.TryOnTool = helpers => {
       return figure;
     }));
     $('#fit-compare').showModal();
-  };
+  }
+  $('#fit-peek').onclick=$('#fit-show-compare').onclick=()=>compare(pinned);
+  $('#fit-expand').onclick=()=>compare(entries().filter(e=>e.look),value('crop'));
   const copySheet=$('#fit-compare-copy');
   copySheet.hidden=!(window.ClipboardItem && navigator.clipboard?.write);
   copySheet.onclick=async()=>{
     const label=copySheet.querySelector('span');
     try {
-      await navigator.clipboard.write([new ClipboardItem({'image/png':view.sheet(lineup())})]);
+      await navigator.clipboard.write([new ClipboardItem({'image/png':view.sheet(comparison)})]);
       label.textContent=t('已复制','Copied');
     } catch {
       label.textContent=t('请改用下载','Use download');
@@ -527,11 +704,11 @@ window.TryOnTool = helpers => {
   };
   $('#fit-compare-save').onclick=async()=>{
     const link=make('a');
-    link.href=URL.createObjectURL(await view.sheet(lineup()));
+    link.href=URL.createObjectURL(await view.sheet(comparison));
     link.download='looks.png'; link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),15000);
   };
-  $('#fit-compare').onclose=()=>area.replaceChildren();
+  $('#fit-compare').onclose=()=>{ area.replaceChildren(); comparison=[]; };
   $('#fit-clear').onclick=()=>$('#fit-reset-dialog').showModal();
   $('#fit-keep').onclick=()=>$('#fit-reset-dialog').close();
   $('#fit-discard').onclick=()=>{
@@ -539,10 +716,15 @@ window.TryOnTool = helpers => {
     pinned.length=history.length=0;
     favourites.clear();
     people=[...basePeople]; items=[...baseItems];
-    filter='all'; liked=false; demoIndex=personNumber=itemNumber=0; mode='result';
+    filter='all'; liked=false; demoIndex=personNumber=itemNumber=setIndex=0; mode='result';
     settings=defaults();
+    wardrobe.set(styles[0].items);
+    grid.scrollTo(0,0);
+    $('#fit-sets').scrollLeft=0;
+    crop('all');
+    layout(true);
     view.reset();
-    setPair(people[0],items[6]);
+    setPair(people[0],selection[0]);
     demo.focus({preventScroll:true});
     alert(t('已清空本页记录，恢复到示例。','Session cleared. Showing the sample.'));
   };
@@ -561,6 +743,7 @@ window.TryOnTool = helpers => {
     if (!seed.reportValidity()) return;
     settings={steps:Number(value('steps')),guidance:Number(guide.value),seed:Number(seed.value),free:value('free')==='on'};
     tune.close();
+    if (many) { alert(); showBatch(); }
     lock();
   };
 
@@ -596,75 +779,133 @@ window.TryOnTool = helpers => {
     settings:t('请检查生成设置后重试。','Check the settings and try again.'),
     size:t('图片数据过大，请先压缩图片。','Image data is too large. Compress the image first.')
   };
-  $('#fit-approve').onclick=async()=>{
-    if (active || !approved || !confirm.open || !online) return;
-    const inputs=approved;
+  $('#fit-approve').onclick=()=>{
+    if (active || !approved || !confirm.open || !online || many) return;
+    const {person,item,settings}=approved;
     confirm.close();
-    const controller=new AbortController();
-    active={controller};
+    generate(person,[item],settings);
+  };
+  manyRun.onclick=()=>{
+    if (active || reading || !many) return;
+    if (!selection.length) return chooseSet(0);
+    if (!online) return demo.click();
+    const requested=toGenerate();
+    if (requested.length) return generate(person,requested,{...settings});
+    if (person.sample && selection.every(a=>a.sample)) $('#fit-person').click();
+    else nextSet();
+  };
+
+  // One bounded upload and one job at a time. A cancelled, failed or rate-limited
+  // run retains every successful image. Retrying only requests missing pairs.
+  async function generate(subject,requested,options) {
+    const controller=new AbortController(), {signal}=controller;
+    const cancel=$('#fit-cancel'), elapsed=$('#fit-progress time');
+    const trigger=many?manyRun:run;
+    const start=Date.now();
+    let index=0, expired=false, timer, completed=0, failure='';
+    active={controller,current:requested[0]};
     alert(); lock();
-    $('#fit-cancel').focus({preventScroll:true});
-    const start=Date.now(), elapsed=$('#fit-progress time');
-    const stage=key=>{
-      $('#fit-progress strong').textContent=stages[key];
-      $('#fit-disclosure').textContent=stages[key];
-    };
+    $('#fit-consent').hidden=true;
+    $('#fit-disclosure').hidden=many;
+    if (many) {
+      // Keep matching results in the bounded history while new ones arrive.
+      const selected=new Set(entries().map(e=>e.look).filter(Boolean));
+      history.sort((a,b)=>Number(selected.has(b.look))-Number(selected.has(a.look)));
+      showBatch();
+    }
+    cancel.focus({preventScroll:true});
+    function stage(key) {
+      const text=key==='upload'&&many ? t('正在上传图片','Uploading images') : stages[key];
+      const progress=many ? `${index+1} / ${requested.length} · ${text}` : text;
+      $('#fit-progress strong').textContent=progress;
+      if (!many) $('#fit-disclosure').textContent=progress;
+    }
+    function restartTimer() {
+      clearTimeout(timer);
+      timer=setTimeout(()=>{ expired=true; controller.abort(); },180000);
+    }
     stage('prepare'); elapsed.textContent='0 s';
-    const cancel=$('#fit-cancel');
     const counter=setInterval(()=>{
       elapsed.textContent=Math.floor((Date.now()-start)/1000)+' s';
-      cancel.querySelector('span').textContent=cancel.title+' · '+elapsed.textContent;
+      if (!many) cancel.querySelector('span').textContent=cancel.title+' · '+elapsed.textContent;
     },1000);
-    let expired=false;
-    const timeout=setTimeout(()=>{ expired=true; controller.abort(); },180000);
     if (!onScreen(cancel)) cancel.scrollIntoView({block:'nearest'});
-    let result;
     try {
-      const files=await Promise.all([payload(inputs.person),payload(inputs.item)]);
-      controller.signal.throwIfAborted();
-      const blob=await service({...inputs.settings,person:files[0],garment:files[1],
-        category:inputs.item.category,type:inputs.item.type},controller.signal,stage);
-      result=await prepare(blob,true);
-      controller.signal.throwIfAborted();
+      restartTimer();
+      const [photo,...images]=await Promise.all([subject,...requested].map(payload));
+      signal.throwIfAborted();
+      const garments=requested.map(({category,type},i)=>({category,type,image:images[i]}));
+      const infer=await service({...options,person:photo,garments},signal,stage);
+      for (;index<requested.length;index++) {
+        signal.throwIfAborted();
+        restartTimer();
+        const a=requested[index];
+        active.current=a;
+        if (index && many) showBatch();
+        const blob=await infer(index);
+        signal.throwIfAborted();
+        const image=await prepare(blob,true);
+        signal.throwIfAborted();
+        history.unshift({person:subject,item:a,settings:options,look:image});
+        history.splice(12);
+        completed++;
+        if (many) showTray();
+      }
     } catch(e) {
-      result=null;
-      if (controller.signal.aborted) {
-        alert(expired ? t('等待超过 3 分钟，已停止等待。服务可能仍在处理。','Stopped waiting after 3 minutes. The service may still be processing.') :
-          t('已停止等待。服务可能继续处理已发送的图片。','Stopped waiting. The service may still process submitted images.'));
+      if (signal.aborted) {
+        failure=expired ? t('等待超过 3 分钟，已停止等待。服务可能仍在处理。','Stopped waiting after 3 minutes. The service may still be processing.') :
+          t('已停止等待。服务可能继续处理已发送的图片。','Stopped waiting. The service may still process submitted images.');
       } else {
-        alert(messages[e.message] || t('无法连接 Hugging Face，请检查网络后重试。可先保存本机搭配板。','Cannot reach Hugging Face. Check your network or save a reference board for now.'),true);
+        failure=messages[e.message] || t('无法连接 Hugging Face，请检查网络后重试。','Cannot reach Hugging Face. Check your network and try again.');
       }
     } finally {
-      clearInterval(counter); clearTimeout(timeout);
+      clearInterval(counter); clearTimeout(timer);
       active=null;
       cancel.querySelector('span').textContent=cancel.title;
-      hint();
-      lock();
-      run.focus({preventScroll:true});
+      hint(); lock();
     }
-    if (result) {
-      history.unshift({...inputs,look:result});
-      history.splice(12);
+    if (many) showBatch();
+    else if (completed) {
       mode='result';
-      setPair(inputs.person,inputs.item,result);
-      complete('try-on');
-      if (!onScreen($('#fit-stage'))) $('#fit-stage').scrollIntoView({block:'center'});
-    } else if (!onScreen(info)) info.scrollIntoView({block:'nearest'});
-  };
+      setPair(subject,requested[0],history[0].look);
+    }
+    trigger.focus({preventScroll:true});
+    if (completed) complete('try-on');
+    if (failure) {
+      const retained=completed ? t(`已保留 ${completed} 套。`,`Saved ${completed} in this tab. `) : '';
+      alert(retained+failure,!signal.aborted);
+      if (!onScreen(info)) info.scrollIntoView({block:'nearest'});
+    } else if (!$('dialog[open]')) {
+      const stage=$(many?'#fit-collection':'#fit-stage');
+      if (!onScreen(stage)) stage.scrollIntoView({block:'center'});
+    }
+  }
   const onScreen=node=>{
     const box=node.getBoundingClientRect();
     return box.top>56 && box.bottom<innerHeight;
   };
   window.addEventListener('pagehide',()=>{ active?.controller.abort(); revoke(); });
-  window.addEventListener('pageshow',e=>{ if(e.persisted) update(mode); });
+  window.addEventListener('pageshow',e=>{ if (e.persisted) many ? showBatch() : update(mode); });
   function linkedLook() {
-    const linked=/^#look=([0-9]|1[0-9]|2[0-6])$/.exec(location.hash);
-    if (linked && !active && !reading && !$('dialog[open]')) {
+    if (active || reading || $('dialog[open]')) return false;
+    const linked=/^#look=([0-9]|[1-7][0-9]|80)$/.exec(location.hash);
+    if (linked) {
       example(Number(linked[1]));
+      return true;
+    }
+    const group=/^#set=([0-2](?:\.(?:[0-9]|1[0-9]|2[0-6])){1,4})$/.exec(location.hash);
+    if (group) {
+      const [p,...indices]=group[1].split('.').map(Number);
+      if (new Set(indices).size!==indices.length) return false;
+      layout(true);
+      wardrobe.set(indices.map(i=>baseItems[i]));
+      setIndex=Math.max(0,wardrobe.currentStyle());
+      filter='all'; liked=false;
+      setPair(basePeople[p],selection[0]);
       return true;
     }
     return false;
   }
   window.addEventListener('hashchange',linkedLook);
-  if (!linkedLook()) setPair(person,item);
+  if (!linkedLook()) { layout(true); setPair(person,item); }
 };

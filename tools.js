@@ -203,9 +203,11 @@ if ($('#copyLink')) {
     clearTimeout(timer);
     try {
       const sample = page === 'try-on' && $('#copyLink').dataset.sample;
-      const hash = /^(?:[0-9]|1[0-9]|2[0-6])$/.test(sample) ? '#look=' + sample : '';
+      const set = page === 'try-on' && $('#copyLink').dataset.outfits;
+      const hash = /^(?:[0-9]|[1-7][0-9]|80)$/.test(sample) ? '#look=' + sample :
+        /^[0-2](?:\.(?:[0-9]|1[0-9]|2[0-6])){1,4}$/.test(set) ? '#set=' + set : '';
       await navigator.clipboard.writeText(location.origin + location.pathname + hash);
-      state.textContent = hash ? tr('已复制这套样片的链接','Sample link copied') : tr('链接已复制', 'Link copied');
+      state.textContent = hash ? tr('已复制样片链接','Sample link copied') : tr('链接已复制', 'Link copied');
     } catch { state.textContent = tr('请复制地址栏中的链接', 'Copy the URL from your address bar'); }
     timer = setTimeout(() => state.textContent = '', 3200);
   };
@@ -2319,7 +2321,8 @@ simple['mojibake'] = {
 };
 
 if (page === 'try-on') {
-  if (!window.TryOnLooks || !window.TryOnView || !window.TryOnTool || !window.TryOnPreview) {
+  if (!window.TryOnLooks || !window.TryOnView || !window.TryOnTool || !window.TryOnPreview ||
+      !window.TryOnWardrobe || window.TryOnLooks.looks?.length !== 81) {
     const retry = text('button',tr('试衣间加载中断，点此重新加载','Loading interrupted. Reload the fitting room'));
     retry.type = 'button';
     retry.onclick = () => location.reload();

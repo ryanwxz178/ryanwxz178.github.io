@@ -76,25 +76,39 @@
     }
   }
 
-  window.TryOnService = async ({person, garment, category, type, steps, guidance, seed, free}, signal, stage) => {
-    if (!['tops','bottoms','one-pieces'].includes(category) || !['flat-lay','model'].includes(type) ||
+  // Submit one photo once. The short-lived file handles never leave this closure.
+  // Every job starts from that same photo, including jobs for different categories.
+  window.TryOnService = async ({person, garments, steps, guidance, seed, free}, signal, stage) => {
+    if (!Array.isArray(garments) || !garments.length || garments.length > 4 ||
+        garments.some(g => !['tops','bottoms','one-pieces'].includes(g.category) ||
+          !['flat-lay','model'].includes(g.type)) ||
         ![20,30,50].includes(steps) || !Number.isFinite(guidance) || guidance < 1 || guidance > 3 ||
         !Number.isInteger(seed) || seed < 0 || seed > 2147483647 || typeof free !== 'boolean') fail('settings');
     const body = new FormData();
-    for (const [name, image] of [['person',person], ['garment',garment]]) {
+    const images = [person, ...garments.map(g => g.image)];
+    for (const [i, image] of images.entries()) {
+      const name = !i ? 'person' : garments.length === 1 ? 'garment' : 'garment-' + i;
       if (!(image instanceof Blob) || !['image/jpeg','image/webp'].includes(image.type) ||
           !image.size || image.size > 5000000) fail('size');
       body.append('files', image, name + (image.type === 'image/jpeg' ? '.jpg' : '.webp'));
     }
     stage('upload');
     const paths = await json(await request('upload', signal, {method:'POST', body}));
-    if (!Array.isArray(paths) || paths.length !== 2 ||
+    if (!Array.isArray(paths) || paths.length !== images.length ||
         paths.some(path => typeof path !== 'string' || !filePath.test(path))) fail('invalid');
     const files = paths.map(path => ({path, meta:{_type:'gradio.FileData'}}));
+    return async index => {
+      if (!Number.isInteger(index) || index < 0 || index >= garments.length) fail('settings');
+      const {category,type} = garments[index];
+      return generate([files[0],files[index+1],category,type,steps,guidance,seed,free],signal,stage);
+    };
+  };
+
+  async function generate(data,signal,stage) {
     stage('queue');
     const ticket = await json(await request('call/try_on', signal, {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({data: [...files, category, type, steps, guidance, seed, free]})
+      body: JSON.stringify({data})
     }));
     if (ticket?.error) problem(ticket.error);
     const id = ticket?.event_id;
@@ -105,5 +119,5 @@
     const response = await request('file=' + path, signal);
     if (!/^image\/(webp|png|jpeg)\b/i.test(response.headers.get('content-type'))) fail('invalid');
     return read(response, 8000000);
-  };
+  }
 })();

@@ -40,6 +40,8 @@ window.TryOnView = ({$, tr:t, canvas, encode}) => {
   const resultLabel = t('试穿','Try-on');
   const before = t('原图','Before');
   const board = t('搭配板','Board');
+  const regions = {all:t('全身','Full'),upper:t('上身','Upper'),lower:t('下身','Lower')};
+  const inspect = t('同步查看细节','Inspect everyone together');
   const save = $('#save');
   const accept = 'image/jpeg,image/png,image/webp';
   const heading = $('.heading');
@@ -48,6 +50,18 @@ window.TryOnView = ({$, tr:t, canvas, encode}) => {
   $('#inputs').innerHTML = `
     <div class="fit-space">
       <div class="fit-proof">
+        <div class="fit-row fit-layout-bar">
+          ${group('layout',{batch:t('多套对比','Compare looks'),single:t('单件试穿','Single')},t('试穿方式','Fitting mode'),'batch')}
+          <span id="fit-collection-label" role="status"></span>
+          ${button('expand','enlarge',t('放大对比','Expand'))}
+        </div>
+        <div id="fit-collection" aria-label="${t('同屏试穿','Outfit comparison')}">
+          <div id="fit-batch" data-region="all"></div>
+          <div id="fit-batch-actions" class="fit-actions">
+            ${group('crop',regions,inspect,'all')}
+            <span id="fit-instruction"></span>
+          </div>
+        </div>
         <div class="fit-studio">
           <div class="fit-stage" id="fit-stage">
             <canvas id="fit-image" role="img" width="576" height="864"></canvas>
@@ -69,7 +83,7 @@ window.TryOnView = ({$, tr:t, canvas, encode}) => {
             ${small('next','right',t('下一件','Next item'))}
           </div>
         </div>
-        <div class="fit-actions">
+        <div class="fit-actions" id="fit-single-actions">
           ${button('pin','compare',t('加入对比','Compare'))}
           ${button('reuse','layers',t('继续搭配','Use as photo'))}
         </div>
@@ -83,15 +97,22 @@ window.TryOnView = ({$, tr:t, canvas, encode}) => {
           <div class="fit-people" id="fit-people"></div>
         </section>
         <section id="fit-closet" class="fit-zone" aria-label="${garmentLabel}">
-          <div class="fit-row"><h2>${t('我的衣橱','Wardrobe')}</h2>
+          <div class="fit-row"><h2>${t('我的衣橱','Wardrobe')} <span id="fit-total"></span></h2>
+            ${button('browse','grid',t('查看全部','View all'))}
             ${button('garment-file','plus', t('添加服装','Add garment'),'fit-upload')}
             <input id="fit-garment" hidden type="file" accept="${accept}" aria-label="${garmentLabel}">
           </div>
+          <div id="fit-sets" role="group" aria-label="${t('一键换组','Choose a style')}"></div>
           <div class="fit-filters">
             ${group('filter',{all:t('全部','All'),...categories},t('筛选服装','Filter garments'),'all')}
             ${small('liked','heart',t('只看收藏','Show favourites'))}
           </div>
           <div id="fit-items" aria-label="${t('挑选款式','Choose an item')}"></div>
+          <div id="fit-bag">
+            <div><strong id="fit-size" aria-live="polite"></strong><small id="fit-replace"></small></div>
+            <div id="fit-picks"></div>
+            ${button('unpick','reset',t('重选','Clear'))}
+          </div>
           <div id="fit-detail" hidden>
             <button type="button" id="fit-inspect"><img alt="${t('查看服装细节','Show garment details')}"></button>
             <div><h3>${t('服装配色','Colour palette')}</h3>
@@ -100,11 +121,14 @@ window.TryOnView = ({$, tr:t, canvas, encode}) => {
           <div class="fit-selection">${small('heart','heart',t('收藏这件服装','Favourite this garment'))}<strong id="fit-name" aria-live="polite"></strong>
              <span id="fit-type"></span>${small('edit','edit',t('查看或编辑服装','Inspect or edit garment'))}
           </div>
+          ${button('review','compare',t('查看待试穿搭配','Review selection'),'fit-upload')}
         </section>
         <div id="fit-submit">
           <div id="fit-info" role="status" hidden></div>
+          <p id="fit-consent" hidden></p>
           <div class="fit-row">
             ${button('tune','settings',t('设置','Settings'),'fit-tune')}
+            ${button('batch-run','spark',t('一键试穿','Try on'),'primary')}
             ${button('run','spark', t('在线试穿','Try on online'),'primary run')}
             ${button('cancel','close',t('停止等待','Stop waiting'),'ghost')}
           </div>
@@ -126,7 +150,8 @@ window.TryOnView = ({$, tr:t, canvas, encode}) => {
       ${button('clear','trash',t('清空本页','Clear session'))}
     </div>`;
   // Reuse the workshop download target for keyboard users and the common browser checks.
-  $('.fit-actions').append(save);
+  $('#fit-batch-actions').append(save);
+  $('#fit-batch-run').setAttribute('aria-describedby','fit-consent fit-disclosure');
   save.className = 'fit-download';
   $('#result').remove();
   $('#fit-cancel').hidden = true;
@@ -138,6 +163,13 @@ window.TryOnView = ({$, tr:t, canvas, encode}) => {
   const field = (label,content) => `<div class="fit-field"><strong>${label}</strong>${content}</div>`;
   const dataHint = t('只用获许可的成年人照片。请勿提交私密图片。','Use photos of consenting adults only. Avoid sensitive images.');
   dialogs.innerHTML = [
+    dialog('catalog',t('全部服装','All garments'),`
+      <div id="fit-library"></div>
+      <div class="fit-row fit-catalog-foot">
+        <div><strong id="fit-library-count" aria-live="polite"></strong><small id="fit-library-slot"></small></div>
+        ${button('library-clear','reset',t('重选','Clear'))}
+        ${button('library-apply','check',t('选用','Apply'),'primary')}
+      </div>`),
     dialog('confirm',t('确认在线试穿','Confirm online try-on'),`
       <div class="fit-pair"></div><p id="fit-details"></p>
       <p>${t('确认后，浏览器会将这两张图片的副本和生成参数发送到 Hugging Face 上的 FASHN 公共服务。服务方可能暂存图片，持有临时链接的人可能查看。','Your browser will send copies of both images and the settings to the public FASHN Space on Hugging Face. The provider may cache images. Anyone with the temporary link may be able to view them.')}</p>
@@ -170,7 +202,7 @@ window.TryOnView = ({$, tr:t, canvas, encode}) => {
     dialog('compare',t('穿搭对比','Compare looks'),`
       <div id="fit-lineup"></div>
       <div class="fit-buttons">
-        ${group('region',{all:t('全身','Full'),upper:t('上身','Upper'),lower:t('下身','Lower')},t('同步查看细节','Inspect everyone together'),'all')}
+        ${group('region',regions,inspect,'all')}
         ${button('compare-copy','copy',t('复制拼图','Copy sheet'),'ghost')}
         ${button('compare-save','download',t('下载拼图','Save sheet'),'primary')}
       </div>`),
@@ -446,5 +478,9 @@ window.TryOnPreview = ({$, tr:t, canvas, encode}) => {
     if (!colours.length) colours.push([pixels[0],pixels[1],pixels[2]]);
     return colours.map(rgb => '#' + rgb.map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase());
   }
-  return {show, sheet, png, palette, reset:()=>{ if(mirrored) mirror.click(); }};
+  function clear() {
+    current = null;
+    display.getContext('2d').clearRect(0,0,display.width,display.height);
+  }
+  return {show, clear, paint, sheet, png, palette, reset:()=>{ if(mirrored) mirror.click(); }};
 };
