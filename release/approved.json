@@ -1,12 +1,12 @@
 {
-  "run": 51316014100,
+  "run": 51379608974,
   "sha256": {
-    "LittleWorkshop-1.0.0-linux-amd64.deb": "beeb27ad1bd6ee8b6021882e9116dd46b3100b01f2b1753a6f2714c36a6eb541",
-    "LittleWorkshop-1.0.0-linux-x86_64.rpm": "9d821da731d5635cb4d8cdc1bff5ff8b9baab2ea014279c0e160fa684dd854b2",
-    "LittleWorkshop-1.0.0-macos-universal.dmg": "cfce7134596b0d5104ece79302d187b6bbc2d4e8d27a1c0c505b50a95e05aa34",
-    "LittleWorkshop-1.0.0-windows-x64-setup.exe": "49aa1e2a492a6205e9068039425f444b6269b2ae6a9209987e305c5d583d1032"
+    "LittleWorkshop-1.1.0-linux-amd64.deb": "dcf92f257b9fc9a73223b634ec16d8a9c4cb6b6ecfb7f3dbae3a45d1dcdb948f",
+    "LittleWorkshop-1.1.0-linux-x86_64.rpm": "e4a8e4d8315f5ddfe58b7ff6387ceee4ee8b1e6b482d3564eadb739049f7124a",
+    "LittleWorkshop-1.1.0-macos-universal.dmg": "a94cc6fb3d6364f18b1b336b08084a96bd645e87e99fb40ab5cdbcafc7404b36",
+    "LittleWorkshop-1.1.0-windows-x64-setup.exe": "18dcf1208397f90ea770139a26cb0858ea1786c0c3db527ff16b00751dadc548"
   },
-  "source": "8620bfb157dc506acb04b2930a5bbb15eb36b004",
-  "transfer": "8a807b8d3d63359d6ac64096cbbd510bd8abeae1",
-  "version": "1.0.0"
+  "source": "56338d52858ac9810d06d82be2f57307606adb10",
+  "transfer": "06d338a05a126e3c4ca32a529f24cc93c592138e",
+  "version": "1.1.0"
 }
