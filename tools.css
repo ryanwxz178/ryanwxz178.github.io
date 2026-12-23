@@ -901,3 +901,32 @@ video.studio-player { background: #111 }
   .ai-shortcuts { grid-template-columns: 1fr }
   .ai-feature small { text-wrap: balance }
 }
+
+/* Keep the arcade reachable from narrow tool pages as well as the directory. */
+.pocket { display:none }
+#picks[hidden] ~ .arcade-strip { display:none }
+.arcade-strip { margin-top:10px; background:color-mix(in srgb,#64c6a7 14%,var(--surface)); border-color:color-mix(in srgb,#64c6a7 40%,var(--line)) }
+.arcade-strip:hover { background:color-mix(in srgb,#64c6a7 23%,var(--surface)) }
+.arcade-strip b { color:var(--ok) }
+@media (max-width:1020px) {
+  .site-nav { gap:18px; white-space:nowrap }
+  .bar { gap:18px }
+  .top-links { gap:10px }
+  #privacy span { display:none }
+}
+@media (max-width:880px) {
+  .site-nav { display:none }
+  .pocket { display:flex; align-items:center; min-height:42px; color:var(--accent-ink); font-size:13px; font-weight:650 }
+}
+@media (max-width:410px) {
+  .bar, .top-links { gap:7px }
+  .top-links .language { font-size:12px }
+  .top-links .language .icon, .top-links .language:before { display:none }
+  .brand { gap:6px; font-size:16px }
+}
+
+
+#game-hits { display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:22px }
+#game-hits a { display:flex; align-items:center; font-size:14px; font-weight:600; min-height:44px; padding:7px 15px; border-radius:10px; background:var(--surface); border:1px solid var(--line) }
+#game-hits a:first-child, #game-hits a:hover { color:var(--ok); background:var(--ok-soft) }
+

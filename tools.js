@@ -50,7 +50,14 @@ if (page === 'home') {
     $('#picks').hidden = $('#picks-title').hidden = filtered;
     $('#filter-info').hidden = !filtered;
     $('#count').textContent = tr(`找到 ${shown} 个工具`, `${shown} ${shown === 1 ? 'tool' : 'tools'} found`);
-    $('#empty').hidden = shown > 0;
+    let games=0;
+    for (const item of document.querySelectorAll('#game-hits [data-search]')) {
+      item.hidden = !words.length || category !== 'all' || !words.every(w => item.dataset.search.includes(w));
+      if (!item.hidden) games++;
+    }
+    if ($('#game-hits')) $('#game-hits').hidden = !games;
+    if (games) $('#count').textContent += tr(` · ${games} 款游戏`, ` · ${games} ${games === 1 ? 'game' : 'games'}`);
+    $('#empty').hidden = shown + games > 0;
   };
   const choose = chip => {
     category = chip.dataset.group;
@@ -74,7 +81,7 @@ if (page === 'home') {
     event.preventDefault();
     filter();
     showCategories(false);
-    const first = $('.tool-grid .card:not([hidden])');
+    const first = $('.tool-grid .card:not([hidden])') || $('#game-hits [data-search]:not([hidden])');
     if (!first) return find.focus();
     const target = $('#picks').hidden ? first : $('#picks a');
     target.focus({preventScroll:true});
