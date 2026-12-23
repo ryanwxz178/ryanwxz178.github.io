@@ -2,7 +2,7 @@ name: Little Workshop Desktop
 on:
   push:
     branches: ['codex/workshop-desktop']
-    paths-ignore: ['README.md', 'docs/**']
+    paths-ignore: ['README.md', 'docs/**', 'release/**', '.github/workflows/release.yml']
 permissions:
   contents: read
 
@@ -29,6 +29,9 @@ jobs:
       run:
         shell: bash
     steps:
+      - name: Preserve verified file bytes
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
@@ -72,15 +75,14 @@ jobs:
           key: native-v1-${{ matrix.platform }}-${{ hashFiles('Cargo.lock','Cargo.toml','rust-toolchain.toml') }}
       - name: Verify and embed the offline frontend
         run: |
-          npm ci --no-audit --no-fund
-          npm run typecheck
-          npm run frontend
+          set -o pipefail
+          { npm ci --no-audit --no-fund && npm run typecheck && npm run frontend; } 2>&1 | tee frontend.log
       - name: Compile native application
         run: |
           set -o pipefail
           cargo build --locked --release 2>&1 | tee build-native.log
       - name: Cache native dependencies
-        if: always() && steps.cache.outcome == 'success' && steps.cache.outputs.cache-hit != 'true'
+        if: always() && hashFiles('build-native.log') != '' && steps.cache.outcome == 'success' && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -102,6 +104,14 @@ jobs:
         run: |
           python tests/native.py "$env:LOCALAPPDATA\Programs\LittleWorkshop\little-workshop.exe" 2>&1 | Tee-Object -FilePath smoke.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify Windows uninstall
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $install = Join-Path $env:LOCALAPPDATA 'Programs\LittleWorkshop'
+          $result = Start-Process (Join-Path $install 'Uninstall.exe') -ArgumentList '/S' -Wait -PassThru
+          if ($result.ExitCode -ne 0 -or (Test-Path "$install\little-workshop.exe")) { throw 'Uninstall failed' }
+          if (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\LittleWorkshop') { throw 'Orphan application entry' }
       - name: Build and install Linux package
         if: runner.os == 'Linux'
         run: |
@@ -131,7 +141,7 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
-          for name in ['build-native', 'native-test', 'windows', 'linux', 'smoke']:
+          for name in ['frontend', 'build-native', 'native-test', 'windows', 'linux', 'smoke']:
               log = Path(name + '.log')
               if log.exists():
                   tail = log.read_text(encoding='utf-8',errors='replace')[-3000:]

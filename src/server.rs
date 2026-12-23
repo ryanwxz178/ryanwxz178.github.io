@@ -152,7 +152,7 @@ mod tests {
         let site = LocalSite::start().unwrap();
         let authority = site.origin.strip_prefix("http://").unwrap();
         let prefix = site.root.strip_prefix(site.origin.as_str()).unwrap();
-        let request = |method, path, host| {
+        let request = |method: &str, path: &str, host: &str| {
             let mut conn = TcpStream::connect(authority).unwrap();
             write!(
                 conn,

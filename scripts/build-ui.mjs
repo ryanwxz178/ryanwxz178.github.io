@@ -50,7 +50,11 @@ try {
   for (const [name, expected] of Object.entries(lock.assets)) {
     const file = join(site, name)
     if (!assetPath.test(name) || !lstatSync(file).isFile()) throw Error('Invalid public asset ' + name)
-    const bytes = readFileSync(file)
+    let bytes = readFileSync(file)
+    // A Windows text checkout may expand LF. Accept only the pinned bytes.
+    if (sha(bytes) !== expected && !name.endsWith('.png')) {
+      bytes = Buffer.from(bytes.toString('utf8').replace(/\r\n/g, '\n'))
+    }
     if (sha(bytes) !== expected) throw Error('Public file changed: ' + name + ' (expected site commit ' + lock.commit + ')')
     writeFileSync(join(temp, 'web', name), adapt(name, bytes))
   }
@@ -58,7 +62,7 @@ try {
     writeFileSync(join(temp, 'web', name), readFileSync(join(root, 'frontend', name)))
   }
   const result = await build({
-    absWorkingDir: root, entryPoints: ['frontend/main.tsx'], bundle: true, minify: true,
+    absWorkingDir: root, preserveSymlinks: true, entryPoints: ['frontend/main.tsx'], bundle: true, minify: true,
     format: 'iife', target: ['safari17', 'chrome112', 'firefox120'], legalComments: 'inline',
     jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"', APP_VERSION: JSON.stringify(version) },
     outfile: join(temp, 'web', 'desktop.js'), metafile: true,
