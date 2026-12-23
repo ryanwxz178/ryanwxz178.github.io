@@ -152,7 +152,14 @@ fn new_page(
     let finished = sender.clone();
     let started = sender.clone();
     #[cfg(target_os = "windows")]
-    let builder = wry::WebViewBuilder::new_with_web_context(context);
+    let builder = wry::WebViewBuilder::new_with_web_context(context)
+        // WebView2 asks about the second generated file. Only this app's bundled
+        // pages can navigate, and the download handler separately checks each
+        // blob origin, destination and file type before writing any bytes.
+        .with_permission_handler(|kind| match kind {
+            wry::PermissionKind::AutomaticDownloads => wry::PermissionResponse::Allow,
+            _ => wry::PermissionResponse::Default,
+        });
     #[cfg(not(target_os = "windows"))]
     let builder = wry::WebViewBuilder::new();
 

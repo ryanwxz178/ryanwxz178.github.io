@@ -36,6 +36,7 @@
       await wait(() => events.includes('downloaded') || events.includes('download-error'), 'native download')
       if (!events.includes('downloaded')) throw Error('Native download failed')
       // Exercise a detached, script-generated link too (e.g. diagram export).
+      await delay(600)
       const detached = tool.createElement('a')
       detached.download = '工坊测试.txt'
       detached.href = frame.contentWindow.URL.createObjectURL(new Blob(['local output'], {type:'text/plain'}))

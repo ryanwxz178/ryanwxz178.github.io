@@ -14,6 +14,8 @@ with tempfile.TemporaryDirectory(prefix="workshop-smoke-", ignore_cleanup_errors
     try:
         result = subprocess.run([binary, '--self-test'], env=environment, timeout=75, check=False)
     finally:
+        if directory.exists():
+            print('Exported files', [item.name for item in directory.iterdir() if item.is_file()], flush=True)
         for path in [directory/'startup-error.txt', directory/'native-report.json']:
             if path.is_file():
                 print(path.name, path.read_text(encoding='utf-8'), flush=True)
