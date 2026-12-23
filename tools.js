@@ -197,6 +197,8 @@ let active;
 function complete(key) {
 }
 function reset() {
+  active.disposePreview?.();
+  active.disposePreview = null;
   if (active.url) URL.revokeObjectURL(active.url);
   active.url = null;
   $('#result').hidden = $('#notice').hidden = true;
@@ -2268,8 +2270,8 @@ if (page === 'architecture') {
 // Additional tool sets are loaded only on the pages that use them.
 // Each takes the helpers of the site and gives back its tools.
 const kitHelpers = {$, tr, fail, busy, canvas, encode, crc32, md5, message, MB, bytes, text, table, number, limit,
-  area, line, count, pick, check, colour, drop, sectioned, excerpt, plain, decode, needFiles, landscape, readRows, reset, zipStore};
-for (const kit of [window.PDFKIT, window.MARKKIT, window.STUDIOKIT, window.UTILITYKIT, window.AIKIT]) if (kit) Object.assign(simple, kit(kitHelpers));
+  area, line, count, pick, check, colour, drop, sectioned, excerpt, plain, decode, needFiles, landscape, readRows, reset, zipStore, read, timing, ms};
+for (const kit of [window.PDFKIT, window.MARKKIT, window.STUDIOKIT, window.UTILITYKIT, window.AIKIT, window.VIDEOLINGO]) if (kit) Object.assign(simple, kit(kitHelpers));
 
 // Every declarative tool reads its form and runs with the same workbench as the others.
 for (const key of Object.keys(simple)) tools[key] = {run: state => simple[key].run(readForm(simple[key]), state)};

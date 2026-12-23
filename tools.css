@@ -930,3 +930,48 @@ video.studio-player { background: #111 }
 #game-hits a { display:flex; align-items:center; font-size:14px; font-weight:600; min-height:44px; padding:7px 15px; border-radius:10px; background:var(--surface); border:1px solid var(--line) }
 #game-hits a:first-child, #game-hits a:hover { color:var(--ok); background:var(--ok-soft) }
 
+
+/* VideoLingo. Keep the hosted service separate from the two local actions. */
+.vl-intro { display: grid; grid-template-columns: 1.4fr 1fr; margin-bottom: 24px; align-items: center; gap: 18px }
+.vl-access strong { display: block; font-size: 19px; letter-spacing: -.01em }
+.vl-access p { margin-top: 4px; color: var(--ink-2); line-height: 1.6 }
+.vl-access small { color: var(--muted); font-size: 13px }
+.vl-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 8px; overflow-wrap: anywhere }
+.vl-links a { padding-inline: 15px; font-size: 14px }
+.vl-links .icon { width: 16px; height: 16px }
+.vl-sample { position: relative; overflow: hidden; border-radius: 14px; isolation: isolate; aspect-ratio: 400/218; background: #163e48 }
+.vl-sample svg { width: 100%; height: 100%; display: block }
+.vl-sample figcaption { position: absolute; inset: auto 0 0; display: grid; padding: 18px 6px 10px; color: #fff; text-shadow: 0 1px 4px #071821; font-size: clamp(13px,1.1vw,16px); line-height: 1.36; font-weight: 580; text-align: center; background: linear-gradient(transparent,#06191ee6) }
+.vl-sample b { font-weight: 600; color: #ffe5a3 }
+.vl-modes { justify-self: start; display: flex; align-items: stretch; gap: 3px; padding: 4px; background: var(--sunken); border-radius: 12px }
+.vl-modes button { padding: 9px 17px; color: var(--ink-2); border-radius: 9px; font-weight: 600; font-size: 14px }
+.vl-modes button[aria-pressed=true] { color: var(--accent-ink); background: var(--surface); box-shadow: var(--shadow-1) }
+[data-tool="videolingo"] #inputs { scroll-margin-top: 88px }
+[data-tool="videolingo"] #inputs > .f-area { grid-column: auto }
+[data-tool="videolingo"] #inputs > .f-check { grid-column: 1/-1 }
+[data-tool="videolingo"] .toggle { padding-block: 3px; min-height: 0 }
+[data-tool="videolingo"] .controls { margin: 0 }
+.vl-file { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; font-weight: 600; color: var(--ink-2); font-size: 14px }
+.vl-file button { min-height: 36px }
+.vl-preview .ai-actions { padding: 0 8px; overflow-wrap: anywhere }
+.vl-preview video::cue { font-size: clamp(14px, 1.7vw, 20px) }
+.vl-preview video { display: block; width: 100%; max-height: 320px; background: #111; border-radius: 10px }
+@media (max-width: 1050px) and (min-width: 901px) {
+  .vl-intro { grid-template-columns: 1.65fr 1fr }
+  .vl-links a { padding-inline: 10px }
+}
+@media (max-width: 670px) {
+  .vl-intro { grid-template-columns: minmax(0,1fr); gap: 14px; margin-bottom: 18px }
+  .vl-sample { grid-row: 1; width: 100%; max-height: 186px }
+  .vl-access strong { font-size: 17px }
+  .vl-links { gap: 8px; margin-top: 10px }
+  .vl-links a { padding: 0 10px; font-size: 13px; flex: auto }
+  .vl-modes { justify-self: stretch }
+  .vl-modes button { flex: 1; padding: 10px 3px; font-size: 13.5px }
+  [data-tool="videolingo"] textarea { min-height: 132px }
+}
+@media (max-width: 380px) {
+  [data-tool="videolingo"] .heading { grid-template-columns: 1fr }
+  [data-tool="videolingo"] #demo { justify-self: start; grid-row: 3 }
+  .vl-links a { padding: 0 6px; font-size: 12.5px; gap: 3px }
+}
