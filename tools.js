@@ -194,6 +194,8 @@ const tools = {
 };
 let active;
 
+function complete(key) {
+}
 function reset() {
   if (active.url) URL.revokeObjectURL(active.url);
   active.url = null;
@@ -255,6 +257,7 @@ $('#workbench').onsubmit = e => {
     }
     $('#result').hidden = false;
     $('#result').scrollIntoView({block: 'nearest'});
+    complete(state.key);
   });
 };
 $('#inputs').oninput = reset;
@@ -2255,6 +2258,12 @@ simple['mojibake'] = {
       title: tr(`已按 ${name} 还原 ${best.fixed} 行`, `Restored ${tally(best.fixed, 'line', 'lines')} from ${name}`), view: excerpt(best.out)};
   }
 };
+
+// The diagram editor keeps the last good graph while its source is being edited.
+if (page === 'architecture') {
+  window.ArchitectureTool({$,tr,crc32,message,complete});
+  return;
+}
 
 // Additional tool sets are loaded only on the pages that use them.
 // Each takes the helpers of the site and gives back its tools.

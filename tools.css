@@ -865,7 +865,7 @@ video.studio-player { background: #111 }
   .ai-feature small { font-size: 13.5px; line-height: 1.5 }
   .ai-shortcuts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 14px 0 28px }
   .ai-shortcuts a { font-size: 13.5px; gap: 6px; overflow-wrap: anywhere }
-  .ai-shortcuts a:last-child { grid-column: 1 / -1 }
+  .ai-shortcuts a:last-child:nth-child(odd) { grid-column: 1 / -1 }
   .recipe-head { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px }
   .recipe-head h2 { font-size: 22px }
   .recipe-search { width: 100% }

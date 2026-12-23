@@ -1,0 +1,107 @@
+/* Tool frame. The viewer section below also ships inside the HTML download. */
+[data-tool="architecture"] .layout { max-width: 1450px }
+[data-tool="architecture"] #workbench { padding: clamp(12px,1.7vw,22px) }
+[data-tool="architecture"] .heading { margin-bottom: 16px }
+[data-tool="architecture"] #result { padding: 14px 0 0; margin-top: 14px }
+[data-tool="architecture"] #preview { max-height: none; padding: 0; margin-top: 10px; overflow: visible; border: none; background: none }
+[data-tool="architecture"] #preview > .map-view { margin: 0 }
+[data-tool="architecture"] #save { background: var(--tint); border: 1px solid var(--tint-line); color: var(--accent-ink); box-shadow: none; min-height: 36px; padding: 7px 12px; font-size: 14px; flex: none }
+[data-tool="architecture"] #save:hover { border-color: var(--accent) }
+[data-tool="architecture"] .map-stale #summary { color: var(--muted); font-size: 14px }
+.map-compose { display: grid; gap: 10px; grid-template-columns: minmax(0,1fr) }
+.map-tabs, .map-upload, .map-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px }
+.map-tabs { width: fit-content; max-width: 100%; background: var(--sunken); padding: 4px; gap: 3px; border-radius: 12px }
+.map-tabs button, .map-upload button, .map-agent button { min-height: 34px; padding: 5px 14px; font-size: 14px; color: var(--ink-2); border-radius: 9px; font-weight: 600 }
+.map-tabs button[aria-pressed="true"] { color: var(--accent-ink); background: var(--surface); box-shadow: var(--shadow-1) }
+.map-tabs button:hover, .map-agent summary:hover { color: var(--accent-ink) }
+.map-upload button, .map-agent button { border: 1px solid var(--line-strong) }
+.map-choice { overflow-wrap: anywhere }
+.map-source { min-height: 70px; font-size: 16px; line-height: 1.55; padding: 10px 13px; color: var(--ink) }
+.map-source:focus { outline: 2px solid var(--focus); outline-offset: 1px }
+.map-controls { justify-content: space-between }
+.map-controls .run { min-height: 42px }
+.map-hint, .map-agent { font-size: 13.5px; color: var(--muted) }
+.map-agent { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line) }
+.map-agent summary { cursor: pointer; width: fit-content }
+.map-agent p { margin: 8px 0 }
+.map-agent textarea { min-height: 96px; margin-bottom: 10px }
+@media(max-width:610px) {
+  .map-controls .run { width: 100% }
+  .map-tabs { width: 100%; flex-wrap: nowrap }
+  .map-tabs button { flex: 1 0 auto; padding: 4px 5px; font-size: 13px }
+  .map-source { min-height: 100px }
+  html[lang="en"] .map-source { min-height: 126px }
+  [data-tool="architecture"] #save { font-size: 13px; padding-inline: 9px }
+  [data-tool="architecture"] .download { gap: 6px }
+  [data-tool="architecture"] #summary { font-size: 14px }
+}
+/* Offline viewer */
+.map-page { margin: 0; background: #f6f7f5; color: #233332; font: 15px/1.55 system-ui, sans-serif }
+.map-page * { box-sizing: border-box }
+.map-page main { padding: clamp(10px,3vw,42px); max-width: 1480px; margin: auto }
+.map-page header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 16px }
+.map-page h1 { font-size: clamp(20px,3vw,30px); overflow-wrap: anywhere; margin: 0 }
+.map-page #save { padding: 10px 16px; font-weight: 600; border-radius: 10px; background: #c44616; text-decoration: none; color: #fff }
+.map-view { --mv-ink: var(--ink,#233332); --mv-bg: var(--surface,#fff); --mv-line: var(--line-strong,#d4deda);
+  --mv-dim: var(--muted,#526663); --mv-hot: var(--accent-ink,#b94318);
+  font-size: 14px; color: var(--mv-ink); min-width: 0; overflow-wrap: anywhere; container-type: inline-size }
+.map-view.map-expanded { position: fixed; z-index: 90; inset: 0; padding: clamp(10px,2vw,24px); background: var(--mv-bg); overflow: auto; overscroll-behavior: contain }
+body:has(.map-expanded) { overflow: hidden }
+.map-view p { margin: 0 }
+.map-bar, .map-row, .map-actions, .map-relation, .map-files { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0 }
+.map-bar { margin-bottom: 10px }
+.map-view button, .map-view select, .map-view input {
+  min-width: 0; min-height: 35px; max-width: 100%; color: var(--mv-ink); background: var(--mv-bg); cursor: pointer;
+  border: 1px solid var(--mv-line); border-radius: 9px; padding: 5px 10px; font: inherit; line-height: 1.4;
+}
+.map-view button:hover:not(:disabled), .map-view button[aria-pressed=true] { border-color: var(--mv-hot); color: var(--mv-hot) }
+.map-view button:disabled { opacity: .48; cursor: default }
+.map-view :focus-visible { outline: 2px solid #128677; outline-offset: 2px }
+.map-view .map-pick { width: 155px; padding-right: 4px; text-overflow: ellipsis }
+.map-count { margin-right: auto; color: var(--mv-dim); font-size: 13px }
+.map-actions { flex-wrap: nowrap; gap: 0; min-width: max-content }
+.map-actions button { border-radius: 0; padding: 5px 11px; font-weight: 550; min-width: 34px; white-space: nowrap }
+.map-actions button:first-child { border-radius: 9px 0 0 9px }
+.map-actions button + button { margin-left: -1px }
+.map-actions button:last-child { border-radius: 0 9px 9px 0 }
+.map-stage { display: grid; grid-template-columns: max-content; justify-content: safe center; align-items: safe center; min-height: 185px; max-height: min(60vh,600px); background: #f6f9f8;
+  overflow: auto; border: 1px solid #d6e1df; border-radius: 13px; scrollbar-width: thin; color-scheme: light }
+.map-expanded .map-stage { max-height: 70dvh; min-height: 50dvh }
+.map-stage svg { max-width: none; display: block; user-select: none; touch-action: pan-x pan-y pinch-zoom }
+.map-stage g[data-id]:is(:hover,:focus-visible) rect[data-border] { stroke: #c4481c; stroke-width: 2.2 }
+.map-stage g[data-id]:focus { outline: 0 }
+.map-inspector { margin: 10px 0 4px }
+.map-inspector > p, .map-note, .map-status { color: var(--mv-dim); font-size: 13px; line-height: 1.6 }
+.map-row { padding: 6px 0 }
+.map-current { margin-right: auto; font-size: 16px }
+.map-relation { gap: 4px 10px; color: var(--mv-dim); font-size: 13px }
+.map-relation .map-jump, .map-relation .map-unlink { border: none; text-align: left; padding: 2px 0; background: transparent; color: var(--mv-hot) }
+.map-relation .map-unlink { margin-left: auto; color: var(--mv-dim) }
+.map-row input { cursor: text; font-size: 14px }
+.map-row .map-name { flex: 2 1 160px }
+.map-row .map-verb { flex: 1 1 105px }
+.map-inspector .map-evidence { white-space: pre-wrap; padding: 4px 8px; font: 12px/1.6 ui-monospace,monospace; border-left: 2px solid var(--mv-line) }
+.map-files { margin-top: 10px }
+.map-bar button, .map-files button { font-size: 13px }
+@container (max-width:620px) {
+  .map-count { margin-right: 0 }
+  .map-bar { justify-content: space-between; gap: 7px }
+  .map-view .map-pick { width: 46%; font-size: 13px }
+  .map-actions button { padding-inline: 8px; min-width: 32px }
+  .map-stage { max-height: 54dvh }
+  .map-row { gap: 6px }
+  .map-row button { padding-inline: 8px; font-size: 13px }
+  .map-row .map-current { width: 100% }
+}
+@container (max-width:440px) {
+  .map-bar { display: grid; grid-template-columns: minmax(0,1fr) max-content }
+  .map-view .map-pick { width: 100% }
+  .map-actions { grid-column: auto }
+  .map-actions button { flex: 1 0 auto; padding-inline: 6px }
+  .map-bar .map-count { font-size: 12px }
+}
+
+@container (max-width:306px) {
+  .map-actions button { min-width: 28px; font-size: 12px; padding-inline: 4px }
+  .map-view .map-pick { padding-inline: 4px }
+}
