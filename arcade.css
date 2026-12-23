@@ -320,3 +320,24 @@ body:has(.enlarged) { overflow:hidden }
   .arcade-title:has(.game-create) { gap:8px 5px }
   .game-create { padding-inline:7px }
 }
+
+/* The two upstream projects are complete pages in a same-origin frame. */
+.original-page { padding-block:32px 64px }
+.original-page .game-layout { grid-template-columns:minmax(0,1fr) minmax(235px,23%) }
+.original-tag { flex:none; padding:5px 10px; border-radius:999px; background:var(--tint); color:var(--accent-ink); font-size:12px; font-weight:700; letter-spacing:.03em }
+.original-stage { display:flex; justify-content:center; background:#132233 }
+.original-stage iframe { display:block; width:100%; height:clamp(640px,86dvh,960px); min-height:0; border:0; background:#fff3ca }
+.original-notice { margin:0; padding:12px 18px; border-top:1px solid var(--line); background:var(--surface); color:var(--muted); font-size:13px; line-height:1.65 }
+.original-page .game-source { cursor:default }
+.original-page .guide-game .game-source { display:flex; margin:0; padding:10px 0; border-top:1px solid var(--line) }
+@media (max-width:1000px) {
+  .original-page .game-layout { grid-template-columns:minmax(0,1fr) }
+}
+@media (max-width:720px) {
+  .original-page { padding-block:20px 40px }
+  .original-stage iframe { height:clamp(560px,86dvh,900px) }
+  .original-notice { padding:10px 12px; font-size:12px }
+}
+@media (max-width:395px) {
+  .original-stage iframe { height:clamp(520px,84dvh,820px) }
+}

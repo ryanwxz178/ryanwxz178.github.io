@@ -108,7 +108,7 @@ function simulation(canvas,key,cover,ui) {
 function shelf() {
   const cards=all('.game-card'), feature=$('#showreel'), genres=all('.genre button');
   const search=$('#find-game'), random=$('#shuffle'), context=feature.getContext('2d');
-  const covers=new Map(), terms=new Map(), links=new Map();
+  const covers=new Map(), posters=new Map(), terms=new Map(), links=new Map();
   const origins=$('.game-origins');
   document.addEventListener('click',e=>{if(!origins.contains(e.target))origins.open=false;});
   document.addEventListener('keydown',e=>{
@@ -119,6 +119,18 @@ function shelf() {
     const canvas=card.querySelector('canvas'),id=card.dataset.id;
     links.set(card,card.getAttribute('href'));
     terms.set(card,[card.textContent,card.dataset.tags,card.dataset.summary,card.dataset.expert].join(' ').toLowerCase());
+    if(card.dataset.poster){
+      // An upstream build cannot be previewed in the local Canvas engine. Use a
+      // real screenshot of that project instead of calling its game factory.
+      const poster=new Image();
+      posters.set(card,poster);
+      poster.onload=()=>{
+        canvas.getContext('2d').drawImage(poster,0,0,canvas.width,canvas.height);
+        if(card===chosen)preview(card);
+      };
+      poster.src=card.dataset.poster;
+      continue;
+    }
     if(!card.querySelector('.depth-tag')){
       simulation(canvas,id,true).draw();
       continue;
@@ -133,9 +145,13 @@ function shelf() {
     img.src=window.Arcade.covers[id];
   }
   function preview(card){
-    const id=card.dataset.id,img=covers.get(id);
+    const id=card.dataset.id,img=covers.get(id),poster=posters.get(card);
     context.resetTransform();
     context.clearRect(0,0,feature.width,feature.height);
+    if(poster){
+      if(poster.naturalWidth)context.drawImage(poster,0,0,feature.width,feature.height);
+      return;
+    }
     if(!img)simulation(feature,id,true,{course:kind}).draw();
     else if(img.naturalWidth)context.drawImage(img,0,0,feature.width,feature.height);
   }
