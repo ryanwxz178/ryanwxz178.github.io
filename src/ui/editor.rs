@@ -373,29 +373,12 @@ impl Editor {
                 .to_lowercase()
                 .contains("github.com/");
         let prompt = if !sample && (needs_try_on || needs_repo) {
-            let (a, b) = if needs_try_on {
-                (self.t("本次试衣需要上传图片","Upload images for this fitting?"),
-                self.t("人物和服装图片将发送至 Hugging Face 上的 FASHN 试衣服务。请仅使用获授权的图片。内置搭配可离线预览。",
-                    "Person and garment images will go to the FASHN service on Hugging Face. Use only images you have permission to share. Built-in outfits work offline."))
+            let request = if needs_try_on {
+                consent::Request::Fitting
             } else {
-                (
-                    self.t("读取 GitHub 公开仓库", "Read a public repository?"),
-                    self.t(
-                        "仅向 GitHub 发送仓库名称，读取公开目录。本机文件不会发送。",
-                        "Only the repository name goes to GitHub. Local files stay on your device.",
-                    ),
-                )
+                consent::Request::Repository
             };
-            Some(w.prompt(
-                PromptLevel::Warning,
-                a,
-                Some(b),
-                &[
-                    self.t("取消", "Cancel"),
-                    self.t("同意本次请求", "Allow once"),
-                ],
-                cx,
-            ))
+            Some(request.show(self.lang, w, cx))
         } else {
             None
         };
@@ -403,17 +386,30 @@ impl Editor {
         self.error.clear();
         self.saved = None;
         self.expanded.clear();
-        self.message = self.t("正在处理…", "Processing…").into();
+        self.message = if prompt.is_some() {
+            String::new()
+        } else {
+            self.t("正在处理…", "Processing…").into()
+        };
         cx.notify();
         let rev = self.revision;
         cx.spawn_in(w, async move |this, cx| {
             if let Some(answer) = prompt {
-                if answer.await.ok() != Some(1) {
+                if !answer.await {
                     let _ = this.update(cx, |v, cx| {
                         v.busy = false;
                         v.message.clear();
                         cx.notify()
                     });
+                    return;
+                }
+                if this
+                    .update(cx, |v, cx| {
+                        v.message = v.t("正在处理…", "Processing…").into();
+                        cx.notify();
+                    })
+                    .is_err()
+                {
                     return;
                 }
                 job.confirmed = true;

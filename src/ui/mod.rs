@@ -17,6 +17,7 @@ use std::{
 };
 mod avatar;
 mod companion;
+mod consent;
 mod editor;
 mod home;
 mod play;
@@ -64,6 +65,7 @@ pub fn menu(l: usize, cx: &mut App) {
     ]);
 }
 pub fn initialize(cx: &mut App) {
+    consent::init(cx);
     cx.on_action(|_: &Quit, cx| cx.quit());
     cx.bind_keys([
         KeyBinding::new(

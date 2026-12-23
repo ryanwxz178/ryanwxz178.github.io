@@ -31,21 +31,7 @@ impl Workshop {
                             step,
                             0 | 1 | 3 | 7 | 15 | 17 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26
                         ) {
-                            // Test-only render of the Workshop's own GPUI scene.
-                            // All input is deterministic and comes from bundled samples.
-                            let frame = w.render_to_image().expect("GPUI capture");
-                            let dest = report.with_extension(format!("{step:02}.png"));
-                            let mut out =
-                                std::io::BufWriter::new(std::fs::File::create_new(dest).unwrap());
-                            use ::image::ImageEncoder;
-                            ::image::codecs::png::PngEncoder::new(&mut out)
-                                .write_image(
-                                    frame.as_raw(),
-                                    frame.width(),
-                                    frame.height(),
-                                    ::image::ExtendedColorType::Rgba8,
-                                )
-                                .unwrap();
+                            capture(w, &report, step);
                         }
                         let mouse = this
                             .update(cx, |v, cx| {
@@ -87,6 +73,83 @@ impl Workshop {
                 match result.and_then(|r| r).and_then(|r| r) {
                     Ok(false) => {}
                     Ok(true) => {
+                        // Exercise the standalone dialogs with no job or network access.
+                        for (idx, (request, lang, keys, expected)) in [
+                            (consent::Request::Repository, 0, &["escape"][..], false),
+                            (consent::Request::Fitting, 1, &["enter"][..], false),
+                            (
+                                consent::Request::Fitting,
+                                0,
+                                &["right", "escape"][..],
+                                false,
+                            ),
+                            (consent::Request::Repository, 1, &["tab", "enter"][..], true),
+                            (consent::Request::Repository, 0, &["click"][..], false),
+                            (consent::Request::Repository, 0, &["click"][..], true),
+                        ]
+                        .into_iter()
+                        .enumerate()
+                        {
+                            let reply = cx
+                                .update(|w, cx| request.show(lang, w, cx))
+                                .expect("Open prompt");
+                            cx.background_executor()
+                                .timer(Duration::from_millis(60))
+                                .await;
+                            for key in keys {
+                                cx.update(|w, cx| {
+                                    w.draw(cx).clear(cx);
+                                    #[cfg(feature = "visual-tests")]
+                                    if *key == keys[0] && idx < 4 {
+                                        capture(w, &report, 27 + idx);
+                                    }
+                                    if *key == "click" {
+                                        // Both controls have a fixed height in logical pixels.
+                                        let size = w.viewport_size();
+                                        let position = point(
+                                            size.width / 2. + px(if expected { 144. } else { 42. }),
+                                            size.height / 2. + px(46.),
+                                        );
+                                        let button = MouseButton::Left;
+                                        w.dispatch_event(
+                                            PlatformInput::MouseDown(MouseDownEvent {
+                                                button,
+                                                position,
+                                                modifiers: Default::default(),
+                                                click_count: 1,
+                                                first_mouse: false,
+                                            }),
+                                            cx,
+                                        );
+                                        w.dispatch_event(
+                                            PlatformInput::MouseUp(MouseUpEvent {
+                                                button,
+                                                position,
+                                                modifiers: Default::default(),
+                                                click_count: 1,
+                                            }),
+                                            cx,
+                                        );
+                                        return;
+                                    }
+                                    w.dispatch_event(
+                                        PlatformInput::KeyDown(KeyDownEvent {
+                                            keystroke: Keystroke::parse(key).expect("test key"),
+                                            is_held: false,
+                                            prefer_character_input: false,
+                                        }),
+                                        cx,
+                                    );
+                                })
+                                .expect("Send prompt key");
+                            }
+                            if cx.update(|w, _| w.has_active_prompt()).unwrap_or(true)
+                                || reply.await != expected
+                            {
+                                eprintln!("Prompt {idx} did not handle {keys:?} correctly");
+                                std::process::exit(7);
+                            }
+                        }
                         let _ = cx.update(|_, cx| cx.quit());
                         return;
                     }
@@ -203,4 +266,22 @@ impl Workshop {
         cx.notify();
         Ok(false)
     }
+}
+
+#[cfg(feature = "visual-tests")]
+fn capture(w: &mut Window, report: &Path, step: usize) {
+    // Test-only render of the Workshop's own GPUI scene.
+    // All input is deterministic and comes from bundled samples.
+    let frame = w.render_to_image().expect("GPUI capture");
+    let dest = report.with_extension(format!("{step:02}.png"));
+    let mut out = std::io::BufWriter::new(std::fs::File::create_new(dest).unwrap());
+    use ::image::ImageEncoder;
+    ::image::codecs::png::PngEncoder::new(&mut out)
+        .write_image(
+            frame.as_raw(),
+            frame.width(),
+            frame.height(),
+            ::image::ExtendedColorType::Rgba8,
+        )
+        .unwrap();
 }
