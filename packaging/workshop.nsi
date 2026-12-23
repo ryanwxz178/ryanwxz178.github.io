@@ -27,13 +27,20 @@ VIAddVersionKey "LegalCopyright" "© 2026 Little Workshop"
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "SimpChinese"
-LangString WrongOS ${LANG_ENGLISH} "Requires 64-bit Windows 10 or later."
-LangString WrongOS ${LANG_SIMPCHINESE} "需要 64 位 Windows 10 或更高版本。"
+LangString WrongOS ${LANG_ENGLISH} "Requires Windows 10 version 1703 (build 15063) or later, 64-bit."
+LangString WrongOS ${LANG_SIMPCHINESE} "需要 64 位 Windows 10 版本 1703（内部版本 15063）或更高版本。"
 
 !include "WinVer.nsh"
 Function .onInit
   ${IfNot} ${RunningX64}
   ${OrIfNot} ${AtLeastWin10}
+    MessageBox MB_ICONSTOP "$(WrongOS)" /SD IDOK
+    Abort
+  ${EndIf}
+  ; GPUI imports the ICU library shipped with Windows starting in 1703.
+  SetRegView 64
+  ReadRegStr $0 HKLM "SOFTWARE\Microsoft\Windows NT\CurrentVersion" "CurrentBuildNumber"
+  ${If} $0 < 15063
     MessageBox MB_ICONSTOP "$(WrongOS)" /SD IDOK
     Abort
   ${EndIf}

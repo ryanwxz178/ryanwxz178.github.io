@@ -7,7 +7,8 @@ URL:            https://ryanwxz178.github.io/
 ExclusiveArch:  x86_64
 Requires:       libxkbcommon-x11, libX11-xcb, libXcursor, libXrandr, libXi, libXinerama, libXfixes
 Requires:       libglvnd-egl, libglvnd-glx, libwayland-client, libwayland-cursor, libwayland-egl, fontconfig
-Recommends:     xdg-desktop-portal, xdg-desktop-portal-gtk
+Requires:       xdg-desktop-portal
+Recommends:     xdg-desktop-portal-gtk
 Requires:       xorg-x11-server-Xwayland
 Requires:       vulkan-loader
 Requires:       xdg-utils

@@ -228,7 +228,7 @@ impl Render for Photo {
                     )
                     .child(typeface(12., c.weak).mt_4().child(tr(
                         l,
-                        "随附本机版本 0.24.6   ·   由 ArtCraft 团队及贡献者开发",
+                        "随附原生版 0.24.6   ·   由 ArtCraft 团队及贡献者开发",
                         "Bundled native v0.24.6   ·   ArtCraft Team and contributors",
                     ))),
             )

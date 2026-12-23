@@ -15,7 +15,7 @@ install -Dm644 packaging/little-workshop.desktop "$tree/usr/share/applications/l
 for size in 32 48 64 128 256 512; do
   dir="$tree/usr/share/icons/hicolor/${size}x${size}/apps"
   mkdir -p "$dir"
-  convert packaging/app.png -resize "${size}x${size}" "$dir/little-workshop.png"
+  convert packaging/app.png -resize "${size}x${size}" -strip "$dir/little-workshop.png"
 done
 mkdir -p "$tree/DEBIAN" "$root/debian"
 printf 'Source: little-workshop\nSection: utils\nPriority: optional\nMaintainer: Little Workshop <ryanwxz178@users.noreply.github.com>\n' > "$root/debian/control"
@@ -30,8 +30,8 @@ Section: utils
 Priority: optional
 Installed-Size: $(du -sk "$tree/usr" | cut -f1)
 Homepage: https://ryanwxz178.github.io/
-Depends: $deps, libvulkan1, xwayland | xserver-xorg-core, xdg-utils, libxkbcommon-x11-0, libx11-xcb1, libegl1, libgl1, libxcursor1, libxrandr2, libxi6, libxinerama1, libxfixes3, libwayland-client0, libwayland-cursor0, libwayland-egl1, libfontconfig1
-Recommends: fonts-noto-cjk, mesa-vulkan-drivers, xdg-desktop-portal, xdg-desktop-portal-gtk
+Depends: $deps, libvulkan1, xwayland | xserver-xorg-core, xdg-desktop-portal, xdg-utils, libxkbcommon-x11-0, libx11-xcb1, libegl1, libgl1, libxcursor1, libxrandr2, libxi6, libxinerama1, libxfixes3, libwayland-client0, libwayland-cursor0, libwayland-egl1, libfontconfig1
+Recommends: fonts-noto-cjk, mesa-vulkan-drivers, xdg-desktop-portal-gtk
 Description: Little Workshop - local document, media and text tools
  Bilingual utility desktop with a searchable library, favorites and arcade.
  Includes a native GPUI Kit interface and a local PhotoCraft image editor.

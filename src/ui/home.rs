@@ -612,7 +612,7 @@ impl Workshop {
                     .child(medium(text,c.ink).child(self.t("手头小事，","Small tasks, ")))
                     .child(medium(text,c.action).child(self.t("轻松搞定。","sorted."))))
                 .child(typeface(if small{13.}else{14.},c.sub).line_height(px(22.)).max_w(px(485.)).child(
-                    self.t("整理文档、处理图片，或是写一段代码。选个工具就能开始，原文件留在原处。","Work with files, images and text on your computer. Your originals stay untouched."))))
+                    self.t("整理文档、图片或代码。处理结果另存，原文件不变。","Work with files, images and text on your computer. Your originals stay untouched."))))
             .child(img(self.art.clone()).w(px(if small{188.}else{264.})).h(px(if small{112.}else{156.}))
                 .object_fit(ObjectFit::Contain).when(c.dark,|i|i.bg(hex(0xfbf5ea)).rounded(px(13.))))
     }
@@ -701,8 +701,8 @@ impl Workshop {
                 self.t("⌘ K 搜索      ⌘ ↩ 运行      ⌘ S 另存      ⌘ W 关闭标签页","⌘ K Search      ⌘ ↩ Run      ⌘ S Save      ⌘ W Close tab")
             }else{self.t("Ctrl K 搜索     Ctrl Enter 运行     Ctrl S 另存     Ctrl W 关闭标签页","Ctrl K Search     Ctrl Enter Run     Ctrl S Save     Ctrl W Close tab")}))
             .child(line(self.t("数据与网络","Data & network"),self.t(
-                "偏好设置只保存显示选项、收藏和最近使用的项目名。处理结果需手动另存。在线试衣和读取 GitHub 项目只在你确认后联网。",
-                "Preferences store display choices, favourites and recent item IDs. Save outputs explicitly. Virtual try-on and GitHub requests require confirmation.")))
+                "偏好设置和使用记录保存在本机。在线试衣和读取 GitHub 仓库会先请你确认。PhotoCraft 默认向 GitHub 检查更新，可在编辑器的常规设置中关闭。",
+                "Preferences and recents stay on this device. Online fittings and repository lookups ask first. PhotoCraft checks GitHub for updates by default. Turn this off in its General preferences.")))
             .child(h_flex().mt_6().gap_3().child(img(self.brand.clone()).size(px(42.)))
                 .child(v_flex().flex_1().child(medium(16.,c.ink).child(format!("{}   {}",self.t("小件工坊","Little Workshop"),env!("CARGO_PKG_VERSION"))))
                     .child(typeface(12.,c.sub).child(format!("GPUI Kit   ·   PhotoCraft 0.24.6   ·   {}",std::env::consts::ARCH)))));
