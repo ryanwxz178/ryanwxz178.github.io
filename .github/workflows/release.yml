@@ -29,7 +29,7 @@ jobs:
         with:
           github-token: ${{ github.token }}
           run-id: ${{ steps.build.outputs.run }}
-          name: LittleWorkshop-windows-x64
+          name: LittleWorkshop-windows-x64${{ vars.WORKSHOP_SIGNING_ACCOUNT == '' && '-unsigned' || '' }}
           path: dist
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -37,6 +37,13 @@ jobs:
           run-id: ${{ steps.build.outputs.run }}
           name: LittleWorkshop-linux-amd64
           path: dist
+      - name: Use the canonical Windows installer filename
+        run: |
+          if compgen -G "dist/*-windows-x64-setup-unsigned.exe" > /dev/null; then
+            for f in dist/*-windows-x64-setup-unsigned.exe; do
+              mv "$f" "${f%-unsigned.exe}.exe"
+            done
+          fi
       - name: Retrieve the locally signed and notarized DMG
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
