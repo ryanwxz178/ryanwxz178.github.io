@@ -160,7 +160,7 @@ footer { border-top: 1px solid var(--line); background: var(--surface) }
   position: absolute; left: 82%; top: -11%; transform: rotate(-9deg);
   padding: .18em .5em .22em; border-radius: .45em;
   background: var(--flame); color: var(--on-accent); font-size: max(12px, .33em);
-  font-weight: 800; line-height: 1; letter-spacing: -.025em; pointer-events: none; user-select: none;
+  font-weight: 800; line-height: 1; letter-spacing: -.025em; white-space: nowrap; pointer-events: none; user-select: none;
 }
 .hero .free-badge::before {
   content: ""; position: absolute; left: 18%; top: 96%; width: .55em; height: .32em;
