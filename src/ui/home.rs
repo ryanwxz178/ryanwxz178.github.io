@@ -1,13 +1,22 @@
 use super::*;
 
 /// The tilted sticker next to the home headline, matching the public site's `Free` badge.
-/// GPUI has no general element rotation, so the plate, tail and label are rasterized as one SVG.
+/// GPUI has no general element rotation, so the plate, tail and label are drawn as one SVG.
+struct HeroBadge {
+    plate: String,
+    text: String,
+    width: f32,
+    height: f32,
+    dx: f32,
+    dy: f32,
+}
+
 fn hero_badge(
     label: &str,
     text: f32,
     brand: Hsla,
     cx: &Context<Workshop>,
-) -> (Arc<Image>, f32, f32, f32, f32) {
+) -> HeroBadge {
     let font_size = (text * 0.30).max(12.0);
     let font = SvgTextFont {
         family: "Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif",
@@ -42,8 +51,8 @@ fn hero_badge(
     let tail_height = font_size * 0.32;
     let tail_left = x + width * 0.18;
     let tail_top = y + height * 0.96;
-    let svg = format!(
-        r##"<svg xmlns="http://www.w3.org/2000/svg" width="{rw:.2}" height="{rh:.2}" viewBox="0 0 {rw:.2} {rh:.2}"><g transform="rotate(-9 {cx:.2} {cy:.2})"><path d="M{tx:.2} {ty:.2}H{tx2:.2}L{tx:.2} {ty2:.2}Z" fill="{fill}"/><rect x="{x:.2}" y="{y:.2}" width="{w:.2}" height="{h:.2}" rx="{r:.2}" fill="{fill}"/><text x="{cx:.2}" y="{cy:.2}" text-anchor="middle" dominant-baseline="central" font-family="{family}" font-size="{font_size:.2}" font-weight="700" fill="#ffffff">{label}</text></g></svg>"##,
+    let plate = format!(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="{rw:.2}" height="{rh:.2}" viewBox="0 0 {rw:.2} {rh:.2}"><g transform="rotate(-9 {cx:.2} {cy:.2})"><path d="M{tx:.2} {ty:.2}H{tx2:.2}L{tx:.2} {ty2:.2}Z" fill="{fill}"/><rect x="{x:.2}" y="{y:.2}" width="{w:.2}" height="{h:.2}" rx="{r:.2}" fill="{fill}"/></g></svg>"##,
         rw = rotated_width,
         rh = rotated_height,
         cx = center_x,
@@ -57,17 +66,64 @@ fn hero_badge(
         w = width,
         h = height,
         r = text * 0.17,
+    );
+    let text = format!(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="{rw:.2}" height="{rh:.2}" viewBox="0 0 {rw:.2} {rh:.2}"><g transform="rotate(-9 {cx:.2} {cy:.2})"><text x="{cx:.2}" y="{cy:.2}" text-anchor="middle" dominant-baseline="central" font-family="{family}" font-size="{font_size:.2}" font-weight="700" fill="#ffffff">{label}</text></g></svg>"##,
+        rw = rotated_width,
+        rh = rotated_height,
+        cx = center_x,
+        cy = center_y,
         family = font.family,
         font_size = font_size,
         label = label,
     );
-    (
-        Arc::new(Image::from_bytes(ImageFormat::Svg, svg.into_bytes())),
-        rotated_width,
-        rotated_height,
+    HeroBadge {
+        plate,
+        text,
+        width: rotated_width,
+        height: rotated_height,
         dx,
         dy,
-    )
+    }
+}
+
+/// Extra tilt for the sticker's once-per-cycle gust. The 7 second loop is calm for
+/// 70% of the time and makes one damped swing back and forth when the wind arrives.
+fn badge_sway(delta: f32) -> f32 {
+    const GUST: f32 = 0.30;
+    if delta >= GUST {
+        return 0.0;
+    }
+    let u = delta / GUST;
+    3.8 * (std::f32::consts::TAU * 1.8 * u).sin() * (1.0 - u).powf(1.3)
+}
+
+fn hero_badge_layer(
+    data: &str,
+    tint: Hsla,
+    id: (&'static str, usize),
+    width: f32,
+    height: f32,
+    top: f32,
+    right: f32,
+) -> impl IntoElement {
+    svg()
+        .data(data.as_bytes())
+        .text_color(tint)
+        .absolute()
+        .top(px(top))
+        .right(px(right))
+        .w(px(width))
+        .h(px(height))
+        .with_animation(
+            id,
+            Animation::new(std::time::Duration::from_secs(7)).repeat_synced(),
+            |badge, delta| {
+                badge.with_transformation(Transformation::rotate(radians(
+                    badge_sway(delta).to_radians(),
+                )))
+            },
+        )
 }
 
 impl Workshop {
@@ -684,8 +740,9 @@ impl Workshop {
             r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 16" preserveAspectRatio="none"><path fill="#ffb375" d="M3 9Q91-6 211 6q12 2 4 6Q99 5 6 15Q-3 15 3 9Z"/></svg>"##
         };
         let underline = Arc::new(Image::from_bytes(ImageFormat::Svg, underline.as_bytes().to_vec()));
-        let (badge, badge_w, badge_h, badge_dx, badge_dy) =
-            hero_badge(self.t("免费", "Free"), text, c.brand, cx);
+        let badge = hero_badge(self.t("免费", "Free"), text, c.brand, cx);
+        let badge_top = -text * 0.40 - badge.dy;
+        let badge_right = -text * 0.58 - badge.dx;
         h_flex().w_full().flex_shrink_0().gap_4().items_center().justify_between().pb_2()
             .child(v_flex().flex_1().min_w_0().gap_2()
                 .child(h_flex().items_center()
@@ -695,15 +752,14 @@ impl Workshop {
                             .child(img(underline).absolute().left(px(-text * 0.02)).bottom(px(text * 0.06))
                                 .w_full().h(px(text * 0.25)).object_fit(ObjectFit::Fill))
                             .child(medium(text,c.action).child(self.t("轻松搞定。","sorted.")))
-                            .child(
-                                img(badge)
-                                    .absolute()
-                                    .top(px(-text * 0.40 - badge_dy))
-                                    .right(px(-text * 0.58 - badge_dx))
-                                    .w(px(badge_w))
-                                    .h(px(badge_h))
-                                    .object_fit(ObjectFit::Fill),
-                            ),
+                            .child(hero_badge_layer(
+                                &badge.plate, c.brand, ("hero-badge-plate", l),
+                                badge.width, badge.height, badge_top, badge_right,
+                            ))
+                            .child(hero_badge_layer(
+                                &badge.text, hex(0xffffff), ("hero-badge-text", l),
+                                badge.width, badge.height, badge_top, badge_right,
+                            ))
                     ))
                 .child(typeface(if small{13.}else{14.},c.sub).line_height(px(22.)).max_w(px(485.)).child(
                     self.t("整理文档、图片或代码。处理结果另存，原文件不变。","Work with files, images and text on your computer. Your originals stay untouched."))))
