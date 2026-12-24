@@ -87,15 +87,10 @@ fn hero_badge(
     }
 }
 
-/// Extra tilt for the sticker's once-per-cycle gust. The 7 second loop is calm for
-/// 70% of the time and makes one damped swing back and forth when the wind arrives.
+/// Extra tilt for the sticker's gentle looping sway. The full cycle runs
+/// continuously, with no resting phase, for as long as the home page is open.
 fn badge_sway(delta: f32) -> f32 {
-    const GUST: f32 = 0.30;
-    if delta >= GUST {
-        return 0.0;
-    }
-    let u = delta / GUST;
-    3.8 * (std::f32::consts::TAU * 1.8 * u).sin() * (1.0 - u).powf(1.3)
+    2.4 * (std::f32::consts::TAU * delta).sin()
 }
 
 fn hero_badge_layer(
@@ -117,7 +112,7 @@ fn hero_badge_layer(
         .h(px(height))
         .with_animation(
             id,
-            Animation::new(std::time::Duration::from_secs(7)).repeat_synced(),
+            Animation::new(std::time::Duration::from_secs(5)).repeat_synced(),
             |badge, delta| {
                 badge.with_transformation(Transformation::rotate(radians(
                     badge_sway(delta).to_radians(),
