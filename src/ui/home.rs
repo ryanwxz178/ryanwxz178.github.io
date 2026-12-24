@@ -1,4 +1,75 @@
 use super::*;
+
+/// The tilted sticker next to the home headline, matching the public site's `Free` badge.
+/// GPUI has no general element rotation, so the plate, tail and label are rasterized as one SVG.
+fn hero_badge(
+    label: &str,
+    text: f32,
+    brand: Hsla,
+    cx: &Context<Workshop>,
+) -> (Arc<Image>, f32, f32, f32, f32) {
+    let font_size = (text * 0.30).max(12.0);
+    let font = SvgTextFont {
+        family: "Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif",
+        size: font_size,
+        weight: "700",
+        style: "normal",
+    };
+    let measured = cx
+        .svg_renderer()
+        .measure_text_width(label, &font)
+        .unwrap_or(font_size * label.chars().count() as f32 * 0.75);
+    let width = measured + text * 0.52;
+    let height = (font_size * 1.45).round() + text * 0.16;
+    let turn = 9f32.to_radians();
+    let (sin, cos) = turn.sin_cos();
+    let rotated_width = width * cos + height * sin + 2.0;
+    let rotated_height = width * sin + height * cos + 2.0;
+    let (center_x, center_y) = (rotated_width / 2.0, rotated_height / 2.0);
+    let (x, y) = (center_x - width / 2.0, center_y - height / 2.0);
+    let (dx, dy) = (
+        (rotated_width - width) / 2.0,
+        (rotated_height - height) / 2.0,
+    );
+    let c = brand.to_rgb();
+    let fill = format!(
+        "#{:02x}{:02x}{:02x}",
+        (c.r * 255.0).round() as u8,
+        (c.g * 255.0).round() as u8,
+        (c.b * 255.0).round() as u8,
+    );
+    let tail_width = font_size * 0.55;
+    let tail_height = font_size * 0.32;
+    let tail_left = x + width * 0.18;
+    let tail_top = y + height * 0.96;
+    let svg = format!(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="{rw:.2}" height="{rh:.2}" viewBox="0 0 {rw:.2} {rh:.2}"><g transform="rotate(-9 {cx:.2} {cy:.2})"><path d="M{tx:.2} {ty:.2}H{tx2:.2}L{tx:.2} {ty2:.2}Z" fill="{fill}"/><rect x="{x:.2}" y="{y:.2}" width="{w:.2}" height="{h:.2}" rx="{r:.2}" fill="{fill}"/><text x="{cx:.2}" y="{cy:.2}" text-anchor="middle" dominant-baseline="central" font-family="{family}" font-size="{font_size:.2}" font-weight="700" fill="#ffffff">{label}</text></g></svg>"##,
+        rw = rotated_width,
+        rh = rotated_height,
+        cx = center_x,
+        cy = center_y,
+        tx = tail_left + tail_width * 0.18,
+        ty = tail_top,
+        tx2 = tail_left + tail_width,
+        ty2 = tail_top + tail_height,
+        x = x,
+        y = y,
+        w = width,
+        h = height,
+        r = text * 0.17,
+        family = font.family,
+        font_size = font_size,
+        label = label,
+    );
+    (
+        Arc::new(Image::from_bytes(ImageFormat::Svg, svg.into_bytes())),
+        rotated_width,
+        rotated_height,
+        dx,
+        dy,
+    )
+}
+
 impl Workshop {
     fn nav(
         &self,
@@ -596,7 +667,7 @@ impl Workshop {
         block
     }
 
-    fn lead(&self, w: f32, c: Skin) -> Div {
+    fn lead(&self, w: f32, c: Skin, cx: &Context<Self>) -> Div {
         let small = w < 800.;
         let l = self.lang();
         let text: f32 = if l == 1 {
@@ -613,7 +684,8 @@ impl Workshop {
             r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 16" preserveAspectRatio="none"><path fill="#ffb375" d="M3 9Q91-6 211 6q12 2 4 6Q99 5 6 15Q-3 15 3 9Z"/></svg>"##
         };
         let underline = Arc::new(Image::from_bytes(ImageFormat::Svg, underline.as_bytes().to_vec()));
-        let badge_text = (text * 0.30).max(12.);
+        let (badge, badge_w, badge_h, badge_dx, badge_dy) =
+            hero_badge(self.t("免费", "Free"), text, c.brand, cx);
         h_flex().w_full().flex_shrink_0().gap_4().items_center().justify_between().pb_2()
             .child(v_flex().flex_1().min_w_0().gap_2()
                 .child(h_flex().items_center()
@@ -624,11 +696,13 @@ impl Workshop {
                                 .w_full().h(px(text * 0.25)).object_fit(ObjectFit::Fill))
                             .child(medium(text,c.action).child(self.t("轻松搞定。","sorted.")))
                             .child(
-                                medium(badge_text,hex(0xffffff))
-                                    .font_weight(FontWeight::BOLD)
-                                    .absolute().top(px(-text * 0.40)).right(px(-text * 0.58))
-                                    .px(px(text * 0.26)).py(px(text * 0.08)).rounded(px(text * 0.17))
-                                    .bg(c.brand).child("Free"),
+                                img(badge)
+                                    .absolute()
+                                    .top(px(-text * 0.40 - badge_dy))
+                                    .right(px(-text * 0.58 - badge_dx))
+                                    .w(px(badge_w))
+                                    .h(px(badge_h))
+                                    .object_fit(ObjectFit::Fill),
                             ),
                     ))
                 .child(typeface(if small{13.}else{14.},c.sub).line_height(px(22.)).max_w(px(485.)).child(
@@ -767,7 +841,7 @@ impl Workshop {
             page = page.child(self.settings(c, cx));
         } else if self.view == View::Home && !searching {
             page = page
-                .child(self.lead(w, c))
+                .child(self.lead(w, c, cx))
                 .child(self.heading(self.t("常用工具", "Quick picks"), 0, c))
                 .child(self.grid(&hits, "picks", w, c, cx));
             for group in &CATALOG.groups {
