@@ -161,27 +161,16 @@ footer { border-top: 1px solid var(--line); background: var(--surface) }
   padding: .18em .5em .22em; border-radius: .45em;
   background: var(--flame); color: var(--on-accent); font-size: max(12px, .33em);
   font-weight: 800; line-height: 1; letter-spacing: -.025em; white-space: nowrap; pointer-events: none; user-select: none;
-  animation: free-badge-gust 7s linear infinite;
+  animation: free-badge-breeze 5s ease-in-out infinite;
 }
 .hero .free-badge::before {
   content: ""; position: absolute; left: 18%; top: 96%; width: .55em; height: .32em;
   background: inherit; clip-path: polygon(18% 0, 100% 0, 0 100%);
 }
-@keyframes free-badge-gust {
-  0% { transform: rotate(-9deg) }
-  2.3% { transform: rotate(-6.38deg) }
-  4.6% { transform: rotate(-5.99deg) }
-  6.9% { transform: rotate(-7.63deg) }
-  9.2% { transform: rotate(-9.78deg) }
-  11.5% { transform: rotate(-10.89deg) }
-  13.8% { transform: rotate(-10.49deg) }
-  16.2% { transform: rotate(-9.27deg) }
-  18.5% { transform: rotate(-8.31deg) }
-  20.8% { transform: rotate(-8.18deg) }
-  23.1% { transform: rotate(-8.63deg) }
-  25.4% { transform: rotate(-9.05deg) }
-  27.7% { transform: rotate(-9.12deg) }
-  30%, 100% { transform: rotate(-9deg) }
+@keyframes free-badge-breeze {
+  0%, 50%, 100% { transform: rotate(-9deg) }
+  25% { transform: rotate(-11.4deg) }
+  75% { transform: rotate(-6.6deg) }
 }
 :lang(en).hero .free-badge { left: 100% }
 .lede { margin-top: 14px; font-size: clamp(15px, 1.25vw, 17px); line-height: 1.6; color: var(--muted); text-wrap: balance }
