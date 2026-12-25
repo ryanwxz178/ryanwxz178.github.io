@@ -58,10 +58,10 @@
         <p id="subtitle">Make, play and export a learning game</p>
         <div class="ga-links"><strong>HKUDS</strong><a href="https://agx.cool/" target="_blank" rel="noopener noreferrer external">AGX games<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8"/></svg></a><a href="https://github.com/HKUDS/Game-Anything" target="_blank" rel="noopener noreferrer external">GitHub<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8"/></svg></a></div></div>
       <form id="workbench" autocomplete="off">
-        <fieldset id="inputs" aria-labelledby="title"></fieldset>
+        <fieldset id="inputs" aria-labelledby="title"><div id="tool-loading" role="status"><p>Loading the tool. If the form does not appear, check that scripts are available and reload.</p><a class="tool-recovery" href="./en-game-anything.html">Reload</a></div></fieldset>
         <div role="status" id="notice" hidden></div>
         <section id="result" hidden aria-label="Result">
-          <div class="download"><strong id="summary"></strong><a id="save" class="primary">Download</a></div>
+          <div class="download"><strong id="summary" tabindex="-1"></strong><a id="save" class="primary">Download</a></div>
           <div id="preview"></div>
         </section>
       </form>

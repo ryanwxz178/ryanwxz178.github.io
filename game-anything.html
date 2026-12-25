@@ -58,10 +58,10 @@
         <p id="subtitle">制作学习小游戏，试玩并导出项目</p>
         <div class="ga-links"><strong>HKUDS</strong><a href="https://agx.cool/" target="_blank" rel="noopener noreferrer external">AGX 游戏库<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8"/></svg></a><a href="https://github.com/HKUDS/Game-Anything" target="_blank" rel="noopener noreferrer external">GitHub<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8"/></svg></a></div></div>
       <form id="workbench" autocomplete="off">
-        <fieldset id="inputs" aria-labelledby="title"></fieldset>
+        <fieldset id="inputs" aria-labelledby="title"><div id="tool-loading" role="status"><p>正在加载工具。如果表单一直未出现，请检查脚本资源后重新加载。</p><a class="tool-recovery" href="./game-anything.html">重新加载</a></div></fieldset>
         <div role="status" id="notice" hidden></div>
         <section id="result" hidden aria-label="处理结果">
-          <div class="download"><strong id="summary"></strong><a id="save" class="primary">下载结果</a></div>
+          <div class="download"><strong id="summary" tabindex="-1"></strong><a id="save" class="primary">下载结果</a></div>
           <div id="preview"></div>
         </section>
       </form>

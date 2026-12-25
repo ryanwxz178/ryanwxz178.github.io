@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="./tools.css?v=e372432b8570">
   <link rel="stylesheet" href="./try-on.css?v=4a6e9137382d">
   <script defer src="./try-on-looks.js?v=0075998da672"></script><script defer src="./try-on-view.js?v=6ade5176b914"></script><script defer src="./try-on-batch.js?v=b57a406442a1"></script><script defer src="./try-on-api.js?v=5ad80ae9816f"></script><script defer src="./try-on.js?v=8621c74f328f"></script>
-  <script defer src="./tools.js?v=b99a317528d4"></script>
+  <script defer src="./tools.js?v=d8c2a5083b19"></script>
 </head>
 <body data-tool="try-on">
   <a class="skip" href="#main">Skip to content</a>
@@ -58,10 +58,10 @@
         <p id="subtitle">Try up to four looks on one photo, side by side.</p>
         </div>
       <form id="workbench" autocomplete="off">
-        <fieldset id="inputs" aria-labelledby="title"><div id="fit-loading" role="status"><div class="fit-covers" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span>Loading 27 items and 81 looks…</span></div></fieldset>
+        <fieldset id="inputs" aria-labelledby="title"><div id="fit-loading" role="status"><div class="fit-covers" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span>Loading 27 items and 81 looks…</span><a class="tool-recovery" href="./en-try-on.html">Reload</a></div></fieldset>
         <div role="status" id="notice" hidden></div>
         <section id="result" hidden aria-label="Result">
-          <div class="download"><strong id="summary"></strong><a id="save" class="primary">Download</a></div>
+          <div class="download"><strong id="summary" tabindex="-1"></strong><a id="save" class="primary">Download</a></div>
           <div id="preview"></div>
         </section>
       </form>

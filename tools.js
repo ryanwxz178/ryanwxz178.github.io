@@ -262,9 +262,11 @@ function reset() {
   $('#save').removeAttribute('href');
 }
 function message(value, error = false) {
-  $('#notice').textContent = value;
-  $('#notice').className = error ? 'error' : '';
-  $('#notice').hidden = false;
+  const notice = $('#notice');
+  notice.textContent = value;
+  notice.className = error ? 'error' : '';
+  notice.setAttribute('role', error ? 'alert' : 'status');
+  notice.hidden = false;
 }
 async function busy(fn) {
   const state = active;
@@ -317,6 +319,7 @@ $('#workbench').onsubmit = e => {
       $('#preview').append(Object.assign(new Image(), {src: state.url, alt: tr('处理后的图片','Processed image')}));
     }
     $('#result').hidden = false;
+    $('#summary').focus({preventScroll: true});
     $('#result').scrollIntoView({block: 'nearest'});
     complete(state.key);
   });
@@ -1543,6 +1546,29 @@ simple['radix'] = {
   }
 };
 
+// Keep number tokens as text: formatting a JSON document must not round identifiers,
+// turn large exponents into Infinity, or otherwise change valid values.
+class JSONNumber {
+  constructor(raw) { this.raw = raw; }
+}
+function stringifyJSON(node, indent) {
+  const gap = indent || '';
+  function visit(value, level) {
+    if (value instanceof JSONNumber) return value.raw;
+    if (value === null || typeof value === 'string' || typeof value === 'boolean') return JSON.stringify(value);
+    const next = gap.repeat(level + 1), current = gap.repeat(level), separator = gap ? ',\n' : ',';
+    if (Array.isArray(value)) {
+      if (!value.length) return '[]';
+      const body = value.map(item => next + visit(item, level + 1)).join(separator);
+      return gap ? '[\n' + body + '\n' + current + ']' : '[' + body + ']';
+    }
+    const keys = Object.keys(value);
+    if (!keys.length) return '{}';
+    const body = keys.map(key => next + JSON.stringify(key) + (gap ? ': ' : ':') + visit(value[key], level + 1)).join(separator);
+    return gap ? '{\n' + body + '\n' + current + '}' : '{' + body + '}';
+  }
+  return visit(node, 0);
+}
 // A strict JSON reader, so that a mistake can be reported by line and column.
 function parseJSON(source) {
   let at = 0;
@@ -1576,7 +1602,7 @@ function parseJSON(source) {
     const m = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(source.slice(at));
     if (!m) fail(trouble(tr('无法识别的内容', 'Unrecognised text')));
     at += m[0].length;
-    return Number(m[0]);
+    return new JSONNumber(m[0]);
   }
   function members(close, add) {
     at++;
@@ -1621,6 +1647,7 @@ function parseJSON(source) {
   return result;
 }
 function sortedJSON(node) {
+  if (node instanceof JSONNumber) return node;
   if (Array.isArray(node)) return node.map(sortedJSON);
   if (!node || typeof node !== 'object') return node;
   return Object.keys(node).sort().reduce((out, key) => { out[key] = sortedJSON(node[key]); return out; }, Object.create(null));
@@ -1629,7 +1656,7 @@ simple['json-format'] = {
   action: ['开始处理', 'Process'],
   form: () => [
     pick('mode', ['操作', 'Action'], [['format', '格式化', 'Format'], ['minify', '压缩成一行', 'Minify'], ['sort', '键按字母排序后格式化', 'Sort keys, then format'],
-      ['quote', '转为 JSON 字符串', 'Quote as a string value'], ['unquote', '把字符串还原成 JSON', 'Unquote JSON string']], 'format'),
+      ['quote', '转为 JSON 字符串', 'Quote as a string value'], ['unquote', '还原 JSON 字符串内容', 'Unquote JSON string']], 'format'),
     pick('indent', ['缩进', 'Indentation'], [['2', '2 个空格', '2 spaces'], ['4', '4 个空格', '4 spaces'], ['t', '制表符', 'Tab']], '2'),
     area('json', ['JSON', 'JSON'], '', 10)
   ],
@@ -1641,10 +1668,14 @@ simple['json-format'] = {
     if (v.mode === 'quote') out = JSON.stringify(v.json.trim());
     else {
       const data = parseJSON(v.json);
-      out = JSON.stringify(v.mode === 'sort' ? sortedJSON(data) : data, null, v.mode === 'minify' ? undefined : pad);
-      if (v.mode === 'unquote' && typeof data !== 'string') fail(tr('这段 JSON 不是一个字符串。', 'This JSON is not a string.'));
+      if (v.mode === 'unquote') {
+        if (typeof data !== 'string') fail(tr('这段 JSON 不是一个字符串。', 'This JSON is not a string.'));
+        out = data;
+      } else out = stringifyJSON(v.mode === 'sort' ? sortedJSON(data) : data, v.mode === 'minify' ? undefined : pad);
     }
-    return {blob: plain(out), name: v.mode === 'quote' ? 'quoted.txt' : 'formatted.json', label: tr('下载 JSON', 'Download JSON'),
+    const textMode = v.mode === 'quote' || v.mode === 'unquote';
+    return {blob: plain(out), name: v.mode === 'quote' ? 'quoted.txt' : v.mode === 'unquote' ? 'unquoted.txt' : 'formatted.json',
+      label: textMode ? tr('下载文本', 'Download text') : tr('下载 JSON', 'Download JSON'),
       title: tr(`${[...v.json].length} 个字符 → ${[...out].length} 个字符`, `${[...v.json].length} characters to ${[...out].length}`), view: excerpt(out)};
   }
 };
@@ -1902,12 +1933,12 @@ simple['json-csv'] = {
       // Columns follow the order in which each key first appears. A missing key leaves an empty cell.
       const columns = [];
       for (const item of data) {
-        if (!item || typeof item !== 'object' || Array.isArray(item)) fail(tr('数组里的每一项都需要是对象。', 'Every item in the array must be an object.'));
+        if (!item || typeof item !== 'object' || Array.isArray(item) || item instanceof JSONNumber) fail(tr('数组里的每一项都需要是对象。', 'Every item in the array must be an object.'));
         for (const key of Object.keys(item)) if (!columns.includes(key)) columns.push(key);
       }
       if (!columns.length) fail(tr('数组里没有带键的对象，生成不了表格。', 'The array has no objects with keys, so there is nothing to tabulate.'));
       const cell = value => {
-        const text = value === null || value === undefined ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
+        const text = value === null || value === undefined ? '' : typeof value === 'object' ? stringifyJSON(value) : String(value);
         return /["\r\n]|^\s|\s$/.test(text) || text.includes(delim) ? '"' + text.replace(/"/g, '""') + '"' : text;
       };
       const lines = [columns.map(cell).join(delim)];
@@ -1919,12 +1950,24 @@ simple['json-csv'] = {
     const rows = readRows(v.data.replace(/^\uFEFF/, ''), delim);
     if (!rows.length) fail(tr('没有读到任何内容。', 'Nothing to read.'));
     const header = v.header ? rows.shift() : null;
-    // Short rows are padded to the width of the widest one.
-    const width = Math.max(1, ...rows.map(r => r.length));
-    const out = rows.filter(r => !(r.length === 1 && !r[0])).map(r => {
+    const names = header?.map((name, i) => name.trim() || String(i + 1));
+    if (names && new Set(names).size !== names.length)
+      fail(tr('表头列名重复，请修改后再转换。', 'Duplicate header names. Rename them before converting.'));
+    const records = rows.filter(r => !(r.length === 1 && !r[0]));
+    if (header) {
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        if (row.length === 1 && !row[0]) continue;
+        if (row.length !== header.length)
+          fail(tr(`第 ${i + 2} 行有 ${row.length} 列，应为 ${header.length} 列。`, `Line ${i + 2} has ${row.length} columns; expected ${header.length}.`));
+      }
+    }
+    // Headerless rows retain the existing padding behavior; headed rows fail explicitly.
+    const width = header ? header.length : Math.max(1, ...records.map(r => r.length));
+    const out = records.map(r => {
       const cells = Array.from(r);
       while (cells.length < width) cells.push('');
-      return header ? Object.fromEntries(header.map((name, i) => [name.trim() || String(i + 1), cells[i]])) : cells;
+      return header ? Object.fromEntries(names.map((name, i) => [name, cells[i]])) : cells;
     });
     const json = JSON.stringify(out, null, 2);
     return {blob: new Blob([json], {type: 'application/json;charset=utf-8'}), name: 'table.json', label: tr('下载 JSON', 'Download JSON'),

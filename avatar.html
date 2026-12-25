@@ -58,10 +58,10 @@
         <p id="subtitle">用一张正脸照生成会眨眼、转头的 3D 数字人。</p>
         </div>
       <form id="workbench" autocomplete="off">
-        <fieldset id="inputs" aria-labelledby="title"><p id="av-loading" role="status">正在加载本地 3D 模型（约 4 MB），照片和录音留在浏览器中。</p></fieldset>
+        <fieldset id="inputs" aria-labelledby="title"><p id="av-loading" role="status">正在加载本地 3D 模型（约 4 MB），照片和录音留在浏览器中。 <a class="tool-recovery" href="./avatar.html">重新加载</a></p></fieldset>
         <div role="status" id="notice" hidden></div>
         <section id="result" hidden aria-label="处理结果">
-          <div class="download"><strong id="summary"></strong><a id="save" class="primary">下载结果</a></div>
+          <div class="download"><strong id="summary" tabindex="-1"></strong><a id="save" class="primary">下载结果</a></div>
           <div id="preview"></div>
         </section>
       </form>

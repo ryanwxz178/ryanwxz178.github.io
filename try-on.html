@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="./tools.css?v=e372432b8570">
   <link rel="stylesheet" href="./try-on.css?v=4a6e9137382d">
   <script defer src="./try-on-looks.js?v=0075998da672"></script><script defer src="./try-on-view.js?v=6ade5176b914"></script><script defer src="./try-on-batch.js?v=b57a406442a1"></script><script defer src="./try-on-api.js?v=5ad80ae9816f"></script><script defer src="./try-on.js?v=8621c74f328f"></script>
-  <script defer src="./tools.js?v=b99a317528d4"></script>
+  <script defer src="./tools.js?v=d8c2a5083b19"></script>
 </head>
 <body data-tool="try-on">
   <a class="skip" href="#main">跳到主要内容</a>
@@ -58,10 +58,10 @@
         <p id="subtitle">上传一张照片，一次试穿 4 套，同屏对比。</p>
         </div>
       <form id="workbench" autocomplete="off">
-        <fieldset id="inputs" aria-labelledby="title"><div id="fit-loading" role="status"><div class="fit-covers" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span>正在准备 27 件服装和 81 套样片…</span></div></fieldset>
+        <fieldset id="inputs" aria-labelledby="title"><div id="fit-loading" role="status"><div class="fit-covers" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span>正在准备 27 件服装和 81 套样片…</span><a class="tool-recovery" href="./try-on.html">重新加载</a></div></fieldset>
         <div role="status" id="notice" hidden></div>
         <section id="result" hidden aria-label="处理结果">
-          <div class="download"><strong id="summary"></strong><a id="save" class="primary">下载结果</a></div>
+          <div class="download"><strong id="summary" tabindex="-1"></strong><a id="save" class="primary">下载结果</a></div>
           <div id="preview"></div>
         </section>
       </form>

@@ -58,10 +58,10 @@
         <p id="subtitle">Remove blank lines and sort by number</p>
         </div>
       <form id="workbench" autocomplete="off">
-        <fieldset id="inputs" aria-labelledby="title"></fieldset>
+        <fieldset id="inputs" aria-labelledby="title"><div id="tool-loading" role="status"><p>Loading the tool. If the form does not appear, check that scripts are available and reload.</p><a class="tool-recovery" href="./en-list-clean.html">Reload</a></div></fieldset>
         <div role="status" id="notice" hidden></div>
         <section id="result" hidden aria-label="Result">
-          <div class="download"><strong id="summary"></strong><a id="save" class="primary">Download</a></div>
+          <div class="download"><strong id="summary" tabindex="-1"></strong><a id="save" class="primary">Download</a></div>
           <div id="preview"></div>
         </section>
       </form>

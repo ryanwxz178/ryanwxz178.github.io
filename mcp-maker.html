@@ -58,10 +58,10 @@
         <p id="subtitle">把笔记和提示词打包为本地 MCP 服务。</p>
         </div>
       <form id="workbench" autocomplete="off">
-        <fieldset id="inputs" aria-labelledby="title"></fieldset>
+        <fieldset id="inputs" aria-labelledby="title"><div id="tool-loading" role="status"><p>正在加载工具。如果表单一直未出现，请检查脚本资源后重新加载。</p><a class="tool-recovery" href="./mcp-maker.html">重新加载</a></div></fieldset>
         <div role="status" id="notice" hidden></div>
         <section id="result" hidden aria-label="处理结果">
-          <div class="download"><strong id="summary"></strong><a id="save" class="primary">下载结果</a></div>
+          <div class="download"><strong id="summary" tabindex="-1"></strong><a id="save" class="primary">下载结果</a></div>
           <div id="preview"></div>
         </section>
       </form>
