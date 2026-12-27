@@ -100,7 +100,7 @@ window.TryOnTool = helpers => {
   }
   function lock() {
     const busy = !!active || reading;
-    for (const control of [demo,$('#fit-tune'),$('#fit-edit'),$('#fit-reuse'),$('#fit-clear'),$('#fit-prev'),$('#fit-next'),
+    for (const control of [demo,$('#fit-draft'),$('#fit-tune'),$('#fit-edit'),$('#fit-reuse'),$('#fit-clear'),$('#fit-prev'),$('#fit-next'),
       $('#fit-liked'),$('#fit-heart'),$('#fit-inspect'),$('#fit-browse'),$('#fit-unpick'),...values('filter'),...values('layout'),
       $('#fit-person-file'),$('#fit-garment-file'),$('#fit-person'),$('#fit-garment'),
       ...document.querySelectorAll('#fit-people button,#fit-items button,#fit-history button,#fit-sets button,#fit-picks button,#fit-batch button')]) control.disabled = busy;
@@ -276,6 +276,9 @@ window.TryOnTool = helpers => {
     const demo=group.length && group.every(e=>e.look?.sample);
     share('',demo ? [person.index,...selection.map(a=>a.index)].join('.') : '');
     wardrobe.show(person,group,active);
+    const hasWork=group.length && !demo;
+    caption($('#fit-draft'),hasWork ? t('保存进度','Progress') : t('载入进度','Resume'),'folder');
+    $('#fit-draft').classList.toggle('fit-resume',!!hasWork && done.length>0 && done.length<group.length);
     if (!active) hint();
     placeSubmit();
     lock();
@@ -720,8 +723,7 @@ window.TryOnTool = helpers => {
   $('#fit-compare').onclose=()=>{ area.replaceChildren(); comparison=[]; };
   $('#fit-clear').onclick=()=>$('#fit-reset-dialog').showModal();
   $('#fit-keep').onclick=()=>$('#fit-reset-dialog').close();
-  $('#fit-discard').onclick=()=>{
-    $('#fit-reset-dialog').close();
+  function clearSession() {
     pinned.length=history.length=0;
     favourites.clear();
     people=[...basePeople]; items=[...baseItems];
@@ -733,10 +735,40 @@ window.TryOnTool = helpers => {
     crop('all');
     layout(true);
     view.reset();
+  }
+  $('#fit-discard').onclick=()=>{
+    $('#fit-reset-dialog').close();
+    clearSession();
     setPair(people[0],selection[0]);
     demo.focus({preventScroll:true});
     alert(t('已清空本页记录，恢复到示例。','Session cleared. Showing the sample.'));
   };
+  window.TryOnProgress({$,tr:t,icon,make,img,people:basePeople,items:baseItems,prepare,
+    current:()=>({person,group:entries(),settings}),
+    sample:(p,a)=>samples[wardrobe.number(p,a)],
+    load:({person:photo,group,settings:options})=>{
+      if (reading || active) return;
+      clearSession();
+      settings=options;
+      if (!photo.sample) { people.unshift(photo); personNumber=1; }
+      const chosen=group.map(row=>row.item);
+      const added=chosen.filter(a=>!a.sample);
+      items.unshift(...added);
+      itemNumber=added.length;
+      history.push(...group.filter(row=>row.look?.restored));
+      wardrobe.set(chosen);
+      setIndex=Math.max(0,wardrobe.currentStyle());
+      setPair(photo,chosen[0]);
+      if (online && toGenerate().length) {
+        review();
+        manyRun.focus({preventScroll:true});
+      } else {
+        $('.fit-proof').scrollIntoView({block:'start'});
+        $('#fit-draft').focus({preventScroll:true});
+      }
+    }
+  });
+
 
   const tune = $('#fit-settings'), seed=$('#fit-seed'), guide=$('#fit-guide');
   choose('steps'); choose('free');
@@ -883,6 +915,12 @@ window.TryOnTool = helpers => {
     if (failure) {
       const retained=completed ? t(`已保留 ${completed} 套。`,`Saved ${completed} in this tab. `) : '';
       alert(retained+failure,!signal.aborted);
+      if (many && toGenerate().length) {
+        const later=make('button','fit-later',t('保存进度','Save progress'));
+        later.type='button';
+        later.onclick=()=>$('#fit-draft').click();
+        info.append(' ',later);
+      }
       showActions();
     } else if (!$('dialog[open]')) {
       const stage=$(many?'#fit-collection':'#fit-stage');

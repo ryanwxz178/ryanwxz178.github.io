@@ -244,3 +244,173 @@ window.TryOnWardrobe = ({$,tr:t,data,view,icon,make,img,title,pressed,ready,
   }
   return {people,items,order,samples,pair,number,styles,selection,set,change,replace,currentStyle,showSelection,show,clear,browse};
 };
+
+// A progress file is a snapshot of the current selection, not the whole session.
+// Use only stable catalogue numbers or raster images. Never interpret a file as
+// markup, reload links, or send a request while restoring.
+window.TryOnProgress = ({$,tr:t,icon,make,img,people,items,sample,prepare,current,load}) => {
+  const dialog=$('#fit-progress-dialog'), input=$('#fit-progress-input');
+  const open=$('#fit-open-progress'), store=$('#fit-save-progress');
+  const status=$('#fit-file-status'), strip=$('#fit-file-strip'), note=$('#fit-file-note');
+  const version='little-workshop/try-on/1';
+  const limit=48*1024*1024;
+  let staged=null, ticket=0;
+
+  const check=ok=>{ if (!ok) throw Error('invalid'); };
+  const preset=(catalog,i)=>{ check(Number.isInteger(i) && !!catalog[i]); return catalog[i]; };
+  async function image(src,output=false) {
+    check(typeof src==='string' && src.length<14*1024*1024);
+    const prefix=/^data:image\/(jpeg|png);base64,/.exec(src);
+    check(prefix && (!output || prefix[1]==='png'));
+    const data=atob(src.slice(prefix[0].length)), bytes=new Uint8Array(data.length);
+    for (let i=0;i<bytes.length;i++) bytes[i]=data.charCodeAt(i);
+    if (prefix[1]==='png') {
+      const header=new DataView(bytes.buffer);
+      check(header.getUint32(0)===0x89504e47 && header.getUint32(16)<=1536 && header.getUint32(20)<=1536);
+    } else check(bytes[0]===255 && bytes[1]===216 && bytes[2]===255);
+    // Re-encode even a previously saved picture. No file names, EXIF or
+    // arbitrary data from the document are passed through to a later run.
+    const asset=await prepare(new Blob([bytes],{type:'image/'+prefix[1]}),true);
+    check(Math.max(asset.img.naturalWidth,asset.img.naturalHeight)<=1536);
+    return asset;
+  }
+  async function read(file) {
+    check(file.size>0 && file.size<=limit);
+    const data=JSON.parse(await file.text());
+    check(data?.format===version && Array.isArray(data.pieces) && data.pieces.length>=1 && data.pieces.length<=4);
+    const {steps,guidance,seed,free}=data.settings;
+    check([20,30,50].includes(steps) && Number.isFinite(guidance) && guidance>=1 && guidance<=3 &&
+      Number.isInteger(guidance*10) && Number.isInteger(seed) && seed>=0 && seed<=2147483647 && typeof free==='boolean');
+    const settings={steps,guidance,seed,free};
+    const person=Number.isInteger(data.photo) ? preset(people,data.photo) :
+      {...await image(data.photo),name:t('我的照片 1','Photo 1'),sample:false};
+    const group=[];
+    let n=0;
+    for (const {piece,result} of data.pieces) {
+      let item;
+      if (Number.isInteger(piece)) item=preset(items,piece);
+      else {
+        const {category,type,src}=piece;
+        check(['tops','bottoms','one-pieces'].includes(category) && ['model','flat-lay'].includes(type));
+        item={...await image(src),category,type,name:t('我的服装 ','My garment ')+(++n),sample:false};
+      }
+      check(!group.some(row=>row.item===item));
+      const look=result!==null ? {...await image(result,true),restored:true} :
+        person.sample && item.sample ? sample(person,item) : null;
+      group.push({person,item,look,settings});
+    }
+    return {person,group,settings};
+  }
+  function write({person,group,settings}) {
+    const data={format:version,settings,photo:person.sample?person.index:person.src,
+      pieces:group.map(({item,look})=>({
+        piece:item.sample ? item.index : {category:item.category,type:item.type,src:item.src},
+        result:look && !look.sample ? look.src : null
+      }))};
+    const file=new Blob([JSON.stringify(data)],{type:'application/json'});
+    check(file.size<=limit);
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(file);
+    link.download='try-on-'+new Date().toISOString().slice(0,10)+'.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),15000);
+  }
+  function preview({person,group}) {
+    const done=group.filter(row=>row.look).length, left=group.length-done;
+    const photo=img(person,t('原图','Original'));
+    strip.replaceChildren(photo,...group.map(({item,look})=>{
+      const tile=make('div');
+      tile.append(img(look || item,item.name));
+      if (look) {
+        const badge=make('span');
+        badge.innerHTML=icon('check');
+        tile.append(badge);
+      }
+      return tile;
+    }));
+    strip.hidden=!group.length;
+    status.textContent=group.length ?
+      t(`已完成 ${done} / ${group.length} 套`,`${done} / ${group.length} ready`)+
+        (left ? t(`，还剩 ${left} 套`,` · ${left} remaining`) : '') :
+      t('当前没有选款','No outfits selected');
+    note.textContent=staged ?
+      t('载入会替换本页的照片、选款、收藏和记录。无需重新选图，载入后不会自动试穿。',
+        'Opening this file replaces photos, selections, favourites and history in this tab. Nothing runs automatically.') :
+      t('进度文件包含当前人物照、选款、设置和已完成的图片。保存到设备后，下次打开文件就能继续。文件未加密，请勿公开分享。',
+        'Save this photo, selected garments, settings and completed looks to resume later. The file is unencrypted. Keep it private.');
+    $('#fit-file-actions').hidden=!!staged;
+    $('#fit-file-confirm').hidden=!staged;
+    store.hidden=group.every(row=>row.look?.sample);
+    store.disabled=false;
+    $('#fit-file-error').hidden=true;
+  }
+  function problem(text) {
+    const msg=$('#fit-file-error');
+    msg.textContent=text;
+    msg.hidden=false;
+  }
+  function reset() {
+    ticket++;
+    staged=null;
+    input.value='';
+    open.disabled=false;
+    strip.replaceChildren();
+  }
+  $('#fit-draft').onclick=()=>{
+    reset();
+    const state=current();
+    if (state.group.every(row=>row.look?.sample)) { input.click(); return; }
+    preview(state);
+    dialog.showModal();
+  };
+  store.onclick=()=>{
+    try {
+      write(current());
+      dialog.close();
+    } catch {
+      problem(t('无法保存进度。请先下载拼图，再减少选款重试。','Could not save. Download the sheet, then try fewer outfits.'));
+    }
+  };
+  open.onclick=()=>input.click();
+  input.onchange=async()=>{
+    const file=input.files[0];
+    input.value='';
+    if (!file) return;
+    if (!dialog.open) {
+      preview(current());
+      dialog.showModal();
+    }
+    const id=++ticket;
+    open.disabled=store.disabled=true;
+    $('#fit-file-error').hidden=true;
+    status.textContent=t('正在检查进度文件…','Checking file…');
+    try {
+      const plan=await read(file);
+      if (id!==ticket || !dialog.open) return;
+      staged=plan;
+      preview(plan);
+      $('#fit-file-back').focus();
+    } catch {
+      if (id!==ticket || !dialog.open) return;
+      preview(current());
+      problem(t('无法读取。请选择试衣间保存的 JSON 文件，最大 48 MB。','Choose a valid fitting-room JSON file up to 48 MB.'));
+    } finally {
+      if (id===ticket) open.disabled=false;
+    }
+  };
+  $('#fit-file-back').onclick=()=>{
+    reset();
+    const state=current();
+    if (state.group.every(row=>row.look?.sample)) { dialog.close(); return; }
+    preview(state);
+    open.focus();
+  };
+  $('#fit-file-apply').onclick=()=>{
+    if (!staged) return;
+    const next=staged;
+    dialog.close();
+    load(next);
+  };
+  dialog.addEventListener('close',()=>{ if (!dialog.open) reset(); });
+};
+

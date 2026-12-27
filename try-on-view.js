@@ -3,6 +3,7 @@
 window.TryOnView = ({$, tr:t, canvas, encode}) => {
   const paths = {
     plus:'M12 5v14M5 12h14',
+    folder:'M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v1M3 7v12a2 2 0 0 0 2 2h13a2 2 0 0 0 2-1.6l2-8.4H7l-2 8.5',
     upload:'M12 16V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
     download:'M12 3v13m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3',
     close:'M6 6l12 12M18 6 6 18',
@@ -60,6 +61,7 @@ window.TryOnView = ({$, tr:t, canvas, encode}) => {
           <div id="fit-batch-actions" class="fit-actions">
             ${group('crop',regions,inspect,'all')}
             <span id="fit-instruction"></span>
+            ${button('draft','folder',t('载入进度','Resume'))}
           </div>
         </div>
         <div class="fit-studio">
@@ -143,7 +145,7 @@ window.TryOnView = ({$, tr:t, canvas, encode}) => {
       <div id="fit-chosen"></div>
     </section>
     <section class="fit-recent" id="fit-recent" hidden>
-      <div class="fit-row"><h2>${t('本次生成','Generated this session')}</h2><span>${t('仅当前页面','This tab only')}</span></div>
+      <div class="fit-row"><h2>${t('本页试穿','Recent looks')}</h2><span>${t('仅当前页面','This tab only')}</span></div>
       <div id="fit-history"></div>
     </section>
     <div class="fit-foot"><p>${t('AI 效果仅供搭配参考，不能判断尺码。','AI styling previews cannot predict fit.')}</p>
@@ -163,6 +165,20 @@ window.TryOnView = ({$, tr:t, canvas, encode}) => {
   const field = (label,content) => `<div class="fit-field"><strong>${label}</strong>${content}</div>`;
   const dataHint = t('只用获许可的成年人照片。请勿提交私密图片。','Use photos of consenting adults only. Avoid sensitive images.');
   dialogs.innerHTML = [
+    dialog('progress-dialog',t('试衣进度','Fitting progress'),`
+      <div id="fit-file-strip"></div>
+      <strong id="fit-file-status" aria-live="polite"></strong>
+      <p id="fit-file-note"></p>
+      <p id="fit-file-error" role="alert" hidden></p>
+      <input id="fit-progress-input" type="file" hidden accept=".json,application/json" aria-label="${t('试衣进度文件','Progress file')}">
+      <div class="fit-buttons" id="fit-file-actions">
+        ${button('open-progress','folder',t('打开文件','Open file'),'ghost')}
+        ${button('save-progress','download',t('保存进度','Save progress'),'primary')}
+      </div>
+      <div class="fit-buttons" id="fit-file-confirm" hidden>
+        ${button('file-back','',t('返回','Back'),'ghost')}
+        ${button('file-apply','check',t('确认载入','Open looks'),'primary')}
+      </div>`),
     dialog('catalog',t('全部服装','All garments'),`
       <div id="fit-library"></div>
       <div class="fit-row fit-catalog-foot">
@@ -309,7 +325,7 @@ window.TryOnPreview = ({$, tr:t, canvas, encode}) => {
     $('#fit-after').hidden = !after;
     $('#fit-label').textContent = mode === 'board' ? t('本机搭配板','Reference board') :
       mode === 'original' || after ? t('原图','Before') : look.sample ?
-      (look.fashn ? t('FASHN 样片','FASHN sample') : t('AI 样片','AI sample')) : t('在线生成','Generated');
+      (look.fashn ? t('FASHN 样片','FASHN sample') : t('AI 样片','AI sample')) : look.restored ? t('从进度载入','From file') : t('在线生成','Generated');
     $('#fit-after').textContent = look?.sample ? t('样片','Sample') : t('试穿','After');
     display.setAttribute('aria-label',$('#fit-label').textContent + ' · ' + item.name);
     $('#fit-stage').classList.toggle('fit-board', mode === 'board');
